@@ -1,0 +1,18 @@
+%config {
+    name = "tr181-sfp";
+    import-dbg = false;
+}
+
+include "../../odl/${name}_definition.odl";
+include "../../odl/${name}_optical_definition.odl";
+
+%populate {
+    object SFPs.Cage {
+        instance add(0, "");
+    }
+
+    object Optical.Interface {
+        instance add (0, Alias = "cpe-optical-if-1");
+    }
+}
+

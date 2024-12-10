@@ -1,0 +1,118 @@
+name: tr181-sfp
+short_description: "TR-181 compatible plugin for SFP"
+long_description: ""
+
+type: plugin
+category: tr181-manager
+
+urls:
+  opensource: "https://gitlab.com/prpl-foundation/components/core/plugins/tr181-sfp"
+
+licenses:
+  - name: "BSD-2-Clause-Patent"
+    holder: "AT&T"
+
+configs:
+  CONFIG_SAH_AMX_TR181_SFP:
+    super: True
+    default: y
+    type: bool
+    description: "Build a tr181 compatible time plugin"
+  CONFIG_SAH_AMX_TR181_SFP_ORDER:
+    default: 30
+    type: int
+    description: "SFP manager plugin start up order"
+    depends_on:
+    - CONFIG_SAH_AMX_TR181_SFP
+
+makefiles:
+  compile:
+    - directory: "src"
+    - directory: "odl"
+  clean:
+    - directory: "src"
+    - directory: "odl"
+    - directory: "test"
+  test:
+    - directory: "test"
+      target: "run"
+    - directory: "test"
+      target: "coverage"
+
+artifacts:
+  - source: "odl/$(COMPONENT).odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT).odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_definition.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_caps.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_optical_definition.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_optical_definition.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_defaults.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_mapping.odl"
+    destination: "/etc/amx/tr181-device/extensions/01_device-x_prpl-com_sfp_mapping.odl"
+    permissions: "0644"
+  - source: "output/$(MACHINE)/$(COMPONENT).so"
+    destination: "/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so"
+    permissions: "0755"
+    version: False
+  - source: "$(BINDIR)/amxrt"
+    destination: "$(BINDIR)/$(COMPONENT)"
+    symbolic: "True"
+  - source: "scripts/$(COMPONENT).sh"
+    destination: "$(INITDIR)/$(COMPONENT)"
+    permissions: "0755"
+    debug:
+      order: $(CONFIG_SAH_AMX_TR181_SFP_ORDER)
+    init:
+      start: $(CONFIG_SAH_AMX_TR181_SFP_ORDER)
+      stop: $(CONFIG_SAH_AMX_TR181_SFP_ORDER)
+  - source: "scripts/get_rxlos.sh"
+    destination: "/lib/sfp/get_rxlos.sh"
+    permissions: "0755"
+  - source: "scripts/get_eeprom_info.sh"
+    destination: "/lib/sfp/get_eeprom_info.sh"
+    permissions: "0755"
+  - source: "scripts/populate_cage.sh"
+    destination: "/lib/sfp/populate_cage.sh"
+    permissions: "0755" 
+
+dependencies:
+  compile:
+    - name: "libamxc"
+      min: "*"
+    - name: "libamxd"
+      min: "*"
+    - name: "libamxb"
+      min: "*"
+    - name: "libamxm"
+      min: "*"
+    - name: "libamxo"
+      min: "*"
+    - name: "libsahtrace"
+      min: "*"
+    - name: "jansson"
+      min: "*"
+    - name: "ethtool"
+      min: "*"
+      
+  runtime:
+    - name: "libamxc"
+    - name: "libamxd"
+    - name: "libamxb"
+    - name: "libamxm"
+    - name: "libamxo"
+    - name: "libsahtrace"
+    - name: "jansson"
+    - name: "ethtool"
+
+doc:
+  parser: "amx"
+  odl:
+    - "odl/$(COMPONENT).odl"

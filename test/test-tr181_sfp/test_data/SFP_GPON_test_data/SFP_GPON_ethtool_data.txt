@@ -1,0 +1,77 @@
+        Identifier                                : 0x03 (SFP)
+        Extended identifier                       : 0x04 (GBIC/SFP defined by 2-wire interface ID)
+        Connector                                 : 0x01 (SC)
+        Transceiver codes                         : 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+        Encoding                                  : 0x03 (NRZ)
+        BR, Nominal                               : 2500MBd
+        Rate identifier                           : 0x0c (reserved or unknown)
+        Length (SMF,km)                           : 20km
+        Length (SMF)                              : 0m
+        Length (50um)                             : 0m
+        Length (62.5um)                           : 0m
+        Length (Copper)                           : 0m
+        Length (OM3)                              : 0m
+        Laser wavelength                          : 33685nm
+        Vendor name                               : T&W
+        Vendor OUI                                : 00:00:00
+        Vendor PN                                 : TW2362H-HDEL-A98
+        Vendor rev                                : 1.0
+        Option values                             : 0x00 0x0a
+        Option                                    : RX_LOS implemented
+        Option                                    : TX_FAULT implemented
+        BR margin, max                            : 0%
+        BR margin, min                            : 0%
+        Vendor SN                                 : ALCLB1B3E5C6
+        Date code                                 : 180519
+        Diagnostic Monitoring Type                : 0x68
+        Enhanced Options                          : 0xf0
+        SFF-8472 Compliance                       : 0x05
+        Optical diagnostics support               : Yes
+        Optional Status/Control Bits              : 0x86
+        Laser bias current                        : 13.000 mA
+        Laser output power                        : 2.0123 mW / 3.04 dBm
+        Receiver signal average optical power     : 0.0469 mW / -13.29 dBm
+        Module temperature                        : 37.79 degrees C / 100.03 degrees F
+        Module voltage                            : 3.3840 V
+        Alarm/warning flags implemented           : Yes
+        Laser bias current high alarm             : Off
+        Laser bias current low alarm              : Off
+        Laser bias current high warning           : Off
+        Laser bias current low warning            : Off
+        Laser output power high alarm             : Off
+        Laser output power low alarm              : Off
+        Laser output power high warning           : Off
+        Laser output power low warning            : Off
+        Module temperature high alarm             : Off
+        Module temperature low alarm              : Off
+        Module temperature high warning           : Off
+        Module temperature low warning            : Off
+        Module voltage high alarm                 : Off
+        Module voltage low alarm                  : Off
+        Module voltage high warning               : Off
+        Module voltage low warning                : Off
+        Laser rx power high alarm                 : Off
+        Laser rx power low alarm                  : Off
+        Laser rx power high warning               : Off
+        Laser rx power low warning                : Off
+        Laser bias current high alarm threshold   : 100.000 mA
+        Laser bias current low alarm threshold    : 0.000 mA
+        Laser bias current high warning threshold : 80.000 mA
+        Laser bias current low warning threshold  : 0.000 mA
+        Laser output power high alarm threshold   : 3.9810 mW / 6.00 dBm
+        Laser output power low alarm threshold    : 0.8912 mW / -0.50 dBm
+        Laser output power high warning threshold : 3.1622 mW / 5.00 dBm
+        Laser output power low warning threshold  : 1.0000 mW / 0.00 dBm
+        Module temperature high alarm threshold   : 95.00 degrees C / 203.00 degrees F
+        Module temperature low alarm threshold    : -50.00 degrees C / -58.00 degrees F
+        Module temperature high warning threshold : 90.00 degrees C / 194.00 degrees F
+        Module temperature low warning threshold  : -45.00 degrees C / -49.00 degrees F
+        Module voltage high alarm threshold       : 3.6000 V
+        Module voltage low alarm threshold        : 3.0000 V
+        Module voltage high warning threshold     : 3.5000 V
+        Module voltage low warning threshold      : 3.1000 V
+        Laser rx power high alarm threshold       : 0.2512 mW / -6.00 dBm
+        Laser rx power low alarm threshold        : 0.0013 mW / -28.86 dBm
+        Laser rx power high warning threshold     : 0.1995 mW / -7.00 dBm
+        Laser rx power low warning threshold      : 0.0016 mW / -27.96 dBm
+
