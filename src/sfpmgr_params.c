@@ -29,27 +29,17 @@
  * ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
  * DAMAGE.
  */
+
 #include "sfpmgr.h"
 #include "sfpmgr_common.h"
 
 /**
- * @brief Updates the warning structure for the SFP transceiver based on the
- *        key-value pairs in the provided SFP object.
+ * @brief Updates the warning structure for the SFP transceiver.
  *
- * This function iterates over the key-value pairs in the SFP object's private
- * data (key_value_pair) and checks for specific SFP warning parameters. If
- * the relevant warning parameters are found, their values are parsed and
- * stored in the provided `sfp_ethtool_param` structure.
+ * @param[in] sfp_object Pointer to the SFP object containing key-value pairs.
+ * @param[in,out] sfp_ethtool_param Pointer to the structure to store parsed warning parameters.
  *
- * @param sfp_object [in]  A pointer to the SFP object containing the SFP info
- *                         with key-value pairs.
- * @param sfp_ethtool_param [in,out]  A pointer to the structure that holds
- *                                    the parsed warning parameters. The
- *                                    function will update this structure
- *                                    based on the values found in `sfp_object`.
- *
- * @return int  Returns `SFPMGR_SUCCESS` on success, as this function does not
- *              need to return any other status.
+ * @return Returns `SFPMGR_SUCCESS` on success.
  */
 int sfpmgr_update_warning_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param) {
     SAH_TRACEZ_IN(ME);
@@ -65,7 +55,10 @@ int sfpmgr_update_warning_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sf
         char* key = strdup(hash_key);
         char* value = item->data.s;
 
-        if((key == NULL) || (value == NULL)) {
+        if (key == NULL) {
+            continue;
+        } else if (value == NULL) {
+            free(key);
             continue;
         }
 
@@ -101,23 +94,14 @@ exit:
     return SFPMGR_SUCCESS;
 }
 
+
 /**
- * @brief Updates the alarm structure based on the key-value pairs in the SFP
- *        object.
+ * @brief Updates the alarm structure based on the SFP object's key-value pairs.
  *
- * This function iterates over the key-value pairs in the SFP object's private
- * data and updates the alarm parameters in the provided `sfp_ethtool_param`
- * structure. It checks for specific SFP alarm conditions (e.g., bias current,
- * output power, temperature, voltage) and updates the corresponding flags in
- * the structure based on the values found.
+ * @param[in] sfp_object Pointer to the SFP object with key-value pairs.
+ * @param[in,out] sfp_ethtool_param Pointer to the structure to update with alarm parameters.
  *
- * @param sfp_object [in]  Pointer to the SFP object containing key-value pairs
- *                         for SFP alarms.
- * @param sfp_ethtool_param [in,out]  Pointer to the structure where alarm
- *                                    parameters will be updated.
- *
- * @return int  Returns `SFPMGR_SUCCESS` to indicate successful operation.
- *              No other error codes are currently used.
+ * @return Returns `SFPMGR_SUCCESS` on success.
  */
 int sfpmgr_update_alarm_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param) {
     SAH_TRACEZ_IN(ME);
@@ -135,7 +119,10 @@ int sfpmgr_update_alarm_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_
         char* key = strdup(hash_key);
         char* value = item->data.s;
 
-        if((key == NULL) || (value == NULL)) {
+        if (key == NULL) {
+            continue;
+        } else if (value == NULL) {
+            free(key);
             continue;
         }
 
@@ -171,24 +158,14 @@ exit:
     return SFPMGR_SUCCESS;
 }
 
+
 /**
- * @brief Updates the status structure with the SFP parameters based on the
- *        key-value pairs in the SFP object.
+ * @brief Updates the status structure with SFP parameters from the SFP object.
  *
- * This function iterates through the key-value pairs in the private data of
- * the SFP object, extracts relevant SFP parameters (such as bias current,
- * output power, receiver signal, temperature, and voltage), and updates the
- * corresponding fields in the `sfp_ethtool_param` structure. It parses the
- * values from the key-value pairs and converts them into appropriate units
- * where necessary (e.g., converting optical power to .1 dB).
+ * @param[in] sfp_object Pointer to the SFP object with key-value pairs.
+ * @param[in,out] sfp_ethtool_param Pointer to the structure to update with SFP status parameters.
  *
- * @param sfp_object [in]  Pointer to the SFP object that contains the key-value
- *                         pairs for SFP status information.
- * @param sfp_ethtool_param [in,out]  Pointer to the structure where the SFP
- *                                    status parameters will be updated.
- *
- * @return int  Returns `SFPMGR_SUCCESS` to indicate successful operation.
- *              No other error codes are currently used.
+ * @return Returns `SFPMGR_SUCCESS` on success.
  */
 int sfpmgr_update_status_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param) {
     SAH_TRACEZ_IN(ME);
@@ -206,7 +183,10 @@ int sfpmgr_update_status_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp
         char* key = strdup(hash_key);
         char* value = item->data.s;
 
-        if((key == NULL) || (value == NULL)) {
+        if (key == NULL) {
+            continue;
+        } else if (value == NULL) {
+            free(key);
             continue;
         }
 
@@ -248,24 +228,12 @@ exit:
 }
 
 /**
- * @brief Updates the threshold structure with SFP parameter thresholds based
- *        on key-value pairs from the SFP object.
+ * @brief Updates the threshold structure with SFP parameter thresholds.
  *
- * This function iterates through the key-value pairs in the private data of
- * the SFP object, parses relevant threshold values (e.g., temperature,
- * voltage, laser bias, laser power, receiver power), and updates the
- * corresponding fields in the `sfp_ethtool_param` structure. The threshold
- * values are parsed from the key-value pairs and, where necessary, converted
- * to appropriate units (e.g., multiplying by 10 for certain parameters to
- * convert thresholds to .1 dB).
+ * @param[in] sfp_object Pointer to the SFP object with threshold data.
+ * @param[in,out] sfp_ethtool_param Pointer to the structure to update with threshold values.
  *
- * @param sfp_object [in]  Pointer to the SFP object that contains the key-value
- *                         pairs for SFP threshold information.
- * @param sfp_ethtool_param [in,out]  Pointer to the structure where the SFP
- *                                    threshold parameters will be updated.
- *
- * @return int  Returns `SFPMGR_SUCCESS` to indicate successful operation.
- *              No other error codes are currently used.
+ * @return Returns `SFPMGR_SUCCESS` on success.
  */
 int sfpmgr_update_threshold_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param) {
     SAH_TRACEZ_IN(ME);
@@ -356,25 +324,12 @@ exit:
     return SFPMGR_SUCCESS;
 }
 
-
 /**
- * @brief Updates the SFP parameters for DMC SFF-8472 based on the provided
- *        `sfp_ethtool_t` structure.
+ * @brief Updates the SFP parameters based on the DMC SFF-8472 standard.
  *
- * This function checks and updates various parameters of the `sfp_ethtool_param`
- * structure based on bitwise operations with specific byte values in the
- * `options`, `diag_type`, and `en_options` fields. The function handles various
- * status flags and configurations, including optical cooling, power levels,
- * loss of signal, fault conditions, and rate selection. These parameters
- * are updated according to their respective masks and values in the SFF-8427
- * standard.
+ * @param[in,out] sfp_ethtool_param Pointer to the structure to update with SFP parameters.
  *
- * @param sfp_ethtool_param [in,out]  Pointer to the structure containing the
- *                                    SFP parameters to be updated. The function
- *                                    modifies this structure based on the
- *                                    bitwise checks.
- *
- * @return void  This function does not return any value.
+ * @return void This function does not return a value.
  */
 void update_dmc_sff8472_params (sfp_ethtool_t* sfp_ethtool_param) {
     SAH_TRACEZ_IN(ME);
@@ -425,29 +380,17 @@ void update_dmc_sff8472_params (sfp_ethtool_t* sfp_ethtool_param) {
 }
 
 /**
- * @brief Updates the SFP (Small Form-factor Pluggable) base and extended
- *        parameters in the provided `sfp_ethtool_t` structure based on data
- *        retrieved from the `sfp_object`.
+ * @brief Updates SFP base and extended parameters in the `sfp_ethtool_t` structure.
  *
- * This function extracts key-value pairs from the internal `sfp_info` structure
- * within the `sfp_object` and updates the corresponding fields in the
- * `sfp_ethtool_param` structure. It parses various fields such as
- * transceiver type, vendor information, and wavelength, and also processes
- * additional parameters related to diagnostic monitoring, options, and
- * compliance.
+ * @param[in] sfp_object Pointer to the `amxd_object_t` structure containing SFP data.
+ * @param[in,out] sfp_ethtool_param Pointer to the structure to be updated with SFP parameters.
  *
- * @param sfp_object [in] Pointer to an `amxd_object_t` structure, which
- *                       contains the private `sfp_info` data that holds
- *                       the key-value pairs to be processed.
- * @param sfp_ethtool_param [in,out]  Pointer to the `sfp_ethtool_t` structure
- *                                    that will be updated with extracted values.
- *
- * @return int  Returns `SFPMGR_TRUE` on success, `SFPMGR_INVALID` on failure.
+ * @return int Returns `true` on success, `SFPMGR_INVALID` on failure.
  */
 int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param) {
     SAH_TRACEZ_IN(ME);
     int retval = 0;
-    u_int16_t laserWavelength;
+    u_int16_t laserWavelength = 0;
     sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
 
     if(sfp_info == NULL) {
@@ -483,7 +426,7 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
         }
 
         retval = ethtool_trimWhitespaceAndBrackets(value);
-        if(retval == SFPMGR_FALSE) {
+        if(retval == false) {
             SAH_TRACEZ_ERROR(ME, "failed to trim whitespace and brackets from the value");
             return SFPMGR_INVALID;
         }
@@ -540,12 +483,12 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
             sfp_ethtool_param->len_SMF = (u_int16_t) (intValue / 100); /* Length supported for single mode fiber is in units of 100 m. */
         } else if(strstr(key, "Length (50um)") != NULL) {
             if(value != 0) {
-                snprintf(value, sizeof(value), "%u", (int) strtol(value, NULL, 10) / 10);
+                snprintf(value, MAX_BUFFER_SIZE, "%u", (int) strtol(value, NULL, 10) / 10);
             }
             sscanf(value, "%hu", &sfp_ethtool_param->len_50um);
         } else if(strstr(key, "Length (62.5um)") != NULL) {
             if(value != 0) {
-                snprintf(value, sizeof(value), "%u", (int) strtol(value, NULL, 10) / 10);
+                snprintf(value, MAX_BUFFER_SIZE, "%u", (int) strtol(value, NULL, 10) / 10);
             }
             sscanf(value, "%hu", &sfp_ethtool_param->len_62dot5um);
         } else if(strstr(key, "Length (OM3)") != NULL) {
@@ -598,5 +541,5 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
     }
 exit:
     SAH_TRACEZ_OUT(ME);
-    return SFPMGR_TRUE;
+    return true;
 }

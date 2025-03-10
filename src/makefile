@@ -1,49 +1,60 @@
-# Target
-APP = tr181-sfpmgr
-SOURCES = sfpmgr_main.c sfpmgr_method.c sfpmgr_utils.c sfpmgr_polldiag.c sfpmgr_ethtool.c sfpmgr_gpio.c sfpmgr_params.c optical_methods.c optical_if_detect.c sfpmgr_mod.c
-OBJDIR = sfpmgr_main.o sfpmgr_method.o sfpmgr_utils.o sfpmgr_polldiag.o sfpmgr_ethtool.o sfpmgr_gpio.o sfpmgr_params.o optical_methods.o optical_if_detect.o sfpmgr_mod.o
-# directories
-OUTPUTDIR = ../output
+include ../makefile.inc
 
-SRCDIR = .
-INCDIR_PRIV = ../include_priv ../include
-INCDIRS = $(INCDIR_PRIV) $(if $(STAGINGDIR), $(STAGINGDIR)/include) $(if $(STAGINGDIR), $(STAGINGDIR)/usr/include)
-STAGING_LIBDIR = $(if $(STAGING_DIR), -L$(STAGING_DIR)/lib) $(if $(STAGING_DIR), -L$(STAGING_DIR)/usr/lib)
-CFLAGS += $(addprefix -I ,$(INCDIRS)) -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500
-LDFLAGS += $(STAGING_LIBDIR)
+# build destination directories
+OBJDIR = ../output/$(MACHINE)
 
 # TARGETS
-TARGET_SO = $(OUTPUTDIR)/$(APP).so
-LDFLAGS += -shared -fPIC -L$(STAGING_DIR)/usr/lib -L$(STAGING_DIR)/lib \
-		-lamxc -lamxp -lamxd -lamxb -lamxo -lamxm -lamxt -lamxj -lamxs -lamxa -lubus -lubox -lpthread -lsahtrace
+TARGET_SO = $(OBJDIR)/$(COMPONENT).so
+
+# directories
+# source directories
+SRCDIR = .
+
+INCDIR_PRIV = ../include_priv
+INCDIRS = $(INCDIR_PRIV) $(if $(STAGINGDIR), $(STAGINGDIR)/include) $(if $(STAGINGDIR), $(STAGINGDIR)/usr/include)
+STAGING_LIBDIR = $(if $(STAGINGDIR), -L$(STAGINGDIR)/lib) $(if $(STAGINGDIR), -L$(STAGINGDIR)/usr/lib)
+
+# files
+SRC = $(wildcard $(SRCDIR)/*.c)
+
+
+OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SRC:.c=.o)))
+
+# compilation and linking flags
+CFLAGS += -Werror -Wall -Wextra                                         \
+          -Wformat=2 -Wshadow                                           \
+          -Wwrite-strings -Wredundant-decls             \
+          -Wmissing-declarations -Wno-attributes        \
+          -Wno-format-nonliteral                                        \
+          -fPIC -g3 $(addprefix -I ,$(INCDIRS))
+
+ifeq ($(CC_NAME),g++)
+    CFLAGS += -std=c++2a
+else
+        CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=gnu11
+endif
+
+LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC -lamxc -lamxd -lamxb -lamxm -lamxo -lamxj -lsahtrace -ljansson
+
+
+CFLAGS += -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500
 
 # targets
-all: install
+all: $(TARGET_SO)
 
-$(TARGET_SO): $(OBJDIR) | $(OUTPUTDIR)
-		echo "compiling"
-		$(CC) $(CFLAGS) -Wl,-soname,$(APP).so -o $@ $(OBJDIR) $(LDFLAGS)
+$(TARGET_SO): $(OBJECTS)
+	$(CC) -Wl,-soname,$(COMPONENT).so.$(VMAJOR) -o $@ $(OBJECTS) $(LDFLAGS)
 
-$(OUTPUTDIR):
-		mkdir -p $@
+-include $(OBJECTS:.o=.d)
+
+$(OBJDIR)/%.o: $(SRCDIR)/%.c | $(OBJDIR)/
+	$(CC) $(CFLAGS) -c -o $@ $<
+	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
+
+$(OBJDIR)/:
+	$(MKDIR) -p $@
 
 clean:
-		rm -rf $(OUTPUTDIR)
+	rm -rf ../output/ ../$(COMPONENT)-*.* ../$(COMPONENT)_*.*
 
-install: $(TARGET_SO) | dir
-		@echo "installing sfp manager odl files"
-		install ../odl/tr181-sfpmgr.odl ../odl/tr181-sfpmgr_definition.odl $(INSTALL_DIR)/etc/amx/tr181-sfpmgr
-		install ../odl/tr181-optical*.odl $(INSTALL_DIR)/etc/amx/tr181-sfpmgr
-		install $(OUTPUTDIR)/tr181-sfpmgr.so $(INSTALL_DIR)/usr/lib/amx/tr181-sfpmgr
-		ln -sf /usr/bin/amxrt $(INSTALL_DIR)/usr/bin/tr181-sfpmgr
-
-dir:
-		@echo "dir creation as tr181-sfpmgr"
-		mkdir -p $(INSTALL_DIR)/etc/amx/tr181-sfpmgr
-		mkdir -p $(INSTALL_DIR)/usr/lib/amx/tr181-sfpmgr
-		mkdir -p $(INSTALL_DIR)/usr/bin
-
-uninstall:
-		rm -rf /etc/amx/tr181-sfpmgr
-		rm -rf /usr/lib/amx/tr181-sfpmgr
-		rm -f /usr/bin/tr181-sfpmgr
+.PHONY: all clean

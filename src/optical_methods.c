@@ -51,7 +51,7 @@ static int get_system_uptime(void) {
 
     if(sysinfo(&info) != 0) {
         SAH_TRACEZ_ERROR(ME, "sysinfo failed");
-        return 0;
+        goto exit;
     }
     uptime = info.uptime;
 exit:
@@ -61,21 +61,16 @@ exit:
 /**
  * @brief Updates the optical interface instance in the system.
  *
- * This function updates an instance of the "Optical.Interface" object in the
- * device model. It retrieves the relevant optical interface object, populates
- * its data with values from the corresponding cage information, and applies
- * changes to the device model. It also updates the transmission enabled status
- * based on the cage information.
+ * @details Retrieves and updates the optical interface object with data from
+ * the specified cage information, and applies the changes to the device model.
+ * It also updates the transmission enabled status based on the cage data.
  *
- * @param cage_info A pointer to the `sfp_cage_t` structure that holds the cage
- * information.
- * @param index The index representing the specific optical interface to be updated.
+ * @param cage_info A pointer to the `sfp_cage_t` structure holding the cage info.
+ * @param index The index of the optical interface to update.
  *
- * @return Returns `amxd_status_ok` if the update was successful, or
- * `SFPMGR_INVALID` in case of failure.
+ * @return Returns `amxd_status_ok` on success, or `SFPMGR_INVALID` on failure.
  */
 int optical_if_update_interface_instance (sfp_cage_t* cage_info, int index) {
-    const char* intf_object = "Optical.Interface";
     const char* intf_format = "Optical.Interface.%d.";
     amxd_status_t rv = 0;
     optical_info_t* info = NULL;
@@ -100,6 +95,7 @@ int optical_if_update_interface_instance (sfp_cage_t* cage_info, int index) {
         }
 
         enabled = amxd_object_get_value(bool, optical_if_object, "Enable", NULL);
+        SAH_TRACEZ_INFO(ME, "optical_if_object Enable: %d", enabled);
 
         if(optical_if_object->priv == NULL) {
             info = (optical_info_t*) calloc(1, sizeof(optical_info_t));
@@ -134,8 +130,6 @@ int optical_if_update_interface_instance (sfp_cage_t* cage_info, int index) {
             SAH_TRACEZ_ERROR(ME, "Interface object updation failed");
             return SFPMGR_INVALID;
         }
-        /* set the optical interface true on insertion */
-        optical_interface_update_txen(cage_info, info, enabled);
 
     }
 
@@ -146,24 +140,18 @@ int optical_if_update_interface_instance (sfp_cage_t* cage_info, int index) {
 /**
  * @brief Clears the optical interface instance.
  *
- * This function clears the "SFPReference" parameter of a specific optical
- * interface instance in the device model, effectively resetting its reference.
- * It does this by finding the optical interface object corresponding to the
- * provided index, and then applying a transaction to clear the `SFPReference`
- * parameter value.
+ * @details Resets the "SFPReference" parameter of the specified optical
+ * interface in the device model by clearing its reference. It applies the
+ * transaction to clear the `SFPReference` value.
  *
- * @param cage_info A pointer to the `sfp_cage_t` structure containing the cage
- * information.
- * @param index The index of the optical interface to be cleared.
+ * @param cage_info A pointer to the `sfp_cage_t` structure containing the cage info.
+ * @param index The index of the optical interface to clear.
  *
- * @return Returns `amxd_status_ok` if the operation was successful, or
- * `SFPMGR_INVALID` in case of failure.
+ * @return Returns `amxd_status_ok` on success, or `SFPMGR_INVALID` on failure.
  */
-int optical_if_clear_interface_instance (sfp_cage_t* cage_info, int index) {
-    const char* intf_object = "Optical.Interface";
+int optical_if_clear_interface_instance (int index) {
     const char* intf_format = "Optical.Interface.%d.";
     amxd_status_t rv = 0;
-    optical_info_t* info = NULL;
 
     SAH_TRACEZ_IN(ME);
     amxd_dm_t* dm = sfp_get_dm();
@@ -201,18 +189,14 @@ int optical_if_clear_interface_instance (sfp_cage_t* cage_info, int index) {
 /**
  * @brief Populates the optical interface instance data in a transaction.
  *
- * This function populates various parameters for an optical interface instance,
- * including its name, upstream status, lower layers, SFP reference, and status.
- * These parameters are set in the provided transaction, which will later be
- * applied to the device model.
+ * @details Sets various parameters for an optical interface, including its name,
+ * upstream status, lower layers, SFP reference, and status, in the provided
+ * transaction for later application to the device model.
  *
- * @param cage_info A pointer to the `sfp_cage_t` structure containing the cage
- * information.
- * @param transaction A pointer to the `amxd_trans_t` structure representing the
- * transaction to update the device model.
+ * @param cage_info A pointer to the `sfp_cage_t` structure containing the cage info.
+ * @param transaction A pointer to the `amxd_trans_t` structure representing the transaction.
  *
- * @return Returns `amxd_status_ok` if the operation was successful, or an
- * appropriate error code in case of failure.
+ * @return Returns `amxd_status_ok` on success, or an error code on failure.
  */
 static int optical_if_populate_instance_data (sfp_cage_t* cage_info, amxd_trans_t* transaction) {
     SAH_TRACEZ_IN(ME);
@@ -228,67 +212,23 @@ static int optical_if_populate_instance_data (sfp_cage_t* cage_info, amxd_trans_
     return amxd_status_ok;
 }
 
-/**
- * @brief Updates the transmission (TX) enable state of the optical interface's GPIO.
- *
- * This function toggles the TX GPIO pin to either enable or disable transmission
- * on the optical interface, based on the provided `enable` parameter. It updates
- * the GPIO pin that controls the transmission state, and depending on the platform,
- * it either calls the low-level API (LLAPI) or invokes platform-specific code to
- * enable or disable the GPIO power.
- *
- * @param cage_info A pointer to the `sfp_cage_t` structure containing information
- * about the SFP cage, including the GPIO pin.
- * @param optical_info A pointer to the `optical_info_t` structure holding optical
- * interface information. This parameter is cu.
- * @param enable A boolean value indicating whether to enable (`true`) or disable
- * (`false`) the TX GPIO power.
- *
- * @return Returns `SFPMGR_SUCCESS` to indicate successful execution.
- */
-int optical_interface_update_txen (sfp_cage_t* cage_info, optical_info_t* optical_info, bool enable) {
-    SAH_TRACEZ_IN(ME);
-    if(enable) {
-        SAH_TRACEZ_INFO(ME, "GPIO to be enabled");
-        /* Set SFP GPIO power up */
-        optical_if_tx_enable(cage_info, true);
-        SAH_TRACEZ_INFO(ME, "GPIO Power is UP");
-    } else {
-        SAH_TRACEZ_INFO(ME, "GPIO to be disable");
-        /* Set SFP GPIO power down */
-        optical_if_tx_enable(cage_info, false);
-        SAH_TRACEZ_INFO(ME, "GPIO Power is Down");
-    }
-    SAH_TRACEZ_OUT(ME);
-    return SFPMGR_SUCCESS;
-}
 
 /**
- * @brief Handles the change in the enable state of the optical interface.
+ * @brief Handles changes in the optical interface enable state.
  *
- * This function is called when the enable state of the optical interface changes.
- * It performs actions based on whether the optical interface is being enabled
- * or disabled.
- * - When enabling the interface, it updates the hardware TX and performs a
- * link status check.
- * - When disabling the interface, it updates the DM status and brings down the
- * network interface using a system command.
+ * @details This function manages the enable state change of the optical interface.
+ * - On enabling, it updates the hardware TX and checks the link status.
+ * - On disabling, it updates the DM status and brings down the network interface.
  *
- * @param sig_name The name of the signal (unused in this function).
- * @param data The data associated with the signal, containing the parameters
- * such as "Enable" and "index".
- * @param priv Private data (unused in this function).
+ * @param data Data associated with the signal, containing parameters like "Enable" and "index".
  *
  * @return None
  */
-void _optical_interface_enable_changed(UNUSED const char* const sig_name,
-                                       const amxc_var_t* const data,
-                                       UNUSED void* const priv) {
+void _optical_interface_enable_changed(const amxc_var_t* const data) {
     amxd_object_t* obj = amxd_dm_signal_get_object(sfp_get_dm(), data);
     sfp_cage_t* cage_info = NULL;
     optical_info_t* optical_info = NULL;
     bool enable;
-    int index;
     int rv = SFPMGR_INVALID;
 
     SAH_TRACEZ_IN(ME);
@@ -301,16 +241,12 @@ void _optical_interface_enable_changed(UNUSED const char* const sig_name,
         return;
     }
     enable = GETP_BOOL(data, "parameters.Enable.to");
-    index = GET_UINT32(data, "index");
 
     optical_info = (optical_info_t*) obj->priv;
     when_null(optical_info, exit);
 
     cage_info = (sfp_cage_t*) optical_info->cage_info;
     when_null(cage_info, exit);
-
-    /* set the HW Tx enable */
-    optical_interface_update_txen(cage_info, optical_info, enable);
 
     /* Lets run through a link status check which is needed
      * when going from disabled to enabled */
@@ -333,44 +269,35 @@ exit:
 }
 
 /**
- * @brief Initializes the DM (Data Model) status for the optical interface.
+ * @brief Initializes the DM status for the optical interface.
  *
- * This function sets the initial DM status of the optical interface to "Down".
- * The status will later change based on insertion events and receive loss-of-signal
- * (LOS) events.
+ * @details Sets the initial DM status to "Down". The status will later change
+ * based on insertion events and loss-of-signal (LOS) events.
  *
- * @param cage_info Pointer to the `sfp_cage_t` structure, which contains
- * information about the optical interface and its hardware.
+ * @param cage_info Pointer to the `sfp_cage_t` structure containing information
+ * about the optical interface and hardware.
  *
- * @return int Returns the status of the operation (the result of
- * `optical_interface_dm_set_status`).
+ * @return int The status of the operation (result of `optical_interface_dm_set_status`).
  */
 int optical_interface_dm_init (sfp_cage_t* cage_info) {
 
     /* By default , the DM status should be down
      * it will change after insertion and
      * rx los events */
-    SAH_TRACEZ_INFO(ME, "optical_interface_dm_set_status Down >>>>>> ");
+    SAH_TRACEZ_INFO(ME, "optical_interface_dm_set_status Down");
     return optical_interface_dm_set_status(cage_info, "Down");
 }
 
 /**
- * @brief Sets the status of the optical interface in the Data Model (DM).
+ * @brief Sets the optical interface status in the Data Model (DM).
  *
- * This function sets the status of the optical interface identified by its
- * `cage_id` in the DM to the specified status. It applies the change in the DM
- * using a transaction.
+ * @param cage_info Pointer to the `sfp_cage_t` structure containing optical
+ * interface and hardware information.
+ * @param status The status to set for the optical interface (e.g., "Up", "Down").
  *
- * @param cage_info Pointer to the `sfp_cage_t` structure, which contains the
- * information about the optical interface and its hardware.
- * @param status The status to be set for the optical interface (e.g., "Up",
- * "Down", etc.).
- *
- * @return int Returns an integer status code. Typically `SFPMGR_INVALID` is
- * returned on failure.
+ * @return int Status code, typically `SFPMGR_INVALID` on failure.
  */
 int optical_interface_dm_set_status (sfp_cage_t* cage_info, const char* status) {
-    amxd_status_t retval = amxd_status_ok;
     amxd_object_t* if_instance = amxd_dm_findf(sfp_get_dm(),
                                                "Optical.Interface.%d", cage_info->cage_id);
     when_null(if_instance, exit);
@@ -378,7 +305,7 @@ int optical_interface_dm_set_status (sfp_cage_t* cage_info, const char* status) 
     amxd_trans_init(&trans);
 
     SAH_TRACEZ_IN(ME);
-    SAH_TRACEZ_INFO(ME, "optical_interface_dm_set_status status %s>>>>>> ", status);
+    SAH_TRACEZ_INFO(ME, "optical_interface_dm_set_status status %s", status);
     when_null(if_instance, exit);
 
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
@@ -393,17 +320,10 @@ exit:
 }
 
 /**
- * @brief Updates the link status of the optical interface based on the current
- * SFP state.
+ * @brief Updates the link status of the optical interface based on the SFP state.
  *
- * This function checks the current state of the optical interface and updates
- * its link status accordingly. If the link status is down (due to RX LOS or
- * removal), it brings the interface down. If the RX LOS condition is cleared,
- * the interface is brought up. The function also updates the status of the
- * interface in the Data Model (DM).
- *
- * @param cage_info Pointer to the `sfp_cage_t` structure, which contains the
- * information about the optical interface and its hardware state.
+ * @param cage_info Pointer to the `sfp_cage_t` structure containing optical
+ * interface and hardware state information.
  *
  * @return int Returns `SFPMGR_SUCCESS` on success, or `SFPMGR_INVALID` on failure.
  */
@@ -465,34 +385,17 @@ exit:
 }
 
 /**
- * @brief Handles the read operation for the LastChange parameter of an optical
- * interface object.
+ * @brief Handles the read operation for the LastChange parameter of an optical interface.
  *
- * This function calculates and returns the time since the last change for the
- * optical interface, based on the system's uptime. It ensures that the LastChange
- * timestamp is valid and computes the difference between the current uptime and
- * the last change. If the object is in an invalid state (e.g., missing private
- * data), an error is returned.
+ * @param object Pointer to the `amxd_object_t` representing the optical interface.
+ * @param reason The action reason, should be `action_param_read`.
+ * @param retval Pointer to `amxc_var_t` to store the result (time since last change).
  *
- * @param object Pointer to the `amxd_object_t` that represents the optical
- * interface object.
- * @param param Pointer to the `amxd_param_t`, unused in this case.
- * @param reason The reason for the action, should be `action_param_read`. If not,
- * an error is returned.
- * @param args Pointer to the arguments for the action, unused in this case.
- * @param retval Pointer to the `amxc_var_t` where the result will be stored
- * (time since last change).
- * @param priv Pointer to the private data, unused in this case.
- *
- * @return amxd_status_t Returns `amxd_status_ok` on success, or an error code
- * on failure.
+ * @return amxd_status_t Returns `amxd_status_ok` on success, or an error code on failure.
  */
 amxd_status_t _lastchange_on_read(amxd_object_t* const object,
-                                  UNUSED amxd_param_t* const param,
                                   amxd_action_t reason,
-                                  UNUSED const amxc_var_t* const args,
-                                  amxc_var_t* const retval,
-                                  UNUSED void* priv) {
+                                  amxc_var_t* const retval) {
     amxd_status_t rv = amxd_status_unknown_error;
     optical_info_t* optical_info = NULL;
     uint32_t since_change = 0;
@@ -560,17 +463,9 @@ exit:
 }
 
 /**
- * @brief Updates the optical signal levels (transmit and receive) for an optical
- * interface.
+ * @brief Updates the optical signal levels (transmit and receive) for an optical interface.
  *
- * This function updates the signal levels for the optical interface based on
- * the provided `sfp_ethtool` values. It retrieves the device instance for the
- * specified cage ID, and applies the transmit and receive power values to the
- * relevant device management object (DM). The transmit power is scaled by a
- * factor of 100 for storage, and the receive power is similarly scaled.
- *
- * @param sfp_ethtool Pointer to the `sfp_ethtool_t` structure that contains
- * the signal power values.
+ * @param sfp_ethtool Pointer to the `sfp_ethtool_t` structure containing the signal power values.
  *
  * @return int Returns 0 on success, or -1 if the operation fails.
  */
@@ -614,3 +509,4 @@ exit:
     amxd_trans_clean(&trans);
     return rv;
 }
+

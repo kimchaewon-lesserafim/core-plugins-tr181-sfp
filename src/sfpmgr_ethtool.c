@@ -34,22 +34,16 @@
 #include "optical_if.h"
 
 /**
- * @brief Trims leading and trailing whitespace and brackets from a string.
+ * @brief Trims leading/trailing whitespace and brackets from a string.
  *
- * This function processes an input string to remove any leading and trailing
- * whitespace characters (e.g., spaces, tabs) and bracket characters (`[` and
- * `]`). It modifies the original string to only contain the trimmed content.
- * If the input string is NULL, it logs an error and returns a failure status.
+ * @param str The input string to be processed (modified in-place).
  *
- * @param str The input string to be processed. It is modified in-place.
- *
- * @return Returns `SFPMGR_TRUE` if successful, otherwise returns
- * `SFPMGR_INVALID` if input is NULL.
+ * @return Returns `SFPMGR_SUCCESS` on success, or `SFPMGR_INVALID` if input is NULL.
  */
 int ethtool_trimWhitespaceAndBrackets(char* str) {
     if(str == NULL) {
         SAH_TRACEZ_ERROR(ME, "Sfpmgr: Input string is NULL\n");
-        return SFPMGR_FALSE;
+        return false;
     }
     int start = 0, newLength = 0, end = strlen(str) - 1;
     while(isspace((unsigned char) str[start]) || str[start] == '[') {
@@ -62,24 +56,22 @@ int ethtool_trimWhitespaceAndBrackets(char* str) {
     newLength = (end - start) + 1;
     if(newLength <= 0) {
         str[0] = '\0';
-        return SFPMGR_TRUE;
+        return true;
     }
 
     strncpy(str, (str + start), newLength);
     str[newLength] = '\0';
-    return SFPMGR_TRUE;
+    return true;
 }
 
 /**
- * @brief populate_sfp_info
+ * @brief Populates SFP info by executing the ethtool command.
  *
- * @details Executes the ethtool command for a specified Linux network interface,
- * captures its output, parses it, and stores the key-value pairs obtained
- * from the output in a hash maintained per SFP object. This function is called
- * only after the SFP is inserted in the cage.
+ * @details Runs the ethtool command for a specified Linux network interface, parses the output,
+ * and stores the resulting key-value pairs in a hash per SFP object. This is called after the SFP is inserted.
  *
- * @param[in] cage_object Information stored for the cage.
- * @param[in] sfp_object Information stored for the SFP in the cage.
+ * @param[in] cage_object Information for the cage.
+ * @param[in] sfp_object Information for the SFP in the cage.
  *
  * @return None
  */
@@ -114,7 +106,7 @@ int populate_sfp_info(amxd_object_t* cage_object, amxd_object_t* sfp_object) {
         }
     }
     pclose(fp);
-    retval = SFPMGR_TRUE;
+    retval = true;
 
 exit:
     SAH_TRACEZ_OUT(ME);
@@ -122,20 +114,16 @@ exit:
 }
 
 /**
- * @brief Populates the SFP (Small Form-factor Pluggable) information for a given
- * cage and SFP object.
+ * @brief Populates SFP information for a given cage and SFP object.
  *
- * This function retrieves SFP-related data using the `ethtool` command for the
- * specified cage object, processes the command output, and updates the SFP
- * information accordingly. The function adds key-value pairs representing the
- * SFP information to the `sfp_info` object. If any input object is invalid or
- * if an error occurs during the `ethtool` call, the function returns an error
- * status.
+ * @details Retrieves SFP data using the `ethtool` command, processes the output, 
+ * and updates the SFP object with key-value pairs. Returns an error status if
+ * the input is invalid or an error occurs during the `ethtool` call.
  *
  * @param cage_object The cage object containing information about the SFP cage.
- * @param sfp_object The SFP object to be updated with the retrieved SFP information.
+ * @param sfp_object The SFP object to update with retrieved information.
  *
- * @return Returns `SFPMGR_TRUE` on success, or `SFPMGR_INVALID` if an error occurs.
+ * @return Returns true on success, or `SFPMGR_INVALID` on failure.
  */
 int sfpmgr_object_init (amxd_object_t* cage_object, amxd_object_t* sfp_object) {
     SAH_TRACEZ_IN(ME);
@@ -145,7 +133,6 @@ int sfpmgr_object_init (amxd_object_t* cage_object, amxd_object_t* sfp_object) {
     sfp_info = (sfp_info_t*) sfp_object->priv;
     when_null(sfp_param, exit);
     when_null(sfp_info, exit);
-    //sfp_info_t *sfp_info = (sfp_info_t *)sfp_object->priv;
 
     SAH_TRACEZ_INFO(ME, "object init called during SFP Insert\n");
 
@@ -173,20 +160,18 @@ exit:
     return EXIT_FAILURE;
 }
 
+
 /**
- * @brief Updates the SFP (Small Form-factor Pluggable) object with new parameters
- * and status.
+ * @brief Updates the SFP object with new parameters and status.
  *
- * This function updates the SFP object by populating its information using
- * `ethtool`, then updates several related structures, including alarms, warnings,
- * status, and dynamic parameters based on the retrieved SFP data.
+ * @details Populates the SFP object with data using `ethtool`, then updates
+ * related structures, including alarms, warnings, and dynamic parameters
+ * based on the retrieved SFP data.
  *
- * @param cage_object The cage object that holds information about the SFP cage.
- * @param sfp_object The SFP object that will be updated with the populated
- * information.
+ * @param cage_object The cage object containing information about the SFP cage.
+ * @param sfp_object The SFP object to be updated.
  *
- * @return Returns `EXIT_SUCCESS` if the update is successful, otherwise returns
- * `EXIT_FAILURE`.
+ * @return Returns `EXIT_SUCCESS` on success, or `EXIT_FAILURE` on failure.
  */
 int sfpmgr_object_update (amxd_object_t* cage_object, amxd_object_t* sfp_object) {
     int retval = EXIT_FAILURE;

@@ -32,30 +32,19 @@
 
 #include "sfpmgr.h"
 
-#define MAX_CAGE 1
 #define SFPMGR_SFP_DIAG_POLL_TIMEOUT    2000 /*ms */
 
 /**
  * @brief Periodically polls and updates the SFP cage and transceiver status.
  *
- * This function is called periodically to poll the status of the SFP module
- * in each cage. It checks if the SFP module is inserted and not in the
- * "removed" state, and if so, it updates the SFP cage and transceiver
- * information. The polling is done in a loop for each cage (currently
- * limited to a single cage). The function also restarts the timer for
- * periodic execution.
- *
- * @param[in] timer The timer object that is used for scheduling the next
- *                  polling event.
- * @param[in] priv  A pointer to private data, which is not used in this
- *                  function.
+ * @param[in] timer The timer object for scheduling the next polling event.
+ * @param[in] priv  A pointer to private data (unused).
  */
 void sfpmgr_poll_sfp (amxp_timer_t* timer, UNUSED void* priv) {
-    int rv = -1;
     amxd_object_t* cage_object = NULL;
     amxd_object_t* sfp_object = NULL;
 
-    for(int count = 1; count <= MAX_CAGE; count++) {
+    for(int count = 1; count <= get_max_cage(); count++) {
         cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, count);
         if(!cage_object) {
             SAH_TRACEZ_ERROR(ME, "sfpmgr_poll_sfp: cage_object is null");

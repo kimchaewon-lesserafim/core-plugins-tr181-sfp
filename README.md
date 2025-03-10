@@ -37,12 +37,11 @@ compile/install dependencies: (make + sudo make install)
 ### run dependencies
 
  * amxrt
- * mod-sfpdisc-dummy
- * mod-llapi
+ * mod-sfp-discovery
 
 ### activate SFP Server plugin
 ```
-/etc/init/sfp-manager start
+/etc/init.d/tr181-sfpmgr start
 ```
 
 ## General requirements

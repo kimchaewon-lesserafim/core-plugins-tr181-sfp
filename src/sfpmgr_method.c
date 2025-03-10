@@ -31,25 +31,15 @@
  */
 
 #include "sfpmgr.h"
-#include "sfpmgr_gpio.h"
+#include "sfpmgr_method.h"
 
 /**
  * @brief Updates the static parameters of an SFP transceiver object.
  *
- * This function updates various attributes of an SFP transceiver and its
- * thresholds by modifying the corresponding values in the system's data model.
- * It updates parameters such as vendor information, transceiver details,
- * wavelength, and other optical parameters, followed by saving the changes to
- * the data model. Additionally, it also updates alarm and warning thresholds
- * related to temperature, voltage, and power.
+ * @param[in] sfp_object The SFP object to update.
+ * @param[in] sfp_param  The structure containing the new parameter values.
  *
- * @param[in] sfp_object  The SFP object to update. This object contains
- *                        information about the SFP transceiver.
- * @param[in] sfp_param   The structure containing the new parameter values
- *                        to be updated for the SFP transceiver and thresholds.
- *
- * @return Returns `amxd_status_ok` on successful update, or an error code
- *         (e.g., `amxd_status_invalid_value`) if the update operation fails.
+ * @return Returns `amxd_status_ok` on success, or an error code on failure.
  */
 int sfpmgr_update_static_params(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_param) {
 
@@ -85,17 +75,18 @@ int sfpmgr_update_static_params(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_pa
     /* SFP Category is required for various other components to discover the
      * presence and removal */
     sfpmgr_get_category(sfp_info->sfp_type, sfp_category);
+    SAH_TRACEZ_INFO(ME, "SFPCategory %s", sfp_category);
 
     retval |= setStringParam(&static_transaction, "SFPCategory", sfp_category);
-    retval |= setStringParam(&static_transaction, "VendorName", sfp_param->vendor_name);
-    retval |= setStringParam(&static_transaction, "VendorPN", sfp_param->vendor_pn);
-    retval |= setStringParam(&static_transaction, "VendorSN", sfp_param->vendor_sn);
-    retval |= setStringParam(&static_transaction, "VendorRev", sfp_param->vendor_rev);
-    retval |= setStringParam(&static_transaction, "VendorOUI", sfp_param->vendor_oui);
-    retval |= setStringParam(&static_transaction, "DateCode", sfp_param->vendor_date_code);
-    retval |= setStringParam(&static_transaction, "SFPType", sfp_param->id);
-    retval |= setStringParam(&static_transaction, "Transceiver", sfp_param->transceiver);
-    retval |= setStringParam(&static_transaction, "TransceiverType", sfp_param->transceiver_type);
+    retval |= setStringParam(&static_transaction, "VendorName", (char *)sfp_param->vendor_name);
+    retval |= setStringParam(&static_transaction, "VendorPN", (char *)sfp_param->vendor_pn);
+    retval |= setStringParam(&static_transaction, "VendorSN", (char *)sfp_param->vendor_sn);
+    retval |= setStringParam(&static_transaction, "VendorRev", (char *)sfp_param->vendor_rev);
+    retval |= setStringParam(&static_transaction, "VendorOUI", (char *)sfp_param->vendor_oui);
+    retval |= setStringParam(&static_transaction, "DateCode", (char *)sfp_param->vendor_date_code);
+    retval |= setStringParam(&static_transaction, "SFPType", (char *)sfp_param->id);
+    retval |= setStringParam(&static_transaction, "Transceiver", (char *)sfp_param->transceiver);
+    retval |= setStringParam(&static_transaction, "TransceiverType", (char *)sfp_param->transceiver_type);
     retval |= setUint32Param(&static_transaction, "Connector", sfp_param->connector);
     retval |= setUint32Param(&static_transaction, "Encoding", sfp_param->encoding);
     retval |= setint32Param(&static_transaction, "BRNominal", sfp_param->br_nominal);
@@ -192,24 +183,14 @@ exit:
     return retval;
 }
 
+
 /**
- * @brief Updates the dynamic parameters, alarms, status and warnings of an SFP transceiver.
+ * @brief Updates the dynamic parameters, alarms, status, and warnings of an SFP transceiver.
  *
- * This function updates various dynamic parameters of an SFP transceiver such as
- * temperature, voltage, transmission power, and reception power. It also updates
- * the states of various flags related to the SFP, such as TxDisable, RateSelect,
- * and other status parameters. Additionally, the function updates alarm and warning
- * thresholds for parameters like temperature, voltage, and power.
+ * @param[in] sfp_object The SFP object to update.
+ * @param[in] sfp_param  The structure containing updated parameters and thresholds.
  *
- * The updates are applied to the corresponding objects in the system's data model
- * for SFP status, alarms, and warnings.
- *
- * @param[in] sfp_object  The SFP object that represents the transceiver to be updated.
- * @param[in] sfp_param   A pointer to the structure containing the updated dynamic
- *                        parameters and alarm/warning thresholds for the SFP.
- *
- * @return Returns `amxd_status_ok` on success, or an error code (e.g.,
- *         `amxd_status_invalid_value`) if the update operation fails.
+ * @return Returns `amxd_status_ok` on success, or an error code on failure.
  */
 int sfpmgr_update_dynamic_params(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_param) {
     SAH_TRACEZ_IN(ME);
@@ -232,7 +213,7 @@ int sfpmgr_update_dynamic_params(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_p
     sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
     amxd_object_t* status_obj = amxd_dm_findf(dm, SFP_CAGE_INDEX_XCVR_STATUS_PATH, sfp_info->sfp_cage_id);
 
-    SAH_TRACEZ_INFO(ME, "#########sfp_info->sfp_cage_id is {%d} \n", sfp_info->sfp_cage_id);
+    SAH_TRACEZ_INFO(ME, "sfp_info->sfp_cage_id is {%d}", sfp_info->sfp_cage_id);
     if(status_obj == NULL) {
         SAH_TRACEZ_ERROR(ME, "Status object failed \n");
         amxd_trans_clean(&static_transaction);
@@ -336,26 +317,14 @@ exit:
 }
 
 /**
- * @brief Retrieves information about an SFP cage from the system's data model.
+ * @brief Retrieves information about an SFP cage.
  *
- * This function fetches the SFP cage information for a specific cage index
- * by looking up the corresponding object in the system's data model. It then
- * extracts and returns the associated `sfp_cage_t` structure containing the
- * details of the SFP cage.
+ * @param[in] cage_index The index of the SFP cage to retrieve.
  *
- * If the SFP cage object or its associated private data structure cannot
- * be found, the function returns `NULL` and logs an error message.
- *
- * @param[in] cage_index  The index of the SFP cage to retrieve information for.
- *
- * @return Returns a pointer to the `sfp_cage_t` structure containing the
- *         information for the specified SFP cage, or `NULL` if the cage
- *         information cannot be found.
+ * @return Returns a pointer to the `sfp_cage_t` structure, or `NULL` if not found.
  */
 static sfp_cage_t* get_sfp_cage_info (int32_t cage_index) {
-    int rv = -1;
     char sfp_path[128];
-    amxd_object_t* sfp_object;
     sprintf(sfp_path, SFP_CAGE_INDEX_PATH, cage_index);
     amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), sfp_path, cage_index);
     when_null(sfp_cage_object, exit);
@@ -368,85 +337,18 @@ exit:
     return NULL;
 }
 
-/**
- * @brief Sets the TX enable state for a specific transceiver SFP cage.
- *
- * This function enables or disables the transmission (TX) on the SFP transceiver
- * associated with a specific cage index. It performs the following actions:
- * - Retrieves the SFP cage information using the provided cage index.
- * - Constructs a request to enable or disable TX using a control function.
- * - Sends the request to the system to enable or disable TX on the transceiver.
- *
- * The function uses the `tx-enable` control function to apply the change. If
- * the required cage information cannot be found or if the control string is
- * invalid, the function exits early without making any changes.
- *
- * @param[in] device  The device object (not used in this function).
- * @param[in] func    The function object (not used in this function).
- * @param[in] args    The arguments passed to the function, expected to
- *                    contain the cage index and TX enable state.
- * @param[out] ret    The return value object (not used in this function).
- *
- * @return Returns `amxd_status_ok` if the operation is successful, or an
- *         error code if the operation fails (currently always returns
- *         `amxd_status_ok`).
- */
-amxd_status_t _Transceiver_sfpmgr_set_tx_enable(UNUSED amxd_object_t* device,
-                                                UNUSED amxd_function_t* func,
-                                                amxc_var_t* args,
-                                                UNUSED amxc_var_t* ret) {
-    /* Request SFP Cage discovery if there are no SFP cage instantiated */
-    const char* ctrl = mod_ctrl_get(NULL, LLAPI_CTRL);
-    sfp_cage_t* cage_info;
-    amxc_var_t data;
-    amxc_var_t retval;
-    int rv = 0;
-    when_null(args, exit);
-    when_null(ctrl, exit);
-
-    cage_info = get_sfp_cage_info(GET_INT32(args, "index"));
-    when_null(cage_info, exit);
-
-    amxc_var_init(&data);
-    amxc_var_init(&retval);
-    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
-    amxc_var_set_type(&retval, AMXC_VAR_ID_HTABLE);
-
-    amxc_var_add_key(int32_t, &data, "Cage_Index", cage_info->cage_id);
-    amxc_var_add_key(int32_t, &data, "gpioPinTxEn", cage_info->gpioPinTxEn);
-    amxc_var_add_key(bool, &data, "Enable", GET_BOOL(args, "enable"));
-
-    rv = amxm_execute_function(ctrl, MOD_LLAPI_CTRL, "tx-enable", &data, &retval);
-    amxc_var_clean(&data);
-    amxc_var_clean(&retval);
-    return amxd_status_ok;
-
-exit:
-    return amxd_status_ok;
-}
 
 /**
- * @brief Retrieves the interface name (ifname) for a specific SFP transceiver cage.
+ * @brief Retrieves the interface name (ifname) for a specific SFP cage.
  *
- * This function retrieves the interface name (ifname) of the transceiver associated
- * with a specific SFP cage index. It queries the cage information and returns the
- * `ifname` for the given cage. The `ifname` is then added to the `ret` variable.
- * The function logs the resolved `ifname` and its corresponding cage ID for debugging.
+ * @param[in] device The device object (not used).
+ * @param[in] func The function object (not used).
+ * @param[in] args The arguments containing the cage index.
+ * @param[out] ret The return value object containing the interface name.
  *
- * @param[in] device  The device object (not used in this function).
- * @param[in] func    The function object (not used in this function).
- * @param[in] args    The arguments passed to the function, expected to
- *                    contain the cage index.
- * @param[out] ret    The return value object, which will contain the
- *                    interface name (`ifname`) for the specified cage.
- *
- * @return Returns `amxd_status_ok` if the operation is successful, or
- *         `amxd_status_unknown_error` if an error occurs (such as missing
- *         cage information).
+ * @return Returns `amxd_status_ok` on success, or `amxd_status_unknown_error` on failure.
  */
-amxd_status_t _Transceiver_sfpmgr_get_ifname   (UNUSED amxd_object_t* device,
-                                                UNUSED amxd_function_t* func,
-                                                amxc_var_t* args,
+amxd_status_t _Transceiver_sfpmgr_get_ifname   (amxc_var_t* args,
                                                 amxc_var_t* ret) {
     sfp_cage_t* cage_info;
     when_null(args, exit);
@@ -461,119 +363,4 @@ exit:
     return amxd_status_unknown_error;
 }
 
-/**
- * @brief Retrieves the transmission (TX) status of an SFP transceiver.
- *
- * This function queries the SFP transceiver cage for its current transmission
- * status. It checks the given cage index, fetches the associated cage information,
- * and invokes a control command to retrieve the transmission status. The status
- * is then returned in the `ret` variable as a boolean value, indicating whether
- * the transmission is enabled or not.
- *
- * @param[in] device  The device object (not used in this function).
- * @param[in] func    The function object (not used in this function).
- * @param[in] args    The arguments passed to the function, which should contain
- *                    the cage index and the transmission enable flag (`TxEn`).
- * @param[out] ret    The return value object, which will contain the
- *                    TX status as a boolean (`status`), indicating if
- *                    transmission is enabled or not.
- *
- * @return Returns `amxd_status_ok` if the operation is successful, or
- *         `amxd_status_unknown_error` if an error occurs (such as missing
- *         cage information or failure to retrieve the status).
- */
-amxd_status_t _Transceiver_sfpmgr_get_tx_status(UNUSED amxd_object_t* device,
-                                                UNUSED amxd_function_t* func,
-                                                UNUSED amxc_var_t* args,
-                                                amxc_var_t* ret) {
-    /* Request SFP Cage discovery if there are no SFP cage instantiated */
-    const char* ctrl = mod_ctrl_get(NULL, LLAPI_CTRL);
-    sfp_cage_t* cage_info;
-    amxc_var_t data;
-    amxc_var_t retval;
-    uint32_t txstatus = 0;
-    int rv = 0;
-    when_null(args, exit);
-    when_null(ctrl, exit);
-
-    cage_info = get_sfp_cage_info(GET_INT32(args, "index"));
-    when_null(cage_info, exit);
-
-    amxc_var_init(&data);
-    amxc_var_init(&retval);
-    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
-    amxc_var_set_type(&retval, AMXC_VAR_ID_HTABLE);
-
-    amxc_var_add_key(int32_t, &data, "Cage_Index", cage_info->cage_id);
-    amxc_var_add_key(int32_t, &data, "gpioPinTxEn", cage_info->gpioPinTxEn);
-
-    rv = amxm_execute_function(ctrl, MOD_LLAPI_CTRL, "tx-status", &data, &retval);
-    if(rv == amxd_status_ok) {
-        txstatus = GET_UINT32(args, "TxEn");
-    }
-    amxc_var_add_key(bool, ret, "status", txstatus? true:false);
-    amxc_var_clean(&data);
-    amxc_var_clean(&retval);
-    return amxd_status_ok;
-exit:
-    return amxd_status_unknown_error;
-}
-
-/**
- * @brief Retrieves the Receive Loss of Signal (RxLOS) status for an SFP cage.
- *
- * This function checks the status of the Receive Loss of Signal (RxLOS) for
- * a specific SFP transceiver cage. It communicates with the system controller
- * and retrieves the status based on the cage index provided in the arguments.
- * The result is returned in the 'ret' variable.
- *
- * @param device [in]  The device object (not used in this implementation).
- * @param func [in]    The function object (not used in this implementation).
- * @param args [in]    A pointer to the arguments containing the cage index.
- *                     The `index` field must be present in `args`.
- * @param ret [out]    A pointer to the return variable where the RxLOS status
- *                     will be stored. A boolean value indicating whether RxLOS
- *                     is active (true) or not (false).
- *
- * @return amxd_status_t  Returns `amxd_status_ok` if the operation is successful,
- *                        otherwise returns `amxd_status_unknown_error` if there
- *                        is an error during execution.
- */
-amxd_status_t _Transceiver_sfpmgr_get_rxlos_status(UNUSED amxd_object_t* device,
-                                                   UNUSED amxd_function_t* func,
-                                                   UNUSED amxc_var_t* args,
-                                                   amxc_var_t* ret) {
-    /* Request SFP Cage discovery if there are no SFP cage instantiated */
-    const char* ctrl = mod_ctrl_get(NULL, LLAPI_CTRL);
-    sfp_cage_t* cage_info;
-    int rv = 0;
-    uint32_t rxlos_status = 0;
-    amxc_var_t data;
-    amxc_var_t retval;
-    when_null(args, exit);
-    when_null(ctrl, exit);
-
-    cage_info = get_sfp_cage_info(GET_INT32(args, "index"));
-    when_null(cage_info, exit);
-
-    amxc_var_init(&data);
-    amxc_var_init(&retval);
-    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
-    amxc_var_set_type(&retval, AMXC_VAR_ID_HTABLE);
-
-    amxc_var_add_key(int32_t, &data, "Cage_Index", cage_info->cage_id);
-    amxc_var_add_key(int32_t, &data, "gpioPinTxRxLos", cage_info->gpioPinTxEn);
-
-    rv = amxm_execute_function(ctrl, MOD_LLAPI_CTRL, "rxlos-status", &data, &retval);
-    if(rv == amxd_status_ok) {
-        rxlos_status = GET_UINT32(args, "RxLos");
-
-    }
-    amxc_var_add_key(bool, ret, "status", rxlos_status? true:false);
-    amxc_var_clean(&data);
-    amxc_var_clean(&retval);
-    return amxd_status_ok;
-exit:
-    return amxd_status_unknown_error;
-}
 

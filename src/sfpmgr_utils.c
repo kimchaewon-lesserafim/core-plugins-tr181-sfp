@@ -35,16 +35,12 @@
 #include "sfpmgr.h"
 
 /**
- * @brief Retrieves the category name for a given SFP type.
+ * @brief Gets the category name for a given SFP type.
  *
- * This function maps an SFP type to its corresponding category name. It supports
- * various SFP types such as copper, GPON, XGSPON, and AE. If an unknown type
- * is provided, it returns the category "UNKNOWN".
+ * @param[in] sfp_type The SFP type.
+ * @param[out] sfp_category The buffer to store the category name.
  *
- * @param[in] sfp_type The SFP type for which the category is requested.
- * @param[out] sfp_category A string buffer to hold the category name.
- *
- * @return Returns 0 (SFPMGR_SUCCESS) to indicate successful execution.
+ * @return 0 (SFPMGR_SUCCESS) on success.
  */
 int sfpmgr_get_category (sfp_types_e sfp_type, char* sfp_category) {
     switch(sfp_type) {
@@ -69,19 +65,13 @@ int sfpmgr_get_category (sfp_types_e sfp_type, char* sfp_category) {
 }
 
 /**
- * @brief Sets a string parameter in the provided transaction.
+ * @brief Sets a string parameter in the transaction.
  *
- * This function sets a string parameter with the specified name and value in
- * the given transaction object. It initializes the string parameter and
- * checks for any NULL inputs before attempting to set the parameter.
- *
- * @param[in] transaction Pointer to the transaction object where the parameter
- *                       will be set.
+ * @param[in] transaction Pointer to the transaction object.
  * @param[in] paramName Name of the parameter to set.
  * @param[in] paramValue Value of the parameter to set.
  *
- * @return Returns `amxd_status_ok` on success, or an error code on failure.
- *         If any input is NULL, `amxd_status_unknown_error` is returned.
+ * @return `amxd_status_ok` on success, or an error code on failure.
  */
 int setStringParam(amxd_trans_t* transaction, const char* paramName, const char* paramValue) {
     int retval = amxd_status_ok;
@@ -105,19 +95,13 @@ exit:
 }
 
 /**
- * @brief Sets a 32-bit unsigned integer parameter in the provided transaction.
+ * @brief Sets a 32-bit unsigned integer parameter in the transaction.
  *
- * This function sets a 32-bit unsigned integer parameter with the specified name
- * and value in the given transaction object. It initializes the parameter and
- * checks for any NULL inputs before attempting to set the parameter.
- *
- * @param[in] transaction Pointer to the transaction object where the parameter
- *                       will be set.
+ * @param[in] transaction Pointer to the transaction object.
  * @param[in] paramName Name of the parameter to set.
- * @param[in] paramValue Value of the parameter to set (32-bit unsigned integer).
+ * @param[in] paramValue 32-bit unsigned integer value to set.
  *
- * @return Returns `amxd_status_ok` on success, or an error code on failure.
- *         If any input is NULL, `amxd_status_unknown_error` is returned.
+ * @return `amxd_status_ok` on success, or an error code on failure.
  */
 int setUint32Param(amxd_trans_t* transaction, const char* paramName, uint32_t paramValue) {
     int retval = amxd_status_ok;
@@ -141,19 +125,13 @@ exit:
 }
 
 /**
- * @brief Sets a 32-bit signed integer parameter in the provided transaction.
+ * @brief Sets a 32-bit signed integer parameter in the transaction.
  *
- * This function sets a 32-bit signed integer parameter with the specified name
- * and value in the given transaction object. It initializes the parameter and
- * checks for any NULL inputs before attempting to set the parameter.
- *
- * @param[in] transaction Pointer to the transaction object where the parameter
- *                       will be set.
+ * @param[in] transaction Pointer to the transaction object.
  * @param[in] paramName Name of the parameter to set.
- * @param[in] paramValue Value of the parameter to set (32-bit signed integer).
+ * @param[in] paramValue 32-bit signed integer value to set.
  *
- * @return Returns `amxd_status_ok` on success, or an error code on failure.
- *         If any input is NULL, `amxd_status_unknown_error` is returned.
+ * @return `amxd_status_ok` on success, or an error code on failure.
  */
 int setint32Param(amxd_trans_t* transaction, const char* paramName, int32_t paramValue) {
     int retval = amxd_status_ok;
@@ -176,19 +154,13 @@ exit:
 }
 
 /**
- * @brief Sets a 16-bit unsigned integer parameter in the provided transaction.
+ * @brief Sets a 16-bit unsigned integer parameter in the transaction.
  *
- * This function sets a 16-bit unsigned integer parameter with the specified name
- * and value in the given transaction object. It initializes the parameter and
- * checks for any NULL inputs before attempting to set the parameter.
- *
- * @param[in] transaction Pointer to the transaction object where the parameter
- *                       will be set.
+ * @param[in] transaction Pointer to the transaction object.
  * @param[in] paramName Name of the parameter to set.
- * @param[in] paramValue Value of the parameter to set (16-bit unsigned integer).
+ * @param[in] paramValue 16-bit unsigned integer value to set.
  *
- * @return Returns `amxd_status_ok` on success, or an error code on failure.
- *         If any input is NULL, `amxd_status_unknown_error` is returned.
+ * @return `amxd_status_ok` on success, or an error code on failure.
  */
 int setUint16Param(amxd_trans_t* transaction, const char* paramName, uint16_t paramValue) {
     int retval = amxd_status_ok;
@@ -212,19 +184,13 @@ exit:
 }
 
 /**
- * @brief Sets a boolean parameter in the provided transaction.
+ * @brief Sets a boolean parameter in the transaction.
  *
- * This function sets a boolean parameter with the specified name and value
- * in the given transaction object. It checks for NULL inputs and initializes
- * the parameter before setting it in the transaction.
- *
- * @param[in] transaction Pointer to the transaction object where the parameter
- *                       will be set.
+ * @param[in] transaction Pointer to the transaction object.
  * @param[in] paramName Name of the parameter to set.
- * @param[in] paramValue Boolean value (true or false) to set for the parameter.
+ * @param[in] paramValue Boolean value (true or false) to set.
  *
- * @return Returns `amxd_status_ok` on success, or an error code on failure.
- *         If any input is NULL, `amxd_status_unknown_error` is returned.
+ * @return `amxd_status_ok` on success, or an error code on failure.
  */
 int setBoolParam(amxd_trans_t* transaction, const char* paramName, bool paramValue) {
     int retval = amxd_status_ok;

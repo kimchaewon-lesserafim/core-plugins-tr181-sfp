@@ -37,10 +37,8 @@ extern "C"
 {
 #endif
 
-#define OPTICAL_DEVICE_INSERTED 1
 #define OPTICAL_IF_LOWER_LAYER         ""
 #define OPTICAL_IF_DEFAULT_UPSTREAM     true
-#define OPTICAL_IF_ALIAS_PREFIX         "cpe-optical-if-"
 
 /* private object holding information of index, last change for optical interfaces */
 typedef struct _optical_if_info {
@@ -52,23 +50,16 @@ typedef struct _optical_if_info {
     sfp_cage_t* cage_info;     /* Pointer to a structure containing information about the SFP cage (hardware component housing the SFP) */
 } optical_info_t;
 
-int optical_is_sfp_inserted (sfp_cage_t* cage_info);
-int optical_if_populate_data (sfp_cage_t* cage_info);
-int optical_if_tx_enable(sfp_cage_t* cage_info, bool enable);
-int optical_if_rx_status(sfp_cage_t* cage_info);
 int optical_if_update_interface_instance (sfp_cage_t* cage_info, int index);
+int optical_if_clear_interface_instance (int index);
 int optical_interface_link_status (sfp_cage_t* cage_info);
-int optical_interface_update_txen (sfp_cage_t* cage_info,
-                                   optical_info_t* optical_info, bool enable);
 int optical_interface_dm_init (sfp_cage_t* cage_info);
 int optical_interface_dm_set_status (sfp_cage_t* cage_info, const char* status);
 int optical_interface_update_signal_level_params(sfp_ethtool_t* sfp_ethtool);
 amxd_status_t _lastchange_on_read(amxd_object_t* const object,
-                                  UNUSED amxd_param_t* const param,
                                   amxd_action_t reason,
-                                  UNUSED const amxc_var_t* const args,
-                                  amxc_var_t* const retval,
-                                  UNUSED void* priv);
+                                  amxc_var_t* const retval);
+void _optical_interface_enable_changed(const amxc_var_t* const data);
 #ifdef __cplusplus
 }
 #endif

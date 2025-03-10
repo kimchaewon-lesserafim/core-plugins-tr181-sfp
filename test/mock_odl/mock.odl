@@ -1,0 +1,5 @@
+%config {
+    prefix_ = "X_PRPL-COM_";
+}
+
+// import "mod-dmext.so";

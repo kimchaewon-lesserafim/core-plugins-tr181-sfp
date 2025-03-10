@@ -45,11 +45,7 @@
 #define ETHTOOL_COMMAND    50
 #define TRANSCEIVER_INDEX  7
 
-#define PATH_MAX             256
-#define GPIO_FILE_MAX_LENGTH 64
 #define STATE_MAX_LENGTH     16
-
-#define DEFAULT_ODL_PATH     "/data/system/prpl/config/amx/tr181-sfpmgr/odl/"
 
 typedef struct _sfp_app {
     amxb_bus_ctx_t* bus_ctx;
@@ -59,5 +55,6 @@ typedef struct _sfp_app {
 
 amxd_dm_t* sfp_get_dm(void);
 amxo_parser_t* sfp_get_parser(void);
-amxb_bus_ctx_t* sfp_get_bus_ctx(void);
+int _sfpmgr_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
+
 #endif //_SFPMGR_MAIN_H_

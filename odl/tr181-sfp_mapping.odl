@@ -1,0 +1,4 @@
+%config {
+    %global "proxy-object.'Device.X_PRPL-COM_SFPs.'" = "SFPs.";
+}
+

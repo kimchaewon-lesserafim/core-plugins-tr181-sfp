@@ -68,31 +68,21 @@
 #include "sfpmgr_common.h"
 #include "sfpmgr_ethtoolif.h"
 
-/* Name of Control Parameter in the datamodel */
-#define DISCOVERY_CTRL "DefaultDiscoveryController"
-#define LLAPI_CTRL "DefaultLLAPIController"
-
-/* Name of the modules loaded */
-#define MOD_DISCOVERY_CTRL "sfp-discovery"
-#define MOD_LLAPI_CTRL "sfp-llapi"
-/* namespaces */
-#define DISCOVERY_NS  "sfp-discovery"
-#define LLAPI_NS      "sfp-llapi"
+#define MAX_BUFFER_SIZE  128
 
 /* Object paths in data model */
-#define SFP_CAGE_PATH                           "X_PRPL-COM_SFPs."
-#define SFP_CAGE_INDEX_PATH                     "X_PRPL-COM_SFPs.Cage.%d."
-#define SFP_CAGE_INDEX_XCVR_PATH                "X_PRPL-COM_SFPs.Cage.%d.SFP.Transceiver."
-#define SFP_CAGE_INDEX_XCVR_THRESHOLDS_PATH     "X_PRPL-COM_SFPs.Cage.%d.SFP.Transceiver.Thresholds."
-#define SFP_CAGE_INDEX_XCVR_WARNINGS_PATH       "X_PRPL-COM_SFPs.Cage.%d.SFP.Transceiver.Warnings."
-#define SFP_CAGE_INDEX_XCVR_ALARMS_PATH         "X_PRPL-COM_SFPs.Cage.%d.SFP.Transceiver.Alarms."
-#define SFP_CAGE_INDEX_XCVR_STATUS_PATH         "X_PRPL-COM_SFPs.Cage.%d.SFP.Transceiver.Status."
+#define SFP_CAGE_INDEX_PATH                     "SFPs.Cage.%d."
+#define SFP_CAGE_INDEX_XCVR_PATH                "SFPs.Cage.%d.SFP.Transceiver."
+#define SFP_CAGE_INDEX_XCVR_THRESHOLDS_PATH     "SFPs.Cage.%d.SFP.Transceiver.Thresholds."
+#define SFP_CAGE_INDEX_XCVR_WARNINGS_PATH       "SFPs.Cage.%d.SFP.Transceiver.Warnings."
+#define SFP_CAGE_INDEX_XCVR_ALARMS_PATH         "SFPs.Cage.%d.SFP.Transceiver.Alarms."
+#define SFP_CAGE_INDEX_XCVR_STATUS_PATH         "SFPs.Cage.%d.SFP.Transceiver.Status."
 
 #define MAX_IFNAME_LEN  32
 
 #define CONVERT_TOUPPER(dest, src, dest_size) { \
         int j = 0; \
-        for(int i = 0; src[i] != '\0' && j < (dest_size - 1); i++) { \
+	for (int i = 0; src[i] != '\0' && j < (int)(dest_size - 1); i++) { \
             if(isalpha((unsigned char) src[i]) || isdigit((unsigned char) src[i])) \
             dest[j++] = toupper((unsigned char) src[i]); \
         } \
@@ -113,6 +103,8 @@ typedef struct {
 /* init and periodic updates */
 int sfpmgr_object_init (amxd_object_t* cage_object, amxd_object_t* sfp_object);
 int sfpmgr_object_update (amxd_object_t* cage_object, amxd_object_t* sfp_object);
+int discover_cage(void);
+int get_max_cage(void);
 
 /* transfer of info from hash to ethtool structure */
 int sfpmgr_update_warning_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param);
@@ -124,19 +116,19 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
 int sfpmgr_update_dynamic_params(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_param);
 int sfpmgr_update_static_params(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_param);
 int sfpmgr_get_category (sfp_types_e sfp_type, char* sfp_category);
+int populate_sfp_info(amxd_object_t* cage_object, amxd_object_t* sfp_object);
+int sfpmgr_sfp_inserted (amxc_var_t* args);
+int sfpmgr_sfp_removed (amxc_var_t* args);
+int sfpmgr_sfp_rxlos (amxc_var_t* args);
+int sfpmgr_sfp_rxlos_cleared (amxc_var_t* args);
+int sfpmgr_cage_info_update(amxc_var_t* args);
+
+
+FILE* retrieve_sfp_data(char *command);
 
 /* helper routines */
 int ethtool_trimWhitespaceAndBrackets(char* str);
-int sfpmgr_dev_present(void);
 
-/* module management routines */
-int sfpmgr_register_core_functions(void);
-const char* mod_ctrl_get(amxd_object_t* obj, const char* ctrl_param);
-
-/* optical if routines */
-int optical_if_update_interface_instance (sfp_cage_t* cage_info, int index);
-int optical_if_clear_interface_instance (sfp_cage_t* cage_info, int index);
-int optical_interface_link_status (sfp_cage_t* cage_info);
 
 /* parameter update utility routines */
 int setint32Param(amxd_trans_t* transaction, const char* paramName, int32_t paramValue);
@@ -146,6 +138,6 @@ int setUint16Param(amxd_trans_t* transaction, const char* paramName, uint16_t pa
 int setBoolParam(amxd_trans_t* transaction, const char* paramName, bool paramValue);
 
 /* diag routines */
-void sfpmgr_poll_sfp (amxp_timer_t* timer, UNUSED void* priv);
+void sfpmgr_poll_sfp (amxp_timer_t* timer, void* priv);
 
 #endif // __SFPMGR_H__
