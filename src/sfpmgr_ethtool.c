@@ -41,6 +41,7 @@
  * @return Returns `SFPMGR_SUCCESS` on success, or `SFPMGR_INVALID` if input is NULL.
  */
 int ethtool_trimWhitespaceAndBrackets(char* str) {
+    SAH_TRACEZ_IN(ME);
     if(str == NULL) {
         SAH_TRACEZ_ERROR(ME, "Sfpmgr: Input string is NULL\n");
         return false;
@@ -61,6 +62,7 @@ int ethtool_trimWhitespaceAndBrackets(char* str) {
 
     strncpy(str, (str + start), newLength);
     str[newLength] = '\0';
+    SAH_TRACEZ_OUT(ME);
     return true;
 }
 
@@ -174,11 +176,10 @@ exit:
  * @return Returns `EXIT_SUCCESS` on success, or `EXIT_FAILURE` on failure.
  */
 int sfpmgr_object_update (amxd_object_t* cage_object, amxd_object_t* sfp_object) {
+    SAH_TRACEZ_IN(ME);
     int retval = EXIT_FAILURE;
     sfp_ethtool_t* sfp_param = calloc(1, sizeof(sfp_ethtool_t));
     sfp_info_t* sfp_info = NULL;
-
-    SAH_TRACEZ_IN(ME);
 
     when_null(sfp_param, exit2);
     when_null(sfp_object, exit);

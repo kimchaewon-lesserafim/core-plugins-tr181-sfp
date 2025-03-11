@@ -74,6 +74,7 @@ int sfpmgr_get_category (sfp_types_e sfp_type, char* sfp_category) {
  * @return `amxd_status_ok` on success, or an error code on failure.
  */
 int setStringParam(amxd_trans_t* transaction, const char* paramName, const char* paramValue) {
+    SAH_TRACEZ_IN(ME);
     int retval = amxd_status_ok;
     amxc_var_t str_val;
     amxc_var_init(&str_val);
@@ -91,6 +92,7 @@ int setStringParam(amxd_trans_t* transaction, const char* paramName, const char*
 
 exit:
     amxc_var_clean(&str_val);
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
@@ -104,6 +106,7 @@ exit:
  * @return `amxd_status_ok` on success, or an error code on failure.
  */
 int setUint32Param(amxd_trans_t* transaction, const char* paramName, uint32_t paramValue) {
+    SAH_TRACEZ_IN(ME);
     int retval = amxd_status_ok;
     amxc_var_t uint32_val;
     amxc_var_init(&uint32_val);
@@ -121,6 +124,7 @@ int setUint32Param(amxd_trans_t* transaction, const char* paramName, uint32_t pa
 
 exit:
     amxc_var_clean(&uint32_val);
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
@@ -134,6 +138,7 @@ exit:
  * @return `amxd_status_ok` on success, or an error code on failure.
  */
 int setint32Param(amxd_trans_t* transaction, const char* paramName, int32_t paramValue) {
+    SAH_TRACEZ_IN(ME);
     int retval = amxd_status_ok;
     amxc_var_t int32_val;
     amxc_var_init(&int32_val);
@@ -150,6 +155,7 @@ int setint32Param(amxd_trans_t* transaction, const char* paramName, int32_t para
     SAH_TRACEZ_INFO(ME, "Successfully set parameter: %s\n", paramName);
 exit:
     amxc_var_clean(&int32_val);
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
@@ -163,6 +169,7 @@ exit:
  * @return `amxd_status_ok` on success, or an error code on failure.
  */
 int setUint16Param(amxd_trans_t* transaction, const char* paramName, uint16_t paramValue) {
+    SAH_TRACEZ_IN(ME);
     int retval = amxd_status_ok;
     amxc_var_t uint16_val;
     amxc_var_init(&uint16_val);
@@ -180,6 +187,7 @@ int setUint16Param(amxd_trans_t* transaction, const char* paramName, uint16_t pa
 
 exit:
     amxc_var_clean(&uint16_val);
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
@@ -193,6 +201,7 @@ exit:
  * @return `amxd_status_ok` on success, or an error code on failure.
  */
 int setBoolParam(amxd_trans_t* transaction, const char* paramName, bool paramValue) {
+    SAH_TRACEZ_IN(ME);
     int retval = amxd_status_ok;
     amxc_var_t bool_val;
     amxc_var_init(&bool_val);
@@ -210,7 +219,7 @@ int setBoolParam(amxd_trans_t* transaction, const char* paramName, bool paramVal
 
 exit:
     amxc_var_clean(&bool_val);
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
-
 

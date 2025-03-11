@@ -100,7 +100,7 @@ int sfpmgr_sfp_inserted (amxc_var_t* args) {
     SAH_TRACEZ_INFO(ME, " calling sfpmgr_object_init success \n");
 
     /* update dynamic parameters */
-    sfpmgr_object_update (sfp_cage_object, sfp_object); 
+    sfpmgr_object_update(sfp_cage_object, sfp_object);
 
     if(sfp_info->sfp_type == SFP_AE) {
         SAH_TRACEZ_INFO(ME, "Updating Optical IF Instance\n");
@@ -277,7 +277,7 @@ int sfpmgr_cage_info_update (amxc_var_t* args) {
 
     sfp_cage_info->attachType = GET_INT32(args, "attachType");
     sfp_cage_info->cage_id = GET_INT32(args, "Cage_Index");
-    const char *ifname = GET_CHAR(args, "ifName");
+    const char* ifname = GET_CHAR(args, "ifName");
     strncpy(sfp_cage_info->ifName, ifname, strlen(ifname));
     SAH_TRACEZ_ERROR(ME, "Updated Cage Info [%d] \n", sfp_cage_info->cage_id);
 

@@ -82,7 +82,7 @@
 
 #define CONVERT_TOUPPER(dest, src, dest_size) { \
         int j = 0; \
-	for (int i = 0; src[i] != '\0' && j < (int)(dest_size - 1); i++) { \
+        for(int i = 0; src[i] != '\0' && j < (int) (dest_size - 1); i++) { \
             if(isalpha((unsigned char) src[i]) || isdigit((unsigned char) src[i])) \
             dest[j++] = toupper((unsigned char) src[i]); \
         } \
@@ -124,7 +124,7 @@ int sfpmgr_sfp_rxlos_cleared (amxc_var_t* args);
 int sfpmgr_cage_info_update(amxc_var_t* args);
 
 
-FILE* retrieve_sfp_data(char *command);
+FILE* retrieve_sfp_data(char* command);
 
 /* helper routines */
 int ethtool_trimWhitespaceAndBrackets(char* str);

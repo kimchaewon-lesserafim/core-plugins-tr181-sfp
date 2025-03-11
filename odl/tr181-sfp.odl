@@ -38,10 +38,13 @@
         type = "syslog",
         level = "${default_log_level}"
     };
-    trace-zones = ["sfpmgr"];
+
+    trace-zones = {
+        "sfpmgr" = "${default_trace_zone_level}"
+    };
 
     /* Application specific settings */
-    rw_data_path = "/etc/config";
+    rw_data_path = "/etc/config"; 
     storage-path = "${rw_data_path}/${name}";
     save_file = "${storage-path}/${name}.odl";
     odl = {
@@ -55,11 +58,6 @@
 
     populate-behavior.duplicate-instance = update;
     defaults_file = "tr181-sfp_defaults.odl";
-
-    sfpmgr = {
-        mod-dir = "/usr/lib/amx/${name}"
-    };
-
 }
 
 import "mod-dmstats.so";

@@ -46,6 +46,7 @@ static int optical_if_populate_instance_data (sfp_cage_t* cage_info, amxd_trans_
  * 0 if the `sysinfo` call fails.
  */
 static int get_system_uptime(void) {
+    SAH_TRACEZ_IN(ME);
     uint32_t uptime = 0;
     struct sysinfo info;
 
@@ -55,6 +56,7 @@ static int get_system_uptime(void) {
     }
     uptime = info.uptime;
 exit:
+    SAH_TRACEZ_OUT(ME);
     return uptime;
 }
 
@@ -71,12 +73,12 @@ exit:
  * @return Returns `amxd_status_ok` on success, or `SFPMGR_INVALID` on failure.
  */
 int optical_if_update_interface_instance (sfp_cage_t* cage_info, int index) {
+    SAH_TRACEZ_IN(ME);
     const char* intf_format = "Optical.Interface.%d.";
     amxd_status_t rv = 0;
     optical_info_t* info = NULL;
     bool enabled = false;
 
-    SAH_TRACEZ_IN(ME);
     amxd_dm_t* dm = sfp_get_dm();
     if(dm == NULL) {
         SAH_TRACEZ_ERROR(ME, "Failed getting dm");
@@ -132,7 +134,6 @@ int optical_if_update_interface_instance (sfp_cage_t* cage_info, int index) {
         }
 
     }
-
     SAH_TRACEZ_OUT(ME);
     return amxd_status_ok;
 }
@@ -150,10 +151,10 @@ int optical_if_update_interface_instance (sfp_cage_t* cage_info, int index) {
  * @return Returns `amxd_status_ok` on success, or `SFPMGR_INVALID` on failure.
  */
 int optical_if_clear_interface_instance (int index) {
+    SAH_TRACEZ_IN(ME);
     const char* intf_format = "Optical.Interface.%d.";
     amxd_status_t rv = 0;
 
-    SAH_TRACEZ_IN(ME);
     amxd_dm_t* dm = sfp_get_dm();
     if(dm == NULL) {
         SAH_TRACEZ_ERROR(ME, "Failed getting dm");
@@ -204,11 +205,11 @@ static int optical_if_populate_instance_data (sfp_cage_t* cage_info, amxd_trans_
 
     setStringParam(transaction, "Name", cage_info->ifName);
     setStringParam(transaction, "LowerLayers", OPTICAL_IF_LOWER_LAYER);
-    setint32Param(transaction, "UpStream", OPTICAL_IF_DEFAULT_UPSTREAM);
+    setint32Param(transaction, "Upstream", OPTICAL_IF_DEFAULT_UPSTREAM);
     snprintf(sfpReference, sizeof(sfpReference), SFP_CAGE_INDEX_XCVR_PATH, cage_info->cage_id);
     setStringParam(transaction, "SFPReference", sfpReference);
     setStringParam(transaction, "Status", "Down");
-
+    SAH_TRACEZ_OUT(ME);
     return amxd_status_ok;
 }
 
@@ -225,13 +226,12 @@ static int optical_if_populate_instance_data (sfp_cage_t* cage_info, amxd_trans_
  * @return None
  */
 void _optical_interface_enable_changed(const amxc_var_t* const data) {
+    SAH_TRACEZ_IN(ME);
     amxd_object_t* obj = amxd_dm_signal_get_object(sfp_get_dm(), data);
     sfp_cage_t* cage_info = NULL;
     optical_info_t* optical_info = NULL;
     bool enable;
-    int rv = SFPMGR_INVALID;
 
-    SAH_TRACEZ_IN(ME);
     if(data == NULL) {
         SAH_TRACEZ_ERROR(ME, "data is NULL");
         return;
@@ -253,6 +253,7 @@ void _optical_interface_enable_changed(const amxc_var_t* const data) {
     optical_interface_link_status(cage_info);
 
     if(enable == false) {
+        int rv = SFPMGR_INVALID;
         char cmdBuffer[512];
         /* when going from enabled-> disabled
          * set the dm status to Disabled,  and if link status to down */
@@ -280,11 +281,13 @@ exit:
  * @return int The status of the operation (result of `optical_interface_dm_set_status`).
  */
 int optical_interface_dm_init (sfp_cage_t* cage_info) {
+    SAH_TRACEZ_IN(ME);
 
     /* By default , the DM status should be down
      * it will change after insertion and
      * rx los events */
     SAH_TRACEZ_INFO(ME, "optical_interface_dm_set_status Down");
+    SAH_TRACEZ_OUT(ME);
     return optical_interface_dm_set_status(cage_info, "Down");
 }
 
@@ -298,13 +301,13 @@ int optical_interface_dm_init (sfp_cage_t* cage_info) {
  * @return int Status code, typically `SFPMGR_INVALID` on failure.
  */
 int optical_interface_dm_set_status (sfp_cage_t* cage_info, const char* status) {
+    SAH_TRACEZ_IN(ME);
     amxd_object_t* if_instance = amxd_dm_findf(sfp_get_dm(),
                                                "Optical.Interface.%d", cage_info->cage_id);
     when_null(if_instance, exit);
     amxd_trans_t trans;
     amxd_trans_init(&trans);
 
-    SAH_TRACEZ_IN(ME);
     SAH_TRACEZ_INFO(ME, "optical_interface_dm_set_status status %s", status);
     when_null(if_instance, exit);
 
@@ -328,6 +331,7 @@ exit:
  * @return int Returns `SFPMGR_SUCCESS` on success, or `SFPMGR_INVALID` on failure.
  */
 int optical_interface_link_status (sfp_cage_t* cage_info) {
+    SAH_TRACEZ_IN(ME);
     amxd_object_t* if_instance = amxd_dm_findf(sfp_get_dm(),
                                                "Optical.Interface.%d", cage_info->cage_id);
     when_null(if_instance, exit);
@@ -338,7 +342,6 @@ int optical_interface_link_status (sfp_cage_t* cage_info) {
 
     when_null(optical_info, exit);
 
-    SAH_TRACEZ_IN(ME);
     amxd_trans_init(&trans);
     if(!if_instance) {
         SAH_TRACEZ_ERROR(ME, "instance not found for optical.interface");
@@ -396,6 +399,7 @@ exit:
 amxd_status_t _lastchange_on_read(amxd_object_t* const object,
                                   amxd_action_t reason,
                                   amxc_var_t* const retval) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
     optical_info_t* optical_info = NULL;
     uint32_t since_change = 0;
@@ -470,6 +474,7 @@ exit:
  * @return int Returns 0 on success, or -1 if the operation fails.
  */
 int optical_interface_update_signal_level_params(sfp_ethtool_t* sfp_ethtool) {
+    SAH_TRACEZ_IN(ME);
     amxd_trans_t trans;
     amxd_object_t* if_instance = NULL;
     amxd_status_t dm_status;
@@ -507,6 +512,7 @@ int optical_interface_update_signal_level_params(sfp_ethtool_t* sfp_ethtool) {
 
 exit:
     amxd_trans_clean(&trans);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 

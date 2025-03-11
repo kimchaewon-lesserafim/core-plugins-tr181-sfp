@@ -45,29 +45,21 @@ extern "C"
 
 #include "sfpmgr.h"
 
-// module trace zone
-#ifdef ME
-#undef ME
-#define ME "sfp-discovery"
-#else
-#define ME "sfp-discovery"
-#endif
-
 #define TICKS_PER_SECOND        1000
 #define DISCOVERY_TIMEOUT_SEC  (5 * TICKS_PER_SECOND) /*5  seconds*/
 
 /* Timer data */
 typedef struct sfp_discovery_timer_data {
-    int                 active_cage_count;
+    int active_cage_count;
 } sfp_discovery_timer_data_t;
 
 
-void discover_insert_action (sfp_cage_t *cage_info, bool inserted);
-void discover_rxlos_clear (sfp_cage_t *cage_info, bool cleared);
-int discover_state_functions (sfp_cage_t *cage_info, int prev_state);
-int discover_detect_sfp (bool *present, bool *rx_los, sfp_types_e *sfp_type, char *ifName);
-int detect_sfp_rx_los (int file, bool *rx_los);
-int discover_update_cage_state (sfp_cage_t *cage_info, bool sfp_present, bool sfp_rx_los);
+void discover_insert_action (sfp_cage_t* cage_info, bool inserted);
+void discover_rxlos_clear (sfp_cage_t* cage_info, bool cleared);
+int discover_state_functions (sfp_cage_t* cage_info, int prev_state);
+int discover_detect_sfp (bool* present, bool* rx_los, sfp_types_e* sfp_type, char* ifName);
+int detect_sfp_rx_los (int file, bool* rx_los);
+void discover_update_cage_state (sfp_cage_t* cage_info, bool sfp_present, bool sfp_rx_los);
 
 
 #ifdef __cplusplus

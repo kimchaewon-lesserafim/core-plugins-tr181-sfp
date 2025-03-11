@@ -78,15 +78,15 @@ int sfpmgr_update_static_params(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_pa
     SAH_TRACEZ_INFO(ME, "SFPCategory %s", sfp_category);
 
     retval |= setStringParam(&static_transaction, "SFPCategory", sfp_category);
-    retval |= setStringParam(&static_transaction, "VendorName", (char *)sfp_param->vendor_name);
-    retval |= setStringParam(&static_transaction, "VendorPN", (char *)sfp_param->vendor_pn);
-    retval |= setStringParam(&static_transaction, "VendorSN", (char *)sfp_param->vendor_sn);
-    retval |= setStringParam(&static_transaction, "VendorRev", (char *)sfp_param->vendor_rev);
-    retval |= setStringParam(&static_transaction, "VendorOUI", (char *)sfp_param->vendor_oui);
-    retval |= setStringParam(&static_transaction, "DateCode", (char *)sfp_param->vendor_date_code);
-    retval |= setStringParam(&static_transaction, "SFPType", (char *)sfp_param->id);
-    retval |= setStringParam(&static_transaction, "Transceiver", (char *)sfp_param->transceiver);
-    retval |= setStringParam(&static_transaction, "TransceiverType", (char *)sfp_param->transceiver_type);
+    retval |= setStringParam(&static_transaction, "VendorName", (char*) sfp_param->vendor_name);
+    retval |= setStringParam(&static_transaction, "VendorPN", (char*) sfp_param->vendor_pn);
+    retval |= setStringParam(&static_transaction, "VendorSN", (char*) sfp_param->vendor_sn);
+    retval |= setStringParam(&static_transaction, "VendorRev", (char*) sfp_param->vendor_rev);
+    retval |= setStringParam(&static_transaction, "VendorOUI", (char*) sfp_param->vendor_oui);
+    retval |= setStringParam(&static_transaction, "DateCode", (char*) sfp_param->vendor_date_code);
+    retval |= setStringParam(&static_transaction, "SFPType", (char*) sfp_param->id);
+    retval |= setStringParam(&static_transaction, "Transceiver", (char*) sfp_param->transceiver);
+    retval |= setStringParam(&static_transaction, "TransceiverType", (char*) sfp_param->transceiver_type);
     retval |= setUint32Param(&static_transaction, "Connector", sfp_param->connector);
     retval |= setUint32Param(&static_transaction, "Encoding", sfp_param->encoding);
     retval |= setint32Param(&static_transaction, "BRNominal", sfp_param->br_nominal);
@@ -324,6 +324,7 @@ exit:
  * @return Returns a pointer to the `sfp_cage_t` structure, or `NULL` if not found.
  */
 static sfp_cage_t* get_sfp_cage_info (int32_t cage_index) {
+    SAH_TRACEZ_IN(ME);
     char sfp_path[128];
     sprintf(sfp_path, SFP_CAGE_INDEX_PATH, cage_index);
     amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), sfp_path, cage_index);
@@ -334,6 +335,7 @@ static sfp_cage_t* get_sfp_cage_info (int32_t cage_index) {
 
 exit:
     SAH_TRACEZ_ERROR(ME, "sfp_cage_info not found for cage %d", cage_index);
+    SAH_TRACEZ_OUT(ME);
     return NULL;
 }
 
@@ -350,6 +352,7 @@ exit:
  */
 amxd_status_t _Transceiver_sfpmgr_get_ifname   (amxc_var_t* args,
                                                 amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
     sfp_cage_t* cage_info;
     when_null(args, exit);
     cage_info = get_sfp_cage_info(GET_INT32(args, "index"));
@@ -360,6 +363,7 @@ amxd_status_t _Transceiver_sfpmgr_get_ifname   (amxc_var_t* args,
     return amxd_status_ok;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return amxd_status_unknown_error;
 }
 

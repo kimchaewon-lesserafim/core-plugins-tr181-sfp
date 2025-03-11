@@ -55,9 +55,9 @@ int sfpmgr_update_warning_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sf
         char* key = strdup(hash_key);
         char* value = item->data.s;
 
-        if (key == NULL) {
+        if(key == NULL) {
             continue;
-        } else if (value == NULL) {
+        } else if(value == NULL) {
             free(key);
             continue;
         }
@@ -119,9 +119,9 @@ int sfpmgr_update_alarm_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_
         char* key = strdup(hash_key);
         char* value = item->data.s;
 
-        if (key == NULL) {
+        if(key == NULL) {
             continue;
-        } else if (value == NULL) {
+        } else if(value == NULL) {
             free(key);
             continue;
         }
@@ -183,9 +183,9 @@ int sfpmgr_update_status_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp
         char* key = strdup(hash_key);
         char* value = item->data.s;
 
-        if (key == NULL) {
+        if(key == NULL) {
             continue;
-        } else if (value == NULL) {
+        } else if(value == NULL) {
             free(key);
             continue;
         }

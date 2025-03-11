@@ -41,6 +41,7 @@
  * @param[in] priv  A pointer to private data (unused).
  */
 void sfpmgr_poll_sfp (amxp_timer_t* timer, UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_object_t* cage_object = NULL;
     amxd_object_t* sfp_object = NULL;
 
@@ -69,5 +70,6 @@ void sfpmgr_poll_sfp (amxp_timer_t* timer, UNUSED void* priv) {
     }
     amxp_timer_start(timer, SFPMGR_SFP_DIAG_POLL_TIMEOUT);
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
