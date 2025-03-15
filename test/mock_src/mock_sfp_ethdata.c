@@ -70,6 +70,6 @@ int __wrap_retrieve_sfp_data(char* command, amxd_object_t* sfp_object) {
     if((NULL == command) || (NULL == sfp_object)) {
         printf("Test command NULL\n");
     }
-    return 0;    
+    return 0;
 }
 

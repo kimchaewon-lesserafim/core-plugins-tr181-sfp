@@ -100,7 +100,6 @@ int populate_sfp_info(amxd_object_t* cage_object, amxd_object_t* sfp_object) {
         goto exit;
     }
     pclose(fp);
-   
     retval = true;
 
 exit:
