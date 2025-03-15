@@ -127,8 +127,7 @@ static int test_tr181_sfp_setup(UNUSED void** state) {
 
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
     assert_int_equal(amxb_connect(&bus_ctx, "dummy:/tmp/dummy.sock"), 0);
-    assert_int_equal(amxo_connection_add(&parser, amxb_get_fd(bus_ctx), connection_read,
-                "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx), 0);
+    assert_int_equal(amxo_connection_add(&parser, amxb_get_fd(bus_ctx), connection_read, "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx), 0);
     assert_int_equal(amxb_register(bus_ctx, &dm), 0);
 
     sfp_set_dm_parser(&dm, &parser);

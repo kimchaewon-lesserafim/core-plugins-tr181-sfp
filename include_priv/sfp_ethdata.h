@@ -65,6 +65,6 @@
 #include <debug/sahtrace_macros.h>
 
 #define MAX_COMMAND_LENGTH 1024
-int retrieve_sfp_data(char *command, amxc_var_t* key_value_pair);
+int retrieve_sfp_data(char* command, amxc_var_t* key_value_pair);
 
 #endif // __ETHTOOL_H__

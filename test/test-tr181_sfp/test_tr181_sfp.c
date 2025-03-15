@@ -103,12 +103,11 @@ void test_sfpmgr_sfp_cage_info_update(UNUSED void** state) {
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(int32_t, &args, "Cage_Index", 1);
     amxc_var_add_key(int32_t, &args, "attachType", 1);
-    amxc_var_add_key(cstring_t,&args, "ifName", "eth5");
+    amxc_var_add_key(cstring_t, &args, "ifName", "eth5");
     sfpmgr_cage_info_update(&args);
 }
 
-void test_verify_gpon(UNUSED void** state){
-
+void test_verify_gpon(UNUSED void** state) {
     test_sfp_insert();
     validate_gpon_sfp_info();
     test_sfp_rxlos();
@@ -123,26 +122,26 @@ void test_sfp_insert() {
     amxc_var_init(&args);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(int32_t, &args, "Cage_Index", 1);
-    amxc_var_add_key(cstring_t,&args, "ifName", "eth5");
-    amxc_var_add_key(int32_t, &args, "sfpType",2);
+    amxc_var_add_key(cstring_t, &args, "ifName", "eth5");
+    amxc_var_add_key(int32_t, &args, "sfpType", 2);
     assert_int_equal(sfpmgr_sfp_inserted(&args), amxd_status_ok);
 
     amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, 1);
     assert_non_null(sfp_cage_object);
 
-    sfp_cage_t *sfp_cage_info = (sfp_cage_t *)sfp_cage_object->priv;
+    sfp_cage_t* sfp_cage_info = (sfp_cage_t*) sfp_cage_object->priv;
     assert_non_null(sfp_cage_info);
 
     amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, 1);
     assert_non_null(sfp_object);
 
-    sfp_info_t *sfp_info  = (sfp_info_t*) sfp_object->priv;
+    sfp_info_t* sfp_info  = (sfp_info_t*) sfp_object->priv;
     assert_non_null(sfp_info);
 
     bool rxLosStatus;
     int cageState;
     rxLosStatus = sfp_info->rx_los;
-    cageState  = sfp_cage_info->state;
+    cageState = sfp_cage_info->state;
     assert(rxLosStatus == true);
     assert(cageState == 1);
 
@@ -153,7 +152,7 @@ void validate_gpon_sfp_info() {
     amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, 1);
     assert_non_null(sfp_cage_object);
 
-    sfp_cage_t *sfp_cage_info = (sfp_cage_t *)sfp_cage_object->priv;
+    sfp_cage_t* sfp_cage_info = (sfp_cage_t*) sfp_cage_object->priv;
     assert_non_null(sfp_cage_info);
 
     amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, 1);
@@ -165,35 +164,35 @@ void validate_gpon_sfp_info() {
     amxc_var_init(&sfp_info->key_value_pair);
     amxc_var_set_type(&sfp_info->key_value_pair, AMXC_VAR_ID_HTABLE);
 
-    sfp_ethtool_t   *sfp_param = calloc(1, sizeof(sfp_ethtool_t));
+    sfp_ethtool_t* sfp_param = calloc(1, sizeof(sfp_ethtool_t));
     char ethtool_output[1024] = {0};
-    FILE *fp;
+    FILE* fp;
 
     fp = fopen("../test-tr181_sfp/test_data/gpon_sfp_test_data/gpon_ethtool_data.txt", "r");
 
-    if (fp == NULL) {
+    if(fp == NULL) {
         return;
     }
     /* update info */
-    while (fgets(ethtool_output, sizeof(ethtool_output), fp) != NULL) {
-        char *key, *value;
+    while(fgets(ethtool_output, sizeof(ethtool_output), fp) != NULL) {
+        char* key, *value;
         key = strtok(ethtool_output, ":");
         value = strtok(NULL, "");
-        if (key != NULL && value != NULL) {
+        if ((key != NULL) && (value != NULL)) {
             amxc_var_add_key(cstring_t, &sfp_info->key_value_pair, key, value);
         }
     }
     fclose(fp);
 
-    assert_int_equal(sfpmgr_update_base_ext_structure (sfp_object, sfp_param),1);
+    assert_int_equal(sfpmgr_update_base_ext_structure(sfp_object, sfp_param),1);
 
     update_dmc_sff8472_params(sfp_param);
-    assert_int_equal(sfpmgr_update_threshold_structure(sfp_object, sfp_param),0);
-    assert_int_equal(sfpmgr_update_alarm_structure(sfp_object, sfp_param),0);
-    assert_int_equal(sfpmgr_update_warning_structure(sfp_object, sfp_param),0);
-    assert_int_equal(sfpmgr_update_status_structure(sfp_object, sfp_param),0);
-    assert_int_equal(sfpmgr_update_static_params (sfp_object, sfp_param),0);
-    assert_int_equal(sfpmgr_update_dynamic_params(sfp_object,sfp_param),0);
+    assert_int_equal(sfpmgr_update_threshold_structure(sfp_object, sfp_param), 0);
+    assert_int_equal(sfpmgr_update_alarm_structure(sfp_object, sfp_param), 0);
+    assert_int_equal(sfpmgr_update_warning_structure(sfp_object, sfp_param), 0);
+    assert_int_equal(sfpmgr_update_status_structure(sfp_object, sfp_param), 0);
+    assert_int_equal(sfpmgr_update_static_params(sfp_object, sfp_param), 0);
+    assert_int_equal(sfpmgr_update_dynamic_params(sfp_object,sfp_param), 0);
 
 
     validate_sfp_gpon();
@@ -209,26 +208,24 @@ void test_sfp_rxlos(UNUSED void** state) {
     amxc_var_init(&args);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(int32_t, &args, "Cage_Index", 1);
-    assert_int_equal(sfpmgr_sfp_rxlos(&args),0);
+    assert_int_equal(sfpmgr_sfp_rxlos(&args), 0);
 
     amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, 1);
     assert_non_null(sfp_cage_object);
 
-    sfp_cage_t *sfp_cage_info = (sfp_cage_t *)sfp_cage_object->priv;
+    sfp_cage_t* sfp_cage_info = (sfp_cage_t*) sfp_cage_object->priv;
     assert_non_null(sfp_cage_info);
 
     amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, 1);
     assert_non_null(sfp_object);
 
-    sfp_info_t *sfp_info  = (sfp_info_t*) sfp_object->priv;
+    sfp_info_t* sfp_info  = (sfp_info_t*) sfp_object->priv;
     assert_non_null(sfp_info);
 
     bool rxLosStatus;
     int cageState;
     rxLosStatus = sfp_info->rx_los;
-    cageState  = sfp_cage_info->state;
-    printf("rxLosStatus is %d ",rxLosStatus);
-    printf("cageState is %d",cageState);
+    cageState = sfp_cage_info->state;
     assert(rxLosStatus == true);
     assert(cageState == 1);
 }
@@ -239,18 +236,18 @@ void test_sfp_rxlos_clear(UNUSED void** state) {
     amxc_var_init(&args);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(int32_t, &args, "Cage_Index", 1);
-    assert_int_equal(sfpmgr_sfp_rxlos_cleared(&args),0);
+    assert_int_equal(sfpmgr_sfp_rxlos_cleared(&args), 0);
 
     amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, 1);
     assert_non_null(sfp_cage_object);
 
-    sfp_cage_t *sfp_cage_info = (sfp_cage_t *)sfp_cage_object->priv;
+    sfp_cage_t* sfp_cage_info = (sfp_cage_t*) sfp_cage_object->priv;
     assert_non_null(sfp_cage_info);
 
     amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, 1);
     assert_non_null(sfp_object);
 
-    sfp_info_t *sfp_info  = (sfp_info_t*) sfp_object->priv;
+    sfp_info_t* sfp_info  = (sfp_info_t*) sfp_object->priv;
     assert_non_null(sfp_info);
 
     bool rxLosStatus;

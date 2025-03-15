@@ -32,7 +32,7 @@
 
 #include "sfp_ethdata.h"
 
-int retrieve_sfp_data(char *command, amxc_var_t* key_value_pair) {
+int retrieve_sfp_data(char* command, amxc_var_t* key_value_pair) {
     printf("KrishDbg: %s:%d command:%s\n", __func__, __LINE__, command);
     char ethtool_output[MAX_COMMAND_LENGTH] = {0};
     FILE* fp = popen(command, "r");

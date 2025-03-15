@@ -68,7 +68,7 @@ extern "C" {
 
 #include "sfpmgr.h"
 
-int __wrap_retrieve_sfp_data(char *command, amxd_object_t* sfp_object);
+int __wrap_retrieve_sfp_data(char* command, amxd_object_t* sfp_object);
 
 #ifdef __cplusplus
 }

@@ -87,7 +87,7 @@
 #define SFP_CAGE_INDEX_STATUS_PATH                     "SFPs.Cage.%d.SFP.Transceiver.Status"
 
 void test_handle_events(void);
-amxd_dm_t* test_get_dm(void) ;
+amxd_dm_t* test_get_dm(void);
 amxo_parser_t* test_get_parser(void);
 amxc_var_t* read_json_from_file(const char* fname);
 void test_sfpmgr_sfp_cage_info_update(UNUSED void** state);
