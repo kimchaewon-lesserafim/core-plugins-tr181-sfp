@@ -175,7 +175,8 @@ void validate_gpon_sfp_info() {
     }
     /* update info */
     while(fgets(ethtool_output, sizeof(ethtool_output), fp) != NULL) {
-        char* key, *value;
+        char* key;
+        char* value;
         key = strtok(ethtool_output, ":");
         value = strtok(NULL, "");
         if((key != NULL) && (value != NULL)) {
