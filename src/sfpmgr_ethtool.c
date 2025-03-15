@@ -111,7 +111,7 @@ exit:
 /**
  * @brief Populates SFP information for a given cage and SFP object.
  *
- * @details Retrieves SFP data using the ethtool command, processes the output, 
+ * @details Retrieves SFP data using the ethtool command, processes the output,
  * and updates the SFP object with key-value pairs. Returns an error status if
  * the input is invalid or an error occurs during the ethtool call.
  *
