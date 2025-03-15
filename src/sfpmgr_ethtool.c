@@ -32,6 +32,7 @@
 #include "sfpmgr.h"
 #include "sfpmgr_common.h"
 #include "optical_if.h"
+#include "sfp_ethdata.h"
 
 /**
  * @brief Trims leading/trailing whitespace and brackets from a string.
@@ -60,7 +61,7 @@ int ethtool_trimWhitespaceAndBrackets(char* str) {
         return true;
     }
 
-    strncpy(str, (str + start), newLength);
+    memmove(str, str + start, newLength);
     str[newLength] = '\0';
     SAH_TRACEZ_OUT(ME);
     return true;
@@ -80,7 +81,6 @@ int ethtool_trimWhitespaceAndBrackets(char* str) {
 int populate_sfp_info(amxd_object_t* cage_object, amxd_object_t* sfp_object) {
     SAH_TRACEZ_IN(ME);
     FILE* fp;
-    char ethtool_output[MAX_COMMAND_LENGTH] = {0};
     char ethtool_command[ETHTOOL_COMMAND] = {0};
     sfp_cage_t* cage_info = (sfp_cage_t*) cage_object->priv;
     sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
@@ -92,22 +92,15 @@ int populate_sfp_info(amxd_object_t* cage_object, amxd_object_t* sfp_object) {
     /* Construct the ethtool command to retrieve SFP data */
     snprintf(ethtool_command, sizeof(ethtool_command), "ethtool -m  %s", cage_info->ifName);
 
+    retrieve_sfp_data(ethtool_command, &sfp_info->key_value_pair);
+
     fp = popen(ethtool_command, "r");
     if(fp == NULL) {
         SAH_TRACEZ_ERROR(ME, "failed to open the file");
         goto exit;
     }
-
-    /* update info */
-    while(fgets(ethtool_output, sizeof(ethtool_output), fp) != NULL) {
-        char* key, * value;
-        key = strtok(ethtool_output, ":");
-        value = strtok(NULL, "");
-        if((key != NULL) && (value != NULL)) {
-            amxc_var_add_key(cstring_t, &sfp_info->key_value_pair, key, value);
-        }
-    }
     pclose(fp);
+   
     retval = true;
 
 exit:

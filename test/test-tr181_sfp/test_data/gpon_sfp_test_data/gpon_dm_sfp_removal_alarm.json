@@ -1,0 +1,13 @@
+{
+    "RxPowerHigh": false,
+    "TxPowerLow": false,
+    "TemperatureLow": false,
+    "VccLow": false,
+    "RxPowerLow": false,
+    "TemperatureHigh": false,
+    "TxBiasLow": false,
+    "VccHigh": false,
+    "TxBiasHigh": false,
+    "TxPowerHigh": false
+}
+

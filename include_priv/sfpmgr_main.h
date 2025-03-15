@@ -55,6 +55,7 @@ typedef struct _sfp_app {
 
 amxd_dm_t* sfp_get_dm(void);
 amxo_parser_t* sfp_get_parser(void);
+void sfp_set_dm_parser(amxd_dm_t* dm, amxo_parser_t* parser);
 int _sfpmgr_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
 
 #endif //_SFPMGR_MAIN_H_

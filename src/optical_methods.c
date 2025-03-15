@@ -77,7 +77,6 @@ int optical_if_update_interface_instance (sfp_cage_t* cage_info, int index) {
     const char* intf_format = "Optical.Interface.%d.";
     amxd_status_t rv = 0;
     optical_info_t* info = NULL;
-    bool enabled = false;
 
     amxd_dm_t* dm = sfp_get_dm();
     if(dm == NULL) {
@@ -95,9 +94,6 @@ int optical_if_update_interface_instance (sfp_cage_t* cage_info, int index) {
             SAH_TRACEZ_ERROR(ME, "Couldnt retrieve Optical.Interface.%d\n", index);
             return SFPMGR_INVALID;
         }
-
-        enabled = amxd_object_get_value(bool, optical_if_object, "Enable", NULL);
-        SAH_TRACEZ_INFO(ME, "optical_if_object Enable: %d", enabled);
 
         if(optical_if_object->priv == NULL) {
             info = (optical_info_t*) calloc(1, sizeof(optical_info_t));
@@ -261,9 +257,10 @@ void _optical_interface_enable_changed(const amxc_var_t* const data) {
         snprintf(cmdBuffer, sizeof(cmdBuffer), "ip link set dev %s down", cage_info->ifName);
         rv = system(cmdBuffer);
         SAH_TRACEZ_INFO(ME, "%s, rv = %d", cmdBuffer, rv);
-
+        if(rv != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to execute:%s, rv:%d", cmdBuffer, rv);
+        }
     }
-
 exit:
     SAH_TRACEZ_OUT(ME);
     return;

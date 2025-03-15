@@ -67,13 +67,137 @@
 #include <stdarg.h>
 #include <cmocka.h>
 
+#include <stdlib.h>
+#include <stdio.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <cmocka.h>
+#include <string.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <yajl/yajl_gen.h>
+
+#include <amxc/amxc.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_dm.h>
+#include <amxo/amxo.h>
+#include <amxb/amxb.h>
+#include <amxb/amxb_register.h>
+#include <amxj/amxj_variant.h>
+#include <amxd/amxd_transaction.h>
+
+#include "sfpmgr.h"
+#include "optical_if.h"
+#include "dummy_backend.h"
+#include "sfpmgr_main.h"
 #include "test_tr181_sfp.h"
-#include "../test_utils/test_utils.h"
+
+typedef struct {
+    bool was_called;
+    bool enable;
+} component_enable_set_t;
+
+static amxd_dm_t dm;
+static amxo_parser_t parser;
+
+static const char* odl_defs = "../test-tr181_sfp/tr181-sfp_test.odl";
+
+void test_handle_events(void) {
+    while(amxp_signal_read() == 0) {
+    }
+}
+
+static int test_tr181_sfp_setup(UNUSED void** state) {
+    amxd_object_t* root_obj = NULL;
+    amxp_signal_t* signal = NULL;
+    amxb_bus_ctx_t* bus_ctx = NULL;
+
+    assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
+    assert_int_equal(amxo_parser_init(&parser), 0);
+    assert_int_equal(test_register_dummy_be(), 0);
+
+    assert_int_equal(amxp_signal_new(NULL, &signal, strsignal(SIGCHLD)), 0);
+
+    root_obj = amxd_dm_get_root(&dm);
+    assert_non_null(root_obj);
+
+
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "optical_interface_enable_changed", AMXO_FUNC(_optical_interface_enable_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "lastchange_on_read", AMXO_FUNC(_lastchange_on_read)), 0);
+
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
+    assert_int_equal(amxb_connect(&bus_ctx, "dummy:/tmp/dummy.sock"), 0);
+    assert_int_equal(amxo_connection_add(&parser, amxb_get_fd(bus_ctx), connection_read,
+                "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx), 0);
+    assert_int_equal(amxb_register(bus_ctx, &dm), 0);
+
+    sfp_set_dm_parser(&dm, &parser);
+
+    //_sfpmgr_main(0, &dm, &parser);
+    test_handle_events();
+
+    return 0;
+}
+
+static int test_tr181_sfp_teardown(UNUSED void** state) {
+    //_sfpmgr_main(1, &dm, &parser);
+    amxo_resolver_import_close_all();
+    assert_int_equal(test_unregister_dummy_be(), 0);
+
+    amxo_parser_clean(&parser);
+    amxd_dm_clean(&dm);
+
+    return 0;
+}
+
+amxd_dm_t* test_get_dm(void) {
+    return &dm;
+}
+
+amxo_parser_t* test_get_parser(void) {
+    return &parser;
+}
+
+amxc_var_t* read_json_from_file(const char* fname) {
+    int fd = -1;
+    variant_json_t* reader = NULL;
+    amxc_var_t* data = NULL;
+
+    // create a json reader
+    if(amxj_reader_new(&reader) != 0) {
+        printf("Failed to create json file reader");
+        goto exit;
+    }
+
+    // open the json file
+    fd = open(fname, O_RDONLY);
+    if(fd == -1) {
+        printf("File open file %s - error 0x%8.8X\n", fname, errno);
+        goto exit;
+    }
+
+    // read the json file and parse the json text
+    while(amxj_read(reader, fd) > 0) {
+    }
+
+    // get the variant
+    data = amxj_reader_result(reader);
+
+    if(data == NULL) {
+        printf("Invalid JSON in file %s\n", fname);
+    }
+
+    close(fd);
+exit:
+    amxj_reader_delete(&reader);
+    return data;
+}
 
 int main(void) {
     const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_tr181_sfp),
-        cmocka_unit_test(test_tr181_sfp_intf_enable)
+        cmocka_unit_test(test_sfpmgr_sfp_cage_info_update),
+        cmocka_unit_test(test_verify_gpon)
+
     };
     return cmocka_run_group_tests(tests, test_tr181_sfp_setup, test_tr181_sfp_teardown);
 }

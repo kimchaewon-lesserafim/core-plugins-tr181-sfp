@@ -59,14 +59,19 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#include "test_ethtool.h"
+#ifndef __MOCK_ETHTOOL_H__
+#define __MOCK_ETHTOOL_H__
 
-int main() {
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test_setup_teardown(test_populate_sfp_info,
-                                        test_setup_noop,
-                                        test_teardown_noop),
-    };
+#ifdef __cplusplus
+extern "C" {
+#endif
 
-    return cmocka_run_group_tests(tests, test_setup_noop, test_teardown_noop);
+#include "sfpmgr.h"
+
+int __wrap_retrieve_sfp_data(char *command, amxd_object_t* sfp_object);
+
+#ifdef __cplusplus
 }
+#endif
+
+#endif // __MOCK_ETHTOOL_H__

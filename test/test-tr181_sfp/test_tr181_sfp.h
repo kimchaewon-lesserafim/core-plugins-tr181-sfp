@@ -78,7 +78,25 @@
 #include <amxo/amxo.h>
 #include <amxo/amxo_save.h>
 
-void test_tr181_sfp(void** state);
-void test_tr181_sfp_intf_enable(void** state);
 
+#define MOD_DM_MNGR "dm-mngr"
+#define SFP_CAGE_INDEX_TRANSCEIVER_PATH                 "SFPs.Cage.%d.SFP.Transceiver"
+#define SFP_CAGE_INDEX_THRESHOLD_PATH                 "SFPs.Cage.%d.SFP.Transceiver.Thresholds"
+#define SFP_CAGE_INDEX_WARNING_PATH                   "SFPs.Cage.%d.SFP.Transceiver.Warnings"
+#define SFP_CAGE_INDEX_ALARM_PATH                     "SFPs.Cage.%d.SFP.Transceiver.Alarms"
+#define SFP_CAGE_INDEX_STATUS_PATH                     "SFPs.Cage.%d.SFP.Transceiver.Status"
+
+void test_handle_events(void);
+amxd_dm_t* test_get_dm(void) ;
+amxo_parser_t* test_get_parser(void);
+amxc_var_t* read_json_from_file(const char* fname);
+void test_sfpmgr_sfp_cage_info_update(UNUSED void** state);
+void test_verify_gpon(void** state);
+void test_sfp_insert();
+void validate_gpon_sfp_info();
+void test_sfp_rxlos();
+void test_sfp_rxlos_clear();
+void test_sfp_remove();
+void validate_sfp_gpon();
+void validate_gpon_sfp_removal();
 #endif //__TEST_TR181_SFP_H__

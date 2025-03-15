@@ -771,9 +771,15 @@ void print_cage_info(json_t* cage) {
     json_t* attachType = json_object_get(cage, "attachType");
     json_t* ifName = json_object_get(cage, "ifName");
 
-    SAH_TRACEZ_INFO(ME, "cageNumber: %lld", json_integer_value(cageNumber));
-    SAH_TRACEZ_INFO(ME, "Attach Type: %s", json_string_value(attachType));
-    SAH_TRACEZ_INFO(ME, "Interface Name: %s", json_string_value(ifName));
+    if(cageNumber) {
+        SAH_TRACEZ_INFO(ME, "cageNumber: %lld", json_integer_value(cageNumber));
+    }
+    if(attachType) {
+        SAH_TRACEZ_INFO(ME, "Attach Type: %s", json_string_value(attachType));
+    }
+    if(ifName) {
+        SAH_TRACEZ_INFO(ME, "Interface Name: %s", json_string_value(ifName));
+    }
     SAH_TRACEZ_OUT(ME);
 }
 

@@ -67,6 +67,11 @@ amxo_parser_t* sfp_get_parser(void) {
     return app.parser;
 }
 
+void sfp_set_dm_parser(amxd_dm_t* dm, amxo_parser_t* parser) {
+    app.dm = dm;
+    app.parser = parser;
+}
+
 /**
  * @brief Initiates the SFP discovery process.
  *
@@ -168,7 +173,7 @@ exit:
  *
  * @return int 0 on success, non-zero on failure.
  */
-int sfpmgr_timer_init (int reason) {
+int sfpmgr_timer_init (UNUSED int reason) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
 
@@ -218,8 +223,7 @@ int _sfpmgr_main(int reason,
     switch(reason) {
     case AMXO_START:
         SAH_TRACEZ_ERROR(ME, "START event received\n");
-        app.dm = dm;
-        app.parser = parser;
+        sfp_set_dm_parser(dm, parser);
         retval = sfpmgr_timer_init(reason);
         if(retval != 0) {
             goto exit;     // Jump to exit label on failure

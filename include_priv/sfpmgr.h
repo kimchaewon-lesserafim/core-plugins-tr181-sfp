@@ -123,9 +123,6 @@ int sfpmgr_sfp_rxlos (amxc_var_t* args);
 int sfpmgr_sfp_rxlos_cleared (amxc_var_t* args);
 int sfpmgr_cage_info_update(amxc_var_t* args);
 
-
-FILE* retrieve_sfp_data(char* command);
-
 /* helper routines */
 int ethtool_trimWhitespaceAndBrackets(char* str);
 

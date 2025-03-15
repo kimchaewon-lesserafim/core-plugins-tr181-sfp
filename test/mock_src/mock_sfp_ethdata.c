@@ -59,9 +59,17 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#include "test_ethtool.h"
+#include "mock_sfp_ethdata.h"
+#include <stdio.h>
+#include <stdarg.h>
+#include <setjmp.h>
+#include <stdlib.h>
+#include <cmocka.h>
 
-void test_populate_sfp_info(UNUSED void** state) {
+int __wrap_retrieve_sfp_data(char *command, amxd_object_t* sfp_object) {
+   if (NULL == command || NULL == sfp_object ) {
+        printf("Test command NULL\n");
+   }
+   return 0;    
 }
-
 

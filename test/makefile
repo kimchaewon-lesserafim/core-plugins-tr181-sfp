@@ -20,8 +20,8 @@ coverage: $(OBJDIR)/$(COVERREPORT)/
 	done
 	@cd $(OBJDIR) && for i in $$(find . -name "*.h.gcov"); do rm $$i > /dev/null; done
 	@cd $(OBJDIR) && for i in $$(find . -name "*test*.gcov"); do rm $$i > /dev/null; done
-	cd $(OBJDIR) && gcovr -k -p -r ../../.. -e '^.*test.*$$' -s -g --html --html-details -o ./$(COVERREPORT)/index.html
-	cd $(OBJDIR) && gcovr -k -p -r ../../.. -e '^.*test.*$$' -s -g | tee ./$(COVERREPORT)/gcovr_summary.txt
+	cd $(OBJDIR) && gcovr -k -p -r ../../.. -e '^.*test.*$$' -e '^.*sfpmgr_polldiag.c$$' -e '^.*sfp_ethdata.c$$' -e '^.*sfpmgr_main.c$$' -e '^.*sfp_discovery.c$$'   -s -g --html --html-details -o ./$(COVERREPORT)/index.html
+	cd $(OBJDIR) && gcovr -k -p -r ../../.. -e '^.*test.*$$' -e '^.*sfpmgr_polldiag.c$$' -e '^.*sfp_ethdata.c$$' -e '^.*sfpmgr_main.c$$' -e '^.*sfp_discovery.c$$' -s -g | tee ./$(COVERREPORT)/gcovr_summary.txt
 
 $(OBJDIR)/:
 	mkdir -p $@

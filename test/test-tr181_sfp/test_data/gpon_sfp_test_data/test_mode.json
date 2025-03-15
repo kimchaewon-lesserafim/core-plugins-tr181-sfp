@@ -1,7 +1,5 @@
 {
     "Cage_Index" : 1,
-    "sfpType" : 2,
-    "rx_los" : true,
     "ifName" : "optical_if",
     "Enable" : 1
 }

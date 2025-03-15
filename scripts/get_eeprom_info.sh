@@ -1,10 +1,16 @@
 #!/bin/sh
 
+# Check if ethtool command is available
+if ! command -v ethtool -m >/dev/null 2>&1; then
+    echo "ethtool is not installed"
+    exit 1
+fi
+
 # Check if the user provided an argument (interface name)
 if [ -z "$1" ]; then
   echo "Error: No interface name provided."
   echo "Usage: $0 <interface-name>"
-  exit 1
+  exit 2
 fi
 
 # Get the interface name from the first argument

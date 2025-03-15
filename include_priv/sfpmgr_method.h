@@ -67,8 +67,10 @@
 
 amxd_status_t _Transceiver_sfpmgr_set_tx_enable(amxc_var_t* args);
 
-amxd_status_t _Transceiver_sfpmgr_get_ifname   (amxc_var_t* args,
-                                                amxc_var_t* ret);
+amxd_status_t _Transceiver_sfpmgr_get_ifname(amxd_object_t* device,
+                                             amxd_function_t* func,
+                                             amxc_var_t* args,
+                                             amxc_var_t* ret);
 
 amxd_status_t _Transceiver_sfpmgr_get_tx_status(amxc_var_t* ret);
 

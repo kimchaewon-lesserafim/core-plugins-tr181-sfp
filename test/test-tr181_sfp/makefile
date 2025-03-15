@@ -1,12 +1,13 @@
+INCDIR = $(realpath ../mock_includes)
+MOCK_SRCDIR = $(realpath ../mock_src)
+
 include ../test_defines.mk
 
-TARGET = $(OBJDIR)/test-tr181-sfp
-TEST_UTILS_SRC_DIR = ../test_utils
-TEST_UTILS_SOURCES = $(wildcard $(TEST_UTILS_SRC_DIR)/*.c)
+LDFLAGS += -Wl,--wrap=retrieve_sfp_data
 
+TARGET = $(OBJDIR)/test-tr181-sfp
 $(info $(TARGET))
-SOURCES += $(TEST_UTILS_SOURCES) $(wildcard ./*.c)
-OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o))) 
+SOURCES += $(wildcard ./*.c)
+OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o)))
 
 include ../test_targets.mk
-

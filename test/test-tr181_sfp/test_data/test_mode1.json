@@ -1,7 +1,0 @@
-{
-	"sfp_type" = SFP_COPPER,
-	"sfp_type" = SFP_GPON,
-	 "sfp_type" = SFP_XGSPON,
-	 "sfp_type" = SFP_AE,
-         "sfp_type" = UNKNOWN
-}

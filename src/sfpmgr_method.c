@@ -350,14 +350,17 @@ exit:
  *
  * @return Returns `amxd_status_ok` on success, or `amxd_status_unknown_error` on failure.
  */
-amxd_status_t _Transceiver_sfpmgr_get_ifname   (amxc_var_t* args,
-                                                amxc_var_t* ret) {
+amxd_status_t _Transceiver_sfpmgr_get_ifname (UNUSED amxd_object_t* device,
+                                              UNUSED amxd_function_t* func,
+                                              amxc_var_t* args,
+                                              amxc_var_t* ret) {
     SAH_TRACEZ_IN(ME);
     sfp_cage_t* cage_info;
     when_null(args, exit);
     cage_info = get_sfp_cage_info(GET_INT32(args, "index"));
     when_null(cage_info, exit);
 
+    amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, ret, "ifname", cage_info->ifName);
     SAH_TRACEZ_INFO(ME, "resolving ifName:%s for Cage: %d", cage_info->ifName, cage_info->cage_id);
     return amxd_status_ok;
