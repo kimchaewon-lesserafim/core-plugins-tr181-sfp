@@ -38,14 +38,11 @@
 %define {
         %read-only object SFPs {
             /**
-              number of SFP Cages present on the device
-             **/
-            /**
               Models a cage to which an SFP is inserted
               Also models an instance of SFF soldered on to the platform
              **/
             object Cage [] {
-                counted with NumberofSFPCageInstances;
+                counted with CageNumberOfEntries;
                 /**
                   SFP Instance in cage OR  SFF Instance on the board
                  **/
@@ -54,10 +51,6 @@
                       Models a SFP pluggable inserted into the cage
                      **/
                     object Transceiver {
-                        /**
-                          This object models the transceiver values associated with a single optical physical connection
-                          used for Internet acces
-                         */
                         /**
                           Gets the Linux Interface name for the SFP
                          */
@@ -382,196 +375,185 @@
                             %read-only  int16 LowRxPowerAlarm;
                         }
                         %read-only object Status {
-                            %read-only  int32    Temperature  {
-                                /**
-                                  Integer represents the Temperature Internally measured module temperature.
-                                 */
-                            }
-                            %read-only  uint16   Vcc {
-                                /**
-                                  Integer represents the Vcc Internally measured supply voltage in transceiver.
-                                 */
-                            }
-                            %read-only  uint16   TxBias {
-                                /**
-                                  Integer represents the TX Bias Internally measured TX Bias Current.
-                                 */
-                            }
-                            %volatile %read-only int16   TxPower {
-                                /**
-                                  Integer represents the TX Power Measured TX output power.
-                                 */
-                            }
-                             %volatile %read-only int16   RxPower {
-                                /**
-                                  Integer represents the RX Power Measured RX input power.
-                                 */
-                            }
-                            %read-only  bool     TxDisableState {
-                                /**
-                                  The digital state of the TX Disable Input Pin.
-                                 */
-                            }
-                            %read-only bool     SoftTxDisableSelect {
-                                /**
-                                  This flag allows software disable of laser.
-                                 */
-                            }
-                            %read-only  bool     RS1State {
-                                /**
-                                  The digital state of SFP input pin AS(1) per SFF-8079 or RS(1) per SFF-8431.
-                                 */
-                            }
-                            %read-only  bool     RateSelectState {
-                                /**
-                                  The digital state of the SFP Rate_Select Input Pin.
-                                 */
-                            }
-                            %read-only bool     SoftRateSelectSelect  {
-                                /**
-                                  This flag allows software rate select control.
-                                  Setting this flag true selects full bandwidth operation.
-                                 */
-                            }
-                            %read-only  bool     TXFaultState  {
-                                /**
-                                  The digital state of the TX Fault Output Pin.
-                                 */
+                            /**
+                              Integer represents the Temperature Internally measured module temperature.
+                             */
+                            %read-only int32  Temperature;
+                            /**
+                              Integer represents the Vcc Internally measured supply voltage in transceiver.
+                             */
+                            %read-only uint16  Vcc;
+                            /**
+                              Integer represents the TX Bias Internally measured TX Bias Current.
+                             */
+                            %read-only uint16  TxBias;
+                            /**
+                              Integer represents the TX Power Measured TX output power.
+                             */
+                            %volatile %read-only int16  TxPower;
+                            /**
+                              Integer represents the RX Power Measured RX input power.
+                             */
+                             %volatile %read-only int16  RxPower;
+                            /**
+                              The digital state of the TX Disable Input Pin.
+                             */
+                            %read-only bool TxDisableState;
+                            /**
+                              This flag allows software disable of laser.
+                             */
+                            %read-only bool SoftTxDisableSelect;
+                            /**
+                              The digital state of SFP input pin AS(1) per SFF-8079 or RS(1) per SFF-8431.
+                             */
+                            %read-only bool RS1State;
+                            /**
+                              The digital state of the SFP Rate_Select Input Pin.
+                             */
+                            %read-only bool RateSelectState;
+                            /**
+                              This flag allows software rate select control.
+                               Setting this flag true selects full bandwidth operation.
+                             */
+                            %read-only bool SoftRateSelectSelect ;
+                            /**
+                              The digital state of the TX Fault Output Pin.
+                             */
+                            %read-only bool TXFaultState  {
                                 default "False";
                             }
-                            %read-only  bool     RxLOSState {
-                                /**
-                                  The digital state of the RX_LOS Output Pin.
-                                 */
-                            }
-                            %read-only  bool     DataReadyBarState {
-                                /**
-                                  This flag indicates the transceiver has achieved power up and data is ready.
-                                 */
+                            /**
+                              The digital state of the RX_LOS Output Pin.
+                             */
+                            %read-only bool RxLOSState ;
+                            /**
+                              This flag indicates the transceiver has achieved power up and data is ready.
+                             */
+                            %read-only bool DataReadyBarState {
                                 default "False";
                             }
                         }
                         %read-only object Alarms {
-                            %read-only  bool     TemperatureHigh {
-                                /**
-                                  Set when the internal temperature exceeds the high alarm level.
-                                 */
+                            /**
+                              Set when the internal temperature exceeds the high alarm level.
+                             */
+                            %read-only bool TemperatureHigh {
                                 default "False";
                             }
-                            %read-only  bool     TemperatureLow {
-                                /**
-                                  Set when the internal temperature is below the low alarm level.
-                                 */
+                            /**
+                             Set when the internal temperature is below the low alarm level.
+                             */
+                            %read-only bool TemperatureLow {
                                 default "False";
                             }
-                            %read-only  bool     VccHigh {
-                                /**
-                                  Set when the internal supply voltage exceeds the high alarm level.
-                                 */
+                            /**
+                              Set when the internal supply voltage exceeds the high alarm level.
+                             */
+                            %read-only bool VccHigh {
                                 default "False";
                             }
-                            %read-only  bool     VccLow {
-                                /**
-                                  Set when the internal supply voltage is below the low alarm level.
-                                 */
+                            /**
+                              Set when the internal supply voltage is below the low alarm level.
+                             */
+                            %read-only bool VccLow {
                                 default "False";
                             }
-                            %read-only  bool     TxBiasHigh {
-                                /**
-                                  Alarm Set when the TX Bias current exceeds the high alarm level.
-                                 */
+                            /**
+                              Alarm Set when the TX Bias current exceeds the high alarm level.
+                             */
+                            %read-only bool TxBiasHigh {
                                 default "False";
                             }
-                            %read-only  bool     TxBiasLow {
-                                /**
-                                  Set when the TX Bias current is below the low alarm level.
-                                 */
+                            /**
+                              Set when the TX Bias current is below the low alarm level.
+                             */
+                            %read-only bool TxBiasLow {
                                 default "False";
                             }
-                            %read-only  bool     TxPowerHigh {
-                                /**
-                                  Set when the TX output power exceeds the high alarm level.
-                                 */
+                            /**
+                              Set when the TX output power exceeds the high alarm level.
+                             */
+                            %read-only bool TxPowerHigh {
                                 default "False";
                             }
-                            %read-only  bool     TxPowerLow {
-                                /**
-                                  Set when the TX output power is below the low alarm level.
-                                 */
+                            /**
+                              Set when the TX output power is below the low alarm level.
+                             */
+                            %read-only bool TxPowerLow {
                                 default "False";
                             }
                             /**
                               Set when the Received Power exceeds the high alarm level.
                              */
-                            %read-only  bool     RxPowerHigh {
+                            %read-only bool RxPowerHigh {
                                 default "False";
                             }
-                            %read-only  bool     RxPowerLow {
-                                /**
-                                  Set when the Received Power is below the low alarm level.
-                                 */
+                            /**
+                              Set when the Received Power is below the low alarm level.
+                             */
+                            %read-only bool RxPowerLow {
                                 default "False";
                             }
                         }
                         %read-only object Warnings {
-                            %read-only  bool     TemperatureHigh {
-                                /**
-                                  Set when the internal temperature exceeds the high warning level.
-                                 */
+                            /**
+                              Set when the internal temperature exceeds the high warning level.
+                             */
+                            %read-only bool TemperatureHigh {
                                 default "False";
                             }
-                            %read-only  bool     TemperatureLow {
-                                /**
-                                  Set when the internal temperature is below the low warning level.
-                                 */
+                            /**
+                              Set when the internal temperature is below the low warning level.
+                             */
+                            %read-only bool TemperatureLow {
                                 default "False";
                             }
-                            %read-only  bool     VccHigh {
-                                /**
-                                  Set when the internal supply voltage exceeds the high warning level.
-                                 */
+                            /**
+                              Set when the internal supply voltage exceeds the high warning level.
+                             */
+                            %read-only bool VccHigh {
                                 default "False";
                             }
-                            %read-only  bool     VccLow {
-                                /**
-                                  Set when the internal supply voltage is below the low warning level.
-                                 */
+                            /**
+                              Set when the internal supply voltage is below the low warning level.
+                             */
+                            %read-only bool VccLow {
                                 default "False";
                             }
-                            %read-only  bool     TxBiasHigh {
-                                /**
-                                  Set when the TX Bias current exceeds the high warning level.
-                                 */
+                            /**
+                              Set when the TX Bias current exceeds the high warning level.
+                             */
+                            %read-only bool TxBiasHigh {
                                 default "False";
                             }
-                            %read-only  bool     TxBiasLow {
-                                /**
-                                  Set when the TX Bias current is below the low warning level.
-                                 */
+                            /**
+                              Set when the TX Bias current is below the low warning level.
+                             */
+                            %read-only bool TxBiasLow {
                                 default "False";
                             }
-                            %read-only  bool     TxPowerHigh {
-                                /**
-                                  Set when the TX output power exceeds the high warning level.
-                                 */
+                            /**
+                              Set when the TX output power exceeds the high warning level.
+                             */
+                            %read-only bool TxPowerHigh {
                                 default "False";
                             }
-                            %read-only  bool     TxPowerLow {
-                                /**
-                                  Set when the TX output power is below the low warning level.
-                                 */
+                            /**
+                              Set when the TX output power is below the low warning level.
+                             */
+                            %read-only bool TxPowerLow {
                                 default "False";
                             }
-                            %read-only  bool     RxPowerHigh {
-                                /**
-                                  Set when the Received Power exceeds the high warning level.
-                                 */
+                            /**
+                              Set when the Received Power exceeds the high warning level.
+                             */
+                            %read-only bool RxPowerHigh {
                                 default "False";
                             }
-                            %read-only  bool     RxPowerLow {
-                                /**
-                                  Set when the Received Power is below the low warning level.
-                                 */
+                            /**
+                              Set when the Received Power is below the low warning level.
+                             */
+                            %read-only bool RxPowerLow {
                                 default "False";
                             }
                         }

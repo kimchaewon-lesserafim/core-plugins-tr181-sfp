@@ -85,7 +85,6 @@ void sfp_set_dm_parser(amxd_dm_t* dm, amxo_parser_t* parser) {
  * @return void This function does not return any value.
  */
 void sfpmgr_start_discovery (amxp_timer_t* timer, UNUSED void* priv) {
-    SAH_TRACEZ_IN(ME);
     amxc_var_t data;
     amxc_var_t ret;
 
@@ -100,7 +99,6 @@ void sfpmgr_start_discovery (amxp_timer_t* timer, UNUSED void* priv) {
     amxc_var_clean(&data);
     amxc_var_clean(&ret);
     amxp_timer_stop(timer);
-    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -113,7 +111,6 @@ void sfpmgr_start_discovery (amxp_timer_t* timer, UNUSED void* priv) {
  * @return int 0 on success, non-zero on failure.
  */
 int sfpmgr_discovery_start_timer (void) {
-    SAH_TRACEZ_IN(ME);
     int rv = -1;
     /* Create a new timer for starting discovery  */
     rv = amxp_timer_new(&discovery_timer, sfpmgr_start_discovery, NULL);
@@ -128,7 +125,6 @@ int sfpmgr_discovery_start_timer (void) {
         goto exit;  // Jump to exit label on failure
     }
 exit:
-    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -142,7 +138,6 @@ exit:
  * @return int 0 on success, non-zero error code on failure.
  */
 int sfpmgr_diagpoll_start_timer (void) {
-    SAH_TRACEZ_IN(ME);
     int rv = -1;
 
     /* Diagnostics polling check */
@@ -159,7 +154,6 @@ int sfpmgr_diagpoll_start_timer (void) {
     }
 
 exit:
-    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -174,7 +168,6 @@ exit:
  * @return int 0 on success, non-zero on failure.
  */
 int sfpmgr_timer_init (UNUSED int reason) {
-    SAH_TRACEZ_IN(ME);
     int rv = -1;
 
     SAH_TRACEZ_INFO(ME, "Link Timer Initialization started: reason = %d\n", reason);
@@ -192,7 +185,6 @@ int sfpmgr_timer_init (UNUSED int reason) {
     }
 
 exit:
-    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -212,7 +204,6 @@ exit:
 int _sfpmgr_main(int reason,
                  amxd_dm_t* dm,
                  amxo_parser_t* parser) {
-    SAH_TRACEZ_IN(ME);
     int retval = -1;
 
     if((dm == NULL) || (parser == NULL)) {
@@ -243,7 +234,6 @@ int _sfpmgr_main(int reason,
 exit:
     /* Clean up resources and log failure only if it's not already logged */
     SAH_TRACEZ_INFO(ME, "Initialization : retval = %d\n", retval);
-    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 

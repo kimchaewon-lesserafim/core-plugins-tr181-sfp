@@ -42,8 +42,6 @@
  * @return Returns `amxd_status_ok` on success, or an error code on failure.
  */
 int sfpmgr_update_static_params(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_param) {
-
-    SAH_TRACEZ_IN(ME);
     amxd_status_t retval = amxd_status_ok;
     char sfp_category[32];
     amxd_trans_t static_transaction;
@@ -179,7 +177,6 @@ int sfpmgr_update_static_params(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_pa
     amxd_trans_clean(&static_transaction);
 
 exit:
-    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
@@ -193,7 +190,6 @@ exit:
  * @return Returns `amxd_status_ok` on success, or an error code on failure.
  */
 int sfpmgr_update_dynamic_params(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_param) {
-    SAH_TRACEZ_IN(ME);
     amxd_status_t retval = amxd_status_ok;
     amxd_trans_t static_transaction;
 
@@ -312,7 +308,6 @@ int sfpmgr_update_dynamic_params(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_p
     amxd_trans_clean(&static_transaction);
 
 exit:
-    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
@@ -323,8 +318,7 @@ exit:
  *
  * @return Returns a pointer to the `sfp_cage_t` structure, or `NULL` if not found.
  */
-static sfp_cage_t* get_sfp_cage_info (int32_t cage_index) {
-    SAH_TRACEZ_IN(ME);
+sfp_cage_t* get_sfp_cage_info (int32_t cage_index) {
     char sfp_path[128];
     sprintf(sfp_path, SFP_CAGE_INDEX_PATH, cage_index);
     amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), sfp_path, cage_index);
@@ -335,7 +329,6 @@ static sfp_cage_t* get_sfp_cage_info (int32_t cage_index) {
 
 exit:
     SAH_TRACEZ_ERROR(ME, "sfp_cage_info not found for cage %d", cage_index);
-    SAH_TRACEZ_OUT(ME);
     return NULL;
 }
 
@@ -354,7 +347,6 @@ amxd_status_t _Transceiver_sfpmgr_get_ifname (UNUSED amxd_object_t* device,
                                               UNUSED amxd_function_t* func,
                                               amxc_var_t* args,
                                               amxc_var_t* ret) {
-    SAH_TRACEZ_IN(ME);
     sfp_cage_t* cage_info;
     when_null(args, exit);
     cage_info = get_sfp_cage_info(GET_INT32(args, "index"));
@@ -366,7 +358,6 @@ amxd_status_t _Transceiver_sfpmgr_get_ifname (UNUSED amxd_object_t* device,
     return amxd_status_ok;
 
 exit:
-    SAH_TRACEZ_OUT(ME);
     return amxd_status_unknown_error;
 }
 

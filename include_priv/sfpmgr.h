@@ -137,4 +137,8 @@ int setBoolParam(amxd_trans_t* transaction, const char* paramName, bool paramVal
 /* diag routines */
 void sfpmgr_poll_sfp (amxp_timer_t* timer, void* priv);
 
+/* get sfp info for the particular cage index */
+sfp_cage_t* get_sfp_cage_info (int32_t cage_index);
+
+
 #endif // __SFPMGR_H__

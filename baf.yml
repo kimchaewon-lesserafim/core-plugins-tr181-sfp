@@ -51,7 +51,7 @@ artifacts:
   - source: "odl/$(COMPONENT)_optical_definition.odl"
     destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_optical_definition.odl"
     permissions: "0644"
-  - source: "odl/(COMPONENT)_defaults.odl"
+  - source: "odl/$(COMPONENT)_defaults.odl"
     destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl"
     permissions: "0644"
   - source: "odl/$(COMPONENT)_mapping.odl"
@@ -68,10 +68,10 @@ artifacts:
     destination: "$(INITDIR)/$(COMPONENT)"
     permissions: "0755"
   - source: "scripts/get_rxlos.sh"
-    destination: "$(INITDIR)/$(COMPONENT)"
+    destination: "$(INITDIR)/get_rxlos.sh"
     permissions: "0755"
   - source: "scripts/get_eeprom_info.sh"
-    destination: "$(INITDIR)/$(COMPONENT)"
+    destination: "$(INITDIR)/get_eeprom_info.sh"
     permissions: "0755"
     debug:
       order: $(CONFIG_SAH_AMX_TR181_SFP_ORDER)

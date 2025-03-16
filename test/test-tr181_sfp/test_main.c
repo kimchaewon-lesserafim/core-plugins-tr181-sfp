@@ -139,7 +139,8 @@ static int test_tr181_sfp_setup(UNUSED void** state) {
 }
 
 static int test_tr181_sfp_teardown(UNUSED void** state) {
-    //_sfpmgr_main(1, &dm, &parser);
+
+    _sfpmgr_main(1, test_get_dm(), test_get_parser());
     amxo_resolver_import_close_all();
     assert_int_equal(test_unregister_dummy_be(), 0);
 
@@ -195,7 +196,9 @@ exit:
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_sfpmgr_sfp_cage_info_update),
-        cmocka_unit_test(test_verify_gpon)
+        cmocka_unit_test(test_verify_gpon),
+        cmocka_unit_test(test_verify_AE),
+        cmocka_unit_test(test_verify_XGSPON)
 
     };
     return cmocka_run_group_tests(tests, test_tr181_sfp_setup, test_tr181_sfp_teardown);

@@ -90,7 +90,6 @@ size_t max_cage = 0;
  * @return void This function does not return any value.
  */
 static void populate_args (amxc_var_t* args, int index, sfp_cage_t* cage_info) {
-    SAH_TRACEZ_IN(ME);
     when_null(args, exit);
     when_null(cage_info, exit);
 
@@ -119,7 +118,6 @@ static void populate_args (amxc_var_t* args, int index, sfp_cage_t* cage_info) {
     }
 
 exit:
-    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -136,7 +134,6 @@ exit:
  * @return Returns SFPMGR_SUCCESS on successful execution.
  */
 static int discover_update_cage_property (int cage_index, sfp_cage_t* cage_info) {
-    SAH_TRACEZ_IN(ME);
     amxc_var_t args;
     amxc_var_t ret;
 
@@ -152,7 +149,6 @@ static int discover_update_cage_property (int cage_index, sfp_cage_t* cage_info)
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
 
-    SAH_TRACEZ_OUT(ME);
     return SFPMGR_SUCCESS;
 }
 
@@ -168,7 +164,6 @@ static int discover_update_cage_property (int cage_index, sfp_cage_t* cage_info)
  * @return Returns a status code (-1 on failure, 0 on success).
  */
 int discover_cage (void) {
-    SAH_TRACEZ_IN(ME);
     sfp_cage_t* cage_info;
     sfp_discovery_timer_data_t* timer_data;
     int cage_count = 0;
@@ -219,9 +214,7 @@ int discover_cage (void) {
     amxp_timer_start(s_timer_discovery, 1000);
     SAH_TRACEZ_ERROR(ME, "Started SFP discovery timer");
 
-
 exit:
-    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -239,7 +232,6 @@ exit:
  * @return None.
  */
 static void discovery_timeout_handle (UNUSED amxp_timer_t* timer, UNUSED void* priv) {
-    SAH_TRACEZ_IN(ME);
     sfp_cage_t* cage_info = NULL;
     int rv = SFPMGR_INVALID;
     amxc_llist_for_each(it, &sfp_cage_list) {
@@ -264,7 +256,6 @@ static void discovery_timeout_handle (UNUSED amxp_timer_t* timer, UNUSED void* p
             SAH_TRACEZ_ERROR(ME, "Error detecting SFP %d SFP DISCOVERY >>> ", cage_info->cage_id);
         }
     }
-    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -285,7 +276,6 @@ static void discovery_timeout_handle (UNUSED amxp_timer_t* timer, UNUSED void* p
  * @return None
  */
 void discover_update_cage_state (sfp_cage_t* cage_info, bool sfp_present, bool sfp_rx_los) {
-    SAH_TRACEZ_IN(ME);
     if(sfp_present && !sfp_rx_los) {
         cage_info->state = SFP_STATE_RX_LOS_CLEARED;
     } else if(sfp_present && sfp_rx_los) {
@@ -295,7 +285,6 @@ void discover_update_cage_state (sfp_cage_t* cage_info, bool sfp_present, bool s
     }
     SAH_TRACEZ_INFO(ME, "SFP DISCOVER TIMER: Updated cage[%d] state to %d",
                     cage_info->cage_id, cage_info->state);
-    SAH_TRACEZ_OUT(ME);
 }
 
 /**
@@ -318,7 +307,6 @@ void discover_update_cage_state (sfp_cage_t* cage_info, bool sfp_present, bool s
  * @return Returns 0 on success, or an error code if any issues occur.
  */
 int discover_state_functions (sfp_cage_t* cage_info, int prev_state) {
-    SAH_TRACEZ_IN(ME);
     SAH_TRACEZ_INFO(ME, " SFP DISCOVERY >>>> Cage[%d] prev state %d current state %d",
                     cage_info->cage_id, prev_state, cage_info->state);
 
@@ -362,7 +350,6 @@ int discover_state_functions (sfp_cage_t* cage_info, int prev_state) {
         SAH_TRACEZ_INFO(ME, "Remove");
         discover_insert_action(cage_info, false);
     }
-    SAH_TRACEZ_OUT(ME);
     return SFPMGR_SUCCESS;
 }
 
@@ -382,24 +369,13 @@ int discover_state_functions (sfp_cage_t* cage_info, int prev_state) {
  * @return None
  */
 void discover_insert_action (sfp_cage_t* cage_info, bool inserted) {
-    SAH_TRACEZ_IN(ME);
     amxc_var_t args;
     amxc_var_t ret;
-    int board_index = 1;
-
-    if(board_index < 0) {
-        SAH_TRACEZ_ERROR(ME, "Board index unexpected value");
-        SAH_TRACEZ_OUT(ME);
-        return;
-    }
 
     amxc_var_init(&args);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_init(&ret);
     amxc_var_set_type(&ret, AMXC_VAR_ID_HTABLE);
-
-    /* discover cage property*/
-    // (binfo[board_index].ifname_func) (cage_info->sfp_type, cage_info->ifName);
 
     populate_args(&args, cage_info->cage_id, cage_info);
     if(inserted == false) {
@@ -411,7 +387,6 @@ void discover_insert_action (sfp_cage_t* cage_info, bool inserted) {
     }
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
-    SAH_TRACEZ_OUT(ME);
 }
 
 /**
@@ -433,8 +408,6 @@ void discover_rxlos_clear (sfp_cage_t* cage_info, bool cleared) {
     amxc_var_t args;
     amxc_var_t ret;
 
-    SAH_TRACEZ_IN(ME);
-
     amxc_var_init(&args);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_init(&ret);
@@ -450,7 +423,6 @@ void discover_rxlos_clear (sfp_cage_t* cage_info, bool cleared) {
     }
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
-    SAH_TRACEZ_OUT(ME);
 }
 
 
@@ -475,7 +447,6 @@ void discover_rxlos_clear (sfp_cage_t* cage_info, bool cleared) {
 int discover_detect_sfp (bool* present, bool* rx_los, sfp_types_e* sfp_type, char* ifName) {
     /* current implementation seems to be always working on one i2c bus
      * in future have to extend to work on more than one */
-    SAH_TRACEZ_IN(ME);
     char buffer_0[BUFFER_SIZE] = {0};
     char buffer_6[BUFFER_SIZE] = {0};
     long br_nominal_value = 0;
@@ -523,7 +494,6 @@ int discover_detect_sfp (bool* present, bool* rx_los, sfp_types_e* sfp_type, cha
         }
         SAH_TRACEZ_INFO(ME, "discover_detect_sfp sfp_type %d", *sfp_type);
     }
-    SAH_TRACEZ_OUT(ME);
     return SFPMGR_SUCCESS;
 }
 
@@ -608,10 +578,9 @@ int get_buffer_values(char* buffer_0, char* buffer_6, long* buffer_12_decimal, c
         return SFPMGR_INVALID;
     }
 
-    *buffer_12_decimal = strtol(output, NULL, 16);  // Convert buffer_12 to decimal
+    *buffer_12_decimal = strtol(output, NULL, 16); // Convert buffer_12 to decimal
 
-    SAH_TRACEZ_OUT(ME);
-    return SFPMGR_SUCCESS;  // Return success if everything went fine
+    return SFPMGR_SUCCESS;                         // Return success if everything went fine
 }
 
 /**
@@ -627,7 +596,6 @@ int get_buffer_values(char* buffer_0, char* buffer_6, long* buffer_12_decimal, c
  * @return 0 on success, -1 on failure.
  */
 int read_rxlos(char* output_buffer, size_t buffer_size, char* ifname) {
-    SAH_TRACEZ_IN(ME);
     FILE* fp;
     char script[BUFFER_SIZE];
 
@@ -649,7 +617,6 @@ int read_rxlos(char* output_buffer, size_t buffer_size, char* ifname) {
     }
 
     fclose(fp);  // Close the file pointer
-    SAH_TRACEZ_OUT(ME);
     return SFPMGR_SUCCESS;
 }
 
@@ -663,14 +630,12 @@ int read_rxlos(char* output_buffer, size_t buffer_size, char* ifname) {
  */
 // Function to load the JSON file (this should be called once during initialization)
 int load_json_data(void) {
-    SAH_TRACEZ_IN(ME);
     json_error_t error;
     root = json_load_file(NETWORK_LAYOUT_JSON, 0, &error);
     if(!root) {
         SAH_TRACEZ_ERROR(ME, "Error reading JSON from file: %s", error.text);
         return SFPMGR_INVALID;
     }
-    SAH_TRACEZ_OUT(ME);
     return SFPMGR_SUCCESS;
 }
 
@@ -686,7 +651,6 @@ int load_json_data(void) {
  * @return json_t* The cage info object if found, otherwise NULL.
  */
 json_t* get_cage_info_by_number(int cage_number) {
-    SAH_TRACEZ_IN(ME);
     if(!root) {
         SAH_TRACEZ_ERROR(ME, "Error JSON data not loaded.");
         return NULL;
@@ -707,7 +671,6 @@ json_t* get_cage_info_by_number(int cage_number) {
             return json_incref(cage);  // Return the matched cage info object with incremented ref count
         }
     }
-    SAH_TRACEZ_OUT(ME);
     return NULL;  // Return NULL if the cage number is not found
 }
 
@@ -722,7 +685,6 @@ json_t* get_cage_info_by_number(int cage_number) {
  *              array not found).
  */
 int get_number_of_cages(void) {
-    SAH_TRACEZ_IN(ME);
     if(!root) {
         SAH_TRACEZ_ERROR(ME, "Error: JSON data not loaded");
         return SFPMGR_INVALID;
@@ -735,7 +697,6 @@ int get_number_of_cages(void) {
     }
 
     max_cage = json_array_size(cage_info_array);
-    SAH_TRACEZ_OUT(ME);
     return SFPMGR_SUCCESS;
 }
 
@@ -761,7 +722,6 @@ int get_max_cage(void) {
  * @param cage A pointer to the JSON object containing the cage information.
  */
 void print_cage_info(json_t* cage) {
-    SAH_TRACEZ_IN(ME);
     if(!cage) {
         SAH_TRACEZ_ERROR(ME, "Error: No cage info available.");
         return;
@@ -780,7 +740,6 @@ void print_cage_info(json_t* cage) {
     if(ifName) {
         SAH_TRACEZ_INFO(ME, "Interface Name: %s", json_string_value(ifName));
     }
-    SAH_TRACEZ_OUT(ME);
 }
 
 /**
@@ -809,7 +768,6 @@ void cleanup_json(void) {
  * @return 0 on success, -1 if no information is found.
  */
 int populate_cage(int cage_index, sfp_cage_t* cage_info) {
-    SAH_TRACEZ_IN(ME);
     json_t* cage = get_cage_info_by_number(cage_index);
 
     if(!cage) {
@@ -829,7 +787,6 @@ int populate_cage(int cage_index, sfp_cage_t* cage_info) {
     }
     const char* ifName_value = json_string_value(ifName);
     strncpy(cage_info->ifName, ifName_value, strlen(ifName_value));
-    SAH_TRACEZ_OUT(ME);
     return SFPMGR_SUCCESS;
 }
 

@@ -41,22 +41,15 @@
  * @param[in] priv  A pointer to private data (unused).
  */
 void sfpmgr_poll_sfp (amxp_timer_t* timer, UNUSED void* priv) {
-    SAH_TRACEZ_IN(ME);
     amxd_object_t* cage_object = NULL;
     amxd_object_t* sfp_object = NULL;
 
     for(int count = 1; count <= get_max_cage(); count++) {
         cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, count);
-        if(!cage_object) {
-            SAH_TRACEZ_ERROR(ME, "sfpmgr_poll_sfp: cage_object is null");
-        }
-        when_null(cage_object, exit);
+        when_null_trace(cage_object, exit, ERROR, "sfpmgr_poll_sfp: cage_object is null");
 
         sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, count);
-        if(!sfp_object) {
-            SAH_TRACEZ_ERROR(ME, "sfpmgr_poll_sfp: Transciever is null");
-        }
-        when_null(sfp_object, exit);
+        when_null_trace(sfp_object, exit, ERROR, "sfpmgr_poll_sfp: Transceiver is null");
 
         sfp_cage_t* cage_info = (sfp_cage_t*) cage_object->priv;
         when_null(cage_info, exit);
@@ -70,6 +63,5 @@ void sfpmgr_poll_sfp (amxp_timer_t* timer, UNUSED void* priv) {
     }
     amxp_timer_start(timer, SFPMGR_SFP_DIAG_POLL_TIMEOUT);
 exit:
-    SAH_TRACEZ_OUT(ME);
     return;
 }

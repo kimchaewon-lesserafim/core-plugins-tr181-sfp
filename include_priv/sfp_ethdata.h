@@ -1,5 +1,5 @@
 /*
- * @file sfpmgr.h
+ * @file sfp_ethdata.h
  *
  * @brief This file contains macro definitions, data structures and function declarations.
  *
@@ -32,37 +32,10 @@
 
 #ifndef __ETHTOOL_H__
 #define __ETHTOOL_H__
-
-#include <stdio.h>
 #include <string.h>
-#include <ctype.h>
-#include <stdlib.h>
-#include <stdarg.h>
-#include <unistd.h>
-#include <sys/ioctl.h>
-#include <err.h>
-#include <errno.h>
-#include <fcntl.h>
-#include <syslog.h>
 #include <amxc/amxc.h>
-#include <amxc/amxc_common.h>
-#include <amxc/amxc_macros.h>
-#include <amxm/amxm.h>
 #include <amxp/amxp.h>
-#include <amxd/amxd_dm.h>
-#include <amxd/amxd_object.h>
-#include <amxd/amxd_object_event.h>
-#include <amxd/amxd_transaction.h>
 #include <amxd/amxd_action.h>
-#include <amxb/amxb_types.h>
-#include <amxo/amxo.h>
-#include <amxo/amxo_save.h>
-#include <amxb/amxb_be_intf.h>
-#include <amxb/amxb.h>
-#include <amxm/amxm.h>
-#include <amxb/amxb_register.h>
-#include <debug/sahtrace.h>
-#include <debug/sahtrace_macros.h>
 
 #define MAX_COMMAND_LENGTH 1024
 int retrieve_sfp_data(char* command, amxc_var_t* key_value_pair);

@@ -1,0 +1,83 @@
+        Identifier                                : 0x03 (SFP)
+        Extended identifier                       : 0x04 (GBIC/SFP defined by 2-wire interface ID)
+        Connector                                 : 0x07 (LC)
+        Transceiver codes                         : 0x00 0x00 0x00 0x02 0x12 0x00 0x01 0x01 0x00
+        Transceiver type                          : Ethernet: 1000BASE-LX
+        Transceiver type                          : FC: long distance (L)
+        Transceiver type                          : FC: Longwave laser (LC)
+        Transceiver type                          : FC: Single Mode (SM)
+        Transceiver type                          : FC: 100 MBytes/sec
+        Encoding                                  : 0x01 (8B/10B)
+        BR, Nominal                               : 1300MBd
+        Rate identifier                           : 0x00 (unspecified)
+        Length (SMF,km)                           : 20km
+        Length (SMF)                              : 0m
+        Length (50um)                             : 0m
+        Length (62.5um)                           : 0m
+        Length (Copper)                           : 0m
+        Length (OM3)                              : 0m
+        Laser wavelength                          : 1310nm
+        Vendor name                               : TP-Link
+        Vendor OUI                                : 00:00:00
+        Vendor PN                                 : TL-SM311LS(UN)
+        Vendor rev                                : 4.0
+        Option values                             : 0x00 0x1a
+        Option                                    : RX_LOS implemented
+        Option                                    : TX_FAULT implemented
+        Option                                    : TX_DISABLE implemented
+        BR margin, max                            : 0%
+        BR margin, min                            : 0%
+        Vendor SN                                 : 221B205000213
+        Date code                                 : 211127
+        Diagnostic Monitoring Type                : 0x68
+        Enhanced Options                          : 0x80
+        SFF-8472 Compliance                       : 0x01
+        Optical diagnostics support               : Yes
+        Optional Status/Control Bits              : 0x08
+        Laser bias current                        : 12.242 mA
+        Laser output power                        : 0.2227 mW / -6.52 dBm
+        Receiver signal average optical power     : 0.0407 mW / -13.90 dBm
+        Module temperature                        : 56.13 degrees C / 133.03 degrees F
+        Module voltage                            : 3.2092 V
+        Alarm/warning flags implemented           : Yes
+        Laser bias current high alarm             : Off
+        Laser bias current low alarm              : Off
+        Laser bias current high warning           : Off
+        Laser bias current low warning            : Off
+        Laser output power high alarm             : Off
+        Laser output power low alarm              : Off
+        Laser output power high warning           : Off
+        Laser output power low warning            : Off
+        Module temperature high alarm             : Off
+        Module temperature low alarm              : Off
+        Module temperature high warning           : Off
+        Module temperature low warning            : Off
+        Module voltage high alarm                 : Off
+        Module voltage low alarm                  : Off
+        Module voltage high warning               : Off
+        Module voltage low warning                : Off
+        Laser rx power high alarm                 : Off
+        Laser rx power low alarm                  : Off
+        Laser rx power high warning               : Off
+        Laser rx power low warning                : Off
+        Laser bias current high alarm threshold   : 45.000 mA
+        Laser bias current low alarm threshold    : 2.000 mA
+        Laser bias current high warning threshold : 35.000 mA
+        Laser bias current low warning threshold  : 5.000 mA
+        Laser output power high alarm threshold   : 0.5383 mW / -2.69 dBm
+        Laser output power low alarm threshold    : 0.1175 mW / -9.30 dBm
+        Laser output power high warning threshold : 0.4989 mW / -3.02 dBm
+        Laser output power low warning threshold  : 0.1268 mW / -8.97 dBm
+        Module temperature high alarm threshold   : 95.00 degrees C / 203.00 degrees F
+        Module temperature low alarm threshold    : -15.00 degrees C / 5.00 degrees F
+        Module temperature high warning threshold : 90.00 degrees C / 194.00 degrees F
+        Module temperature low warning threshold  : -10.00 degrees C / 14.00 degrees F
+        Module voltage high alarm threshold       : 3.5900 V
+        Module voltage low alarm threshold        : 3.0100 V
+        Module voltage high warning threshold     : 3.5000 V
+        Module voltage low warning threshold      : 3.1100 V
+        Laser rx power high alarm threshold       : 1.0000 mW / 0.00 dBm
+        Laser rx power low alarm threshold        : 0.0079 mW / -21.02 dBm
+        Laser rx power high warning threshold     : 1.0000 mW / 0.00 dBm
+        Laser rx power low warning threshold      : 0.0100 mW / -20.00 dBm
+

@@ -33,14 +33,14 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_caps.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_optical_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_optical_definition.odl
-	$(INSTALL) -D -p -m 0644 odl/(COMPONENT)_defaults.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(DEST)/etc/amx/tr181-device/extensions/01_device-x_prpl-com_sfp_mapping.odl
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(DEST)$(INITDIR)/$(COMPONENT)
-	$(INSTALL) -D -p -m 0755 scripts/get_rxlos.sh $(DEST)$(INITDIR)/$(COMPONENT)
-	$(INSTALL) -D -p -m 0755 scripts/get_eeprom_info.sh $(DEST)$(INITDIR)/$(COMPONENT)
+	$(INSTALL) -D -p -m 0755 scripts/get_rxlos.sh $(DEST)$(INITDIR)/get_rxlos.sh
+	$(INSTALL) -D -p -m 0755 scripts/get_eeprom_info.sh $(DEST)$(INITDIR)/get_eeprom_info.sh
 
 package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
@@ -54,8 +54,8 @@ package: all
 	rm -f $(PKGDIR)$(BINDIR)/$(COMPONENT)
 	ln -sfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(PKGDIR)$(INITDIR)/$(COMPONENT)
-	$(INSTALL) -D -p -m 0755 scripts/get_rxlos.sh $(PKGDIR)$(INITDIR)/$(COMPONENT)
-	$(INSTALL) -D -p -m 0755 scripts/get_eeprom_info.sh $(PKGDIR)$(INITDIR)/$(COMPONENT)
+	$(INSTALL) -D -p -m 0755 scripts/get_rxlos.sh $(PKGDIR)$(INITDIR)/get_rxlos.sh
+	$(INSTALL) -D -p -m 0755 scripts/get_eeprom_info.sh $(PKGDIR)$(INITDIR)/get_eeprom_info.sh
 	cd $(PKGDIR) && $(TAR) -czvf ../$(COMPONENT)-$(VERSION).tar.gz .
 	cp $(PKGDIR)../$(COMPONENT)-$(VERSION).tar.gz .
 	make -C packages

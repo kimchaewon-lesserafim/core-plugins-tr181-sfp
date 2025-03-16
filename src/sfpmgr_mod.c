@@ -45,7 +45,6 @@ amxm_module_t* mod = NULL;
  * @return int Returns 0 on success, or a non-zero value if an error occurs.
  */
 int sfpmgr_sfp_inserted (amxc_var_t* args) {
-    SAH_TRACEZ_IN(ME);
     int rv = -1;
     int cage_index = GET_INT32(args, "Cage_Index");
     sfp_info_t* sfp_info = NULL;
@@ -109,7 +108,6 @@ int sfpmgr_sfp_inserted (amxc_var_t* args) {
         rv = 0;
     }
 exit:
-    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -122,7 +120,6 @@ exit:
  * @return int Returns 0 on success, or a negative error code on failure.
  */
 int sfpmgr_sfp_removed (amxc_var_t* args) {
-    SAH_TRACEZ_IN(ME);
     int rv = -1;
     int cage_index = GET_INT32(args, "Cage_Index");
     sfp_ethtool_t* sfp_param = calloc(1, sizeof(sfp_ethtool_t));
@@ -168,7 +165,6 @@ exit:
     if(sfp_param != NULL) {
         free(sfp_param);
     }
-    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -181,7 +177,6 @@ exit:
  * @return int Returns 0 on success, or a negative error code on failure.
  */
 int sfpmgr_sfp_rxlos (amxc_var_t* args) {
-    SAH_TRACEZ_IN(ME);
     int rv = -1;
     int cage_index = GET_INT32(args, "Cage_Index");
 
@@ -208,7 +203,6 @@ int sfpmgr_sfp_rxlos (amxc_var_t* args) {
     SAH_TRACEZ_INFO(ME, "Updated Cag Info [%d] updated Rx Los\n", sfp_cage_info->cage_id);
     rv = 0;
 exit:
-    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -221,7 +215,6 @@ exit:
  * @return int Returns 0 on success, or a negative error code on failure.
  */
 int sfpmgr_sfp_rxlos_cleared (amxc_var_t* args) {
-    SAH_TRACEZ_IN(ME);
     int rv = -1;
     int cage_index = GET_INT32(args, "Cage_Index");
 
@@ -246,9 +239,7 @@ int sfpmgr_sfp_rxlos_cleared (amxc_var_t* args) {
     rv = 0;
 
 exit:
-    SAH_TRACEZ_OUT(ME);
     return rv;
-
 }
 
 /**
@@ -260,7 +251,6 @@ exit:
  * @return int Returns 0 on success, or a negative error code on failure.
  */
 int sfpmgr_cage_info_update (amxc_var_t* args) {
-    SAH_TRACEZ_IN(ME);
     int rv = -1;
     int cage_index = GET_INT32(args, "Cage_Index");
     sfp_cage_t* sfp_cage_info = NULL;
@@ -287,7 +277,6 @@ int sfpmgr_cage_info_update (amxc_var_t* args) {
     rv = 0;
 
 exit:
-    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 

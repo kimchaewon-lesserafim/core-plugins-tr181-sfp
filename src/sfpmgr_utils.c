@@ -74,11 +74,7 @@ int sfpmgr_get_category (sfp_types_e sfp_type, char* sfp_category) {
  * @return `amxd_status_ok` on success, or an error code on failure.
  */
 int setStringParam(amxd_trans_t* transaction, const char* paramName, const char* paramValue) {
-    SAH_TRACEZ_IN(ME);
     int retval = amxd_status_ok;
-    amxc_var_t str_val;
-    amxc_var_init(&str_val);
-    amxc_var_set_type(&str_val, AMXC_VAR_ID_CSTRING);
 
     if((transaction == NULL) || (paramName == NULL) || (paramValue == NULL)) {
         SAH_TRACEZ_ERROR(ME, "Transaction , paramName or paramValue is NULL\n");
@@ -86,13 +82,10 @@ int setStringParam(amxd_trans_t* transaction, const char* paramName, const char*
         goto exit;
     }
 
-    amxc_var_set_cstring_t(&str_val, paramValue);
-    amxd_trans_set_param(transaction, paramName, &str_val);
+    amxd_trans_set_value(cstring_t, transaction, paramName, paramValue);
     SAH_TRACEZ_INFO(ME, "Successfully set parameter: %s\n", paramName);
 
 exit:
-    amxc_var_clean(&str_val);
-    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
@@ -106,7 +99,6 @@ exit:
  * @return `amxd_status_ok` on success, or an error code on failure.
  */
 int setUint32Param(amxd_trans_t* transaction, const char* paramName, uint32_t paramValue) {
-    SAH_TRACEZ_IN(ME);
     int retval = amxd_status_ok;
     amxc_var_t uint32_val;
     amxc_var_init(&uint32_val);
@@ -118,13 +110,15 @@ int setUint32Param(amxd_trans_t* transaction, const char* paramName, uint32_t pa
         goto exit;
     }
 
-    amxc_var_set_uint32_t(&uint32_val, paramValue);
+    if(amxc_var_set_uint32_t(&uint32_val, paramValue) != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to set paramValue");
+        goto exit;
+    }
     amxd_trans_set_param(transaction, paramName, &uint32_val);
     SAH_TRACEZ_INFO(ME, "Successfully set parameter: %s\n", paramName);
 
 exit:
     amxc_var_clean(&uint32_val);
-    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
@@ -138,7 +132,6 @@ exit:
  * @return `amxd_status_ok` on success, or an error code on failure.
  */
 int setint32Param(amxd_trans_t* transaction, const char* paramName, int32_t paramValue) {
-    SAH_TRACEZ_IN(ME);
     int retval = amxd_status_ok;
     amxc_var_t int32_val;
     amxc_var_init(&int32_val);
@@ -150,12 +143,14 @@ int setint32Param(amxd_trans_t* transaction, const char* paramName, int32_t para
         goto exit;
     }
 
-    amxc_var_set_int32_t(&int32_val, paramValue);
+    if(amxc_var_set_int32_t(&int32_val, paramValue) != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to set paramValue");
+        goto exit;
+    }
     amxd_trans_set_param(transaction, paramName, &int32_val);
     SAH_TRACEZ_INFO(ME, "Successfully set parameter: %s\n", paramName);
 exit:
     amxc_var_clean(&int32_val);
-    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
@@ -169,7 +164,6 @@ exit:
  * @return `amxd_status_ok` on success, or an error code on failure.
  */
 int setUint16Param(amxd_trans_t* transaction, const char* paramName, uint16_t paramValue) {
-    SAH_TRACEZ_IN(ME);
     int retval = amxd_status_ok;
     amxc_var_t uint16_val;
     amxc_var_init(&uint16_val);
@@ -181,13 +175,15 @@ int setUint16Param(amxd_trans_t* transaction, const char* paramName, uint16_t pa
         goto exit;
     }
 
-    amxc_var_set_uint16_t(&uint16_val, paramValue);
+    if(amxc_var_set_uint16_t(&uint16_val, paramValue) != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to set paramValue");
+        goto exit;
+    }
     amxd_trans_set_param(transaction, paramName, &uint16_val);
     SAH_TRACEZ_INFO(ME, "Successfully set uint16 parameter: %s %x\n", paramName, paramValue);
 
 exit:
     amxc_var_clean(&uint16_val);
-    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
@@ -201,7 +197,6 @@ exit:
  * @return `amxd_status_ok` on success, or an error code on failure.
  */
 int setBoolParam(amxd_trans_t* transaction, const char* paramName, bool paramValue) {
-    SAH_TRACEZ_IN(ME);
     int retval = amxd_status_ok;
     amxc_var_t bool_val;
     amxc_var_init(&bool_val);
@@ -213,13 +208,15 @@ int setBoolParam(amxd_trans_t* transaction, const char* paramName, bool paramVal
         goto exit;
     }
 
-    amxc_var_set_bool(&bool_val, paramValue);
+    if(amxc_var_set_bool(&bool_val, paramValue) != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to set paramValue");
+        goto exit;
+    }
     amxd_trans_set_param(transaction, paramName, &bool_val);
     SAH_TRACEZ_INFO(ME, "Successfully set bool parameter: %s %x\n", paramName, paramValue);
 
 exit:
     amxc_var_clean(&bool_val);
-    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 

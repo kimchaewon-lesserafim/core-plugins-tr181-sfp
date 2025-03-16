@@ -90,70 +90,17 @@
 #include "test_tr181_sfp.h"
 #include <cmocka.h>
 
-void sigalrm_handler(UNUSED int signum);
 
-void sigalrm_handler(UNUSED int signum) {
-    printf("SIGALRM received\n");
-}
-
-void test_sfpmgr_sfp_cage_info_update(UNUSED void** state) {
-    signal(SIGALRM, sigalrm_handler);
-    amxc_var_t args;
-    amxc_var_init(&args);
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(int32_t, &args, "Cage_Index", 1);
-    amxc_var_add_key(int32_t, &args, "attachType", 1);
-    amxc_var_add_key(cstring_t, &args, "ifName", "eth5");
-    sfpmgr_cage_info_update(&args);
-}
-
-void test_verify_gpon(UNUSED void** state) {
-    test_sfp_insert();
-    validate_gpon_sfp_info();
+void test_verify_AE(UNUSED void** state) {
+    test_sfp_insert(4);
+    validate_AE_sfp_info();
     test_sfp_rxlos();
     test_sfp_rxlos_clear();
     test_sfp_remove();
-    validate_gpon_sfp_removal();
+    validate_AE_sfp_removal();
 }
 
-void test_sfp_insert() {
-    signal(SIGALRM, sigalrm_handler);
-    amxc_var_t args;
-    amxc_var_init(&args);
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(int32_t, &args, "Cage_Index", 1);
-    amxc_var_add_key(cstring_t, &args, "ifName", "eth5");
-    amxc_var_add_key(int32_t, &args, "sfpType", 2);
-    assert_int_equal(sfpmgr_sfp_inserted(&args), amxd_status_ok);
-
-    amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, 1);
-    assert_non_null(sfp_cage_object);
-
-    sfp_cage_t* sfp_cage_info = (sfp_cage_t*) sfp_cage_object->priv;
-    assert_non_null(sfp_cage_info);
-
-    amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, 1);
-    assert_non_null(sfp_object);
-
-    sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
-    assert_non_null(sfp_info);
-
-    bool rxLosStatus;
-    int cageState;
-    rxLosStatus = sfp_info->rx_los;
-    cageState = sfp_cage_info->state;
-    assert(rxLosStatus == true);
-    assert(cageState == 1);
-
-}
-
-void validate_gpon_sfp_info() {
-
-    amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, 1);
-    assert_non_null(sfp_cage_object);
-
-    sfp_cage_t* sfp_cage_info = (sfp_cage_t*) sfp_cage_object->priv;
-    assert_non_null(sfp_cage_info);
+void validate_AE_sfp_info() {
 
     amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, 1);
     assert_non_null(sfp_object);
@@ -168,7 +115,7 @@ void validate_gpon_sfp_info() {
     char ethtool_output[1024] = {0};
     FILE* fp;
 
-    fp = fopen("../test-tr181_sfp/test_data/gpon_sfp_test_data/gpon_ethtool_data.txt", "r");
+    fp = fopen("../test-tr181_sfp/test_data/AE_sfp_test_data/AE_ethtool_data.txt", "r");
 
     if(fp == NULL) {
         return;
@@ -195,100 +142,22 @@ void validate_gpon_sfp_info() {
     assert_int_equal(sfpmgr_update_static_params(sfp_object, sfp_param), 0);
     assert_int_equal(sfpmgr_update_dynamic_params(sfp_object, sfp_param), 0);
 
+    char sfp_category[32];
+    amxd_object_t* cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, sfp_info->sfp_cage_id);
+    assert_non_null(cage_object);
+    sfp_info_t* sfpm_info = (sfp_info_t*) cage_object->priv;
+    assert_non_null(sfpm_info);
 
-    validate_sfp_gpon();
+    int sfp_typeStatus = sfpm_info->sfp_type;
+    assert(sfp_typeStatus == 4);
+    sfpmgr_get_category(sfp_info->sfp_type, sfp_category);
+    assert_string_equal(sfp_category, "SFP_AE");
 
-    optical_interface_update_signal_level_params(sfp_param);
-    optical_if_update_interface_instance(sfp_cage_info, sfp_cage_info->cage_id);
-    optical_if_clear_interface_instance(sfp_cage_info->cage_id);
-}
-
-void test_sfp_rxlos(UNUSED void** state) {
-    signal(SIGALRM, sigalrm_handler);
-    amxc_var_t args;
-    amxc_var_init(&args);
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(int32_t, &args, "Cage_Index", 1);
-    assert_int_equal(sfpmgr_sfp_rxlos(&args), 0);
-
-    amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, 1);
-    assert_non_null(sfp_cage_object);
-
-    sfp_cage_t* sfp_cage_info = (sfp_cage_t*) sfp_cage_object->priv;
-    assert_non_null(sfp_cage_info);
-
-    amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, 1);
-    assert_non_null(sfp_object);
-
-    sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
-    assert_non_null(sfp_info);
-
-    bool rxLosStatus;
-    int cageState;
-    rxLosStatus = sfp_info->rx_los;
-    cageState = sfp_cage_info->state;
-    assert(rxLosStatus == true);
-    assert(cageState == 1);
-}
-
-void test_sfp_rxlos_clear(UNUSED void** state) {
-    signal(SIGALRM, sigalrm_handler);
-    amxc_var_t args;
-    amxc_var_init(&args);
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(int32_t, &args, "Cage_Index", 1);
-    assert_int_equal(sfpmgr_sfp_rxlos_cleared(&args), 0);
-
-    amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, 1);
-    assert_non_null(sfp_cage_object);
-
-    sfp_cage_t* sfp_cage_info = (sfp_cage_t*) sfp_cage_object->priv;
-    assert_non_null(sfp_cage_info);
-
-    amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, 1);
-    assert_non_null(sfp_object);
-
-    sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
-    assert_non_null(sfp_info);
-
-    bool rxLosStatus;
-    int cageState;
-    rxLosStatus = sfp_info->rx_los;
-    cageState = sfp_cage_info->state;
-    assert(rxLosStatus == false);
-    assert(cageState == 2);
+    validate_sfp_AE();
 
 }
 
-void test_sfp_remove(UNUSED void** state) {
-    signal(SIGALRM, sigalrm_handler);
-    amxc_var_t args;
-    amxc_var_init(&args);
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(int32_t, &args, "Cage_Index", 1);
-    assert_int_equal(sfpmgr_sfp_removed(&args), 0);
-
-    amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, 1);
-    assert_non_null(sfp_cage_object);
-
-    sfp_cage_t* sfp_cage_info = (sfp_cage_t*) sfp_cage_object->priv;
-    assert_non_null(sfp_cage_info);
-
-    amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, 1);
-    assert_non_null(sfp_object);
-
-    sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
-    assert_non_null(sfp_info);
-
-    bool rxLosStatus;
-    int cageState;
-    rxLosStatus = sfp_info->rx_los;
-    cageState = sfp_cage_info->state;
-    assert(rxLosStatus == true);
-    assert(cageState == 0);
-}
-
-void validate_sfp_gpon() {
+void validate_sfp_AE() {
     amxc_var_t dm_trans_params;
     amxc_var_init(&dm_trans_params);
     amxc_var_t* expected_trans_data = NULL;
@@ -300,7 +169,7 @@ void validate_sfp_gpon() {
     assert_non_null(sfp_trans_object);
     amxd_object_get_params(sfp_trans_object, &dm_trans_params, amxd_dm_access_public);
     amxc_var_dump(&dm_trans_params, STDOUT_FILENO);
-    expected_trans_data = read_json_from_file("test_data/gpon_sfp_test_data/gpon_dm_transceiver.json");
+    expected_trans_data = read_json_from_file("test_data/AE_sfp_test_data/AE_dm_transceiver.json");
     amxc_var_compare(&dm_trans_params, expected_trans_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -314,7 +183,7 @@ void validate_sfp_gpon() {
     assert_non_null(sfp_threshold_object);
     amxd_object_get_params(sfp_threshold_object, &dm_threshold_params, amxd_dm_access_public);
     amxc_var_dump(&dm_threshold_params, STDOUT_FILENO);
-    expected_threshold_data = read_json_from_file("test_data/gpon_sfp_test_data/gpon_dm_threshold.json");
+    expected_threshold_data = read_json_from_file("test_data/AE_sfp_test_data/AE_dm_threshold.json");
 
     rv = amxc_var_compare(&dm_threshold_params, expected_threshold_data, &result);
     assert_int_equal(rv, 0);
@@ -329,7 +198,7 @@ void validate_sfp_gpon() {
     assert_non_null(sfp_warn_object);
     amxd_object_get_params(sfp_warn_object, &dm_warn_params, amxd_dm_access_public);
     amxc_var_dump(&dm_warn_params, STDOUT_FILENO);
-    expected_warn_data = read_json_from_file("test_data/gpon_sfp_test_data/gpon_dm_warning.json");
+    expected_warn_data = read_json_from_file("test_data/AE_sfp_test_data/AE_dm_warning.json");
     amxc_var_compare(&dm_warn_params, expected_warn_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -343,7 +212,7 @@ void validate_sfp_gpon() {
     assert_non_null(sfp_alarm_object);
     amxd_object_get_params(sfp_alarm_object, &dm_alarm_params, amxd_dm_access_public);
     amxc_var_dump(&dm_alarm_params, STDOUT_FILENO);
-    expected_alarm_data = read_json_from_file("test_data/gpon_sfp_test_data/gpon_dm_alarm.json");
+    expected_alarm_data = read_json_from_file("test_data/AE_sfp_test_data/AE_dm_alarm.json");
     rv = amxc_var_compare(&dm_alarm_params, expected_alarm_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -357,7 +226,7 @@ void validate_sfp_gpon() {
     assert_non_null(cage_status_object);
     amxd_object_get_params(cage_status_object, &dm_status_params, amxd_dm_access_public);
     amxc_var_dump(&dm_status_params, STDOUT_FILENO);
-    expected_status_data = read_json_from_file("test_data/gpon_sfp_test_data/gpon_dm_status.json");
+    expected_status_data = read_json_from_file("test_data/AE_sfp_test_data/AE_dm_status.json");
     rv = amxc_var_compare(&dm_status_params, expected_status_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -375,7 +244,7 @@ void validate_sfp_gpon() {
 
 }
 
-void validate_gpon_sfp_removal() {
+void validate_AE_sfp_removal() {
 
     amxc_var_t dm_trans_params;
     amxc_var_init(&dm_trans_params);
@@ -388,7 +257,7 @@ void validate_gpon_sfp_removal() {
     assert_non_null(sfp_trans_object);
     amxd_object_get_params(sfp_trans_object, &dm_trans_params, amxd_dm_access_public);
     amxc_var_dump(&dm_trans_params, STDOUT_FILENO);
-    expected_trans_data = read_json_from_file("test_data/gpon_sfp_test_data/gpon_dm_sfp_removal_transceiver.json");
+    expected_trans_data = read_json_from_file("test_data/AE_sfp_test_data/AE_dm_sfp_removal_transceiver.json");
     amxc_var_compare(&dm_trans_params, expected_trans_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -402,7 +271,7 @@ void validate_gpon_sfp_removal() {
     assert_non_null(sfp_threshold_object);
     amxd_object_get_params(sfp_threshold_object, &dm_threshold_params, amxd_dm_access_public);
     amxc_var_dump(&dm_threshold_params, STDOUT_FILENO);
-    expected_threshold_data = read_json_from_file("test_data/gpon_sfp_test_data/gpon_dm_sfp_removal_threshold.json");
+    expected_threshold_data = read_json_from_file("test_data/AE_sfp_test_data/AE_dm_sfp_removal_threshold.json");
 
     rv = amxc_var_compare(&dm_threshold_params, expected_threshold_data, &result);
     assert_int_equal(rv, 0);
@@ -417,7 +286,7 @@ void validate_gpon_sfp_removal() {
     assert_non_null(sfp_warn_object);
     amxd_object_get_params(sfp_warn_object, &dm_warn_params, amxd_dm_access_public);
     amxc_var_dump(&dm_warn_params, STDOUT_FILENO);
-    expected_warn_data = read_json_from_file("test_data/gpon_sfp_test_data/gpon_dm_sfp_removal_warning.json");
+    expected_warn_data = read_json_from_file("test_data/AE_sfp_test_data/AE_dm_sfp_removal_warning.json");
     amxc_var_compare(&dm_warn_params, expected_warn_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -431,7 +300,7 @@ void validate_gpon_sfp_removal() {
     assert_non_null(sfp_alarm_object);
     amxd_object_get_params(sfp_alarm_object, &dm_alarm_params, amxd_dm_access_public);
     amxc_var_dump(&dm_alarm_params, STDOUT_FILENO);
-    expected_alarm_data = read_json_from_file("test_data/gpon_sfp_test_data/gpon_dm_sfp_removal_alarm.json");
+    expected_alarm_data = read_json_from_file("test_data/AE_sfp_test_data/AE_dm_sfp_removal_alarm.json");
     rv = amxc_var_compare(&dm_alarm_params, expected_alarm_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -445,7 +314,7 @@ void validate_gpon_sfp_removal() {
     assert_non_null(cage_status_object);
     amxd_object_get_params(cage_status_object, &dm_status_params, amxd_dm_access_public);
     amxc_var_dump(&dm_status_params, STDOUT_FILENO);
-    expected_status_data = read_json_from_file("test_data/gpon_sfp_test_data/gpon_dm_sfp_removal_status.json");
+    expected_status_data = read_json_from_file("test_data/AE_sfp_test_data/AE_dm_sfp_removal_status.json");
     rv = amxc_var_compare(&dm_status_params, expected_status_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);

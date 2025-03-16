@@ -42,7 +42,6 @@
  * @return Returns `SFPMGR_SUCCESS` on success, or `SFPMGR_INVALID` if input is NULL.
  */
 int ethtool_trimWhitespaceAndBrackets(char* str) {
-    SAH_TRACEZ_IN(ME);
     if(str == NULL) {
         SAH_TRACEZ_ERROR(ME, "Sfpmgr: Input string is NULL\n");
         return false;
@@ -63,7 +62,6 @@ int ethtool_trimWhitespaceAndBrackets(char* str) {
 
     memmove(str, str + start, newLength);
     str[newLength] = '\0';
-    SAH_TRACEZ_OUT(ME);
     return true;
 }
 
@@ -79,7 +77,6 @@ int ethtool_trimWhitespaceAndBrackets(char* str) {
  * @return None
  */
 int populate_sfp_info(amxd_object_t* cage_object, amxd_object_t* sfp_object) {
-    SAH_TRACEZ_IN(ME);
     FILE* fp;
     char ethtool_command[ETHTOOL_COMMAND] = {0};
     sfp_cage_t* cage_info = (sfp_cage_t*) cage_object->priv;
@@ -103,7 +100,6 @@ int populate_sfp_info(amxd_object_t* cage_object, amxd_object_t* sfp_object) {
     retval = true;
 
 exit:
-    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
@@ -120,7 +116,6 @@ exit:
  * @return Returns true on success, or `SFPMGR_INVALID` on failure.
  */
 int sfpmgr_object_init (amxd_object_t* cage_object, amxd_object_t* sfp_object) {
-    SAH_TRACEZ_IN(ME);
     sfp_ethtool_t* sfp_param = calloc(1, sizeof(sfp_ethtool_t));
     sfp_info_t* sfp_info = NULL;
     when_null(sfp_object, exit);
@@ -150,7 +145,6 @@ exit:
     if(sfp_info) {
         amxc_var_clean(&sfp_info->key_value_pair);
     }
-    SAH_TRACEZ_OUT(ME);
     return EXIT_FAILURE;
 }
 
@@ -168,7 +162,6 @@ exit:
  * @return Returns `EXIT_SUCCESS` on success, or `EXIT_FAILURE` on failure.
  */
 int sfpmgr_object_update (amxd_object_t* cage_object, amxd_object_t* sfp_object) {
-    SAH_TRACEZ_IN(ME);
     int retval = EXIT_FAILURE;
     sfp_ethtool_t* sfp_param = calloc(1, sizeof(sfp_ethtool_t));
     sfp_info_t* sfp_info = NULL;
@@ -200,7 +193,6 @@ exit:
         free(sfp_param);
     }
 exit2:
-    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 

@@ -42,25 +42,37 @@
  * @return Returns `SFPMGR_SUCCESS` on success.
  */
 int sfpmgr_update_warning_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param) {
-    SAH_TRACEZ_IN(ME);
     sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
     SAH_TRACEZ_INFO(ME, "updating SFP warning structure\n");
 
-    const amxc_htable_t* const params_table = amxc_var_constcast(amxc_htable_t, &(sfp_info->key_value_pair));
-    when_null(params_table, exit);
     when_null(sfp_info, exit);
-    amxc_htable_for_each(it, params_table) {
-        amxc_var_t* item = amxc_var_from_htable_it(it);
-        const char* hash_key = amxc_htable_it_get_key(it);
-        char* key = strdup(hash_key);
-        char* value = item->data.s;
+    when_false_trace(amxc_var_type_of(&(sfp_info->key_value_pair)) == AMXC_VAR_ID_HTABLE, exit, ERROR, "Wrong variant type");
 
+    amxc_var_for_each(item, &(sfp_info->key_value_pair)) {
+        const char* const_key = amxc_var_key(item);
+        const char* const_value = GET_CHAR(item, NULL);
+
+        // Allocate memory for key
+        char* key = (char*) malloc(strlen(const_key) + 1);  // +1 for the null terminator
         if(key == NULL) {
-            continue;
-        } else if(value == NULL) {
-            free(key);
+            perror("malloc");
             continue;
         }
+
+        // Allocate memory for value
+        char* value = (char*) malloc(strlen(const_value) + 1); // +1 for the null terminator
+        if(value == NULL) {
+            free(key);                                         // Free previously allocated memory
+            perror("malloc");
+            continue;
+        }
+
+        // Copy the strings using strncpy and ensure null-termination
+        strncpy(key, const_key, strlen(const_key) + 1);
+        key[strlen(const_key)] = '\0';
+
+        strncpy(value, const_value, strlen(const_value) + 1);
+        value[strlen(const_value)] = '\0';
 
         ethtool_trimWhitespaceAndBrackets(key);
         ethtool_trimWhitespaceAndBrackets(value);
@@ -86,11 +98,13 @@ int sfpmgr_update_warning_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sf
         } else if(strncmp(key, LASER_RX_POWER_LOW_WARNING, strlen(key)) == 0) {
             sfp_ethtool_param->warn_lowrxpower = (strncmp(value, "On", sizeof("On")) == 0) ? true : false;
         }
+
+        // Free allocated memory
         free(key);
+        free(value);
     }
 
 exit:
-    SAH_TRACEZ_OUT(ME);
     return SFPMGR_SUCCESS;
 }
 
@@ -104,27 +118,38 @@ exit:
  * @return Returns `SFPMGR_SUCCESS` on success.
  */
 int sfpmgr_update_alarm_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param) {
-    SAH_TRACEZ_IN(ME);
     sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
 
     SAH_TRACEZ_INFO(ME, "updating SFP alarm structure\n");
 
-    const amxc_htable_t* const params_table = amxc_var_constcast(amxc_htable_t, &(sfp_info->key_value_pair));
-    when_null(params_table, exit);
-
     when_null(sfp_info, exit);
-    amxc_htable_for_each(it, params_table) {
-        amxc_var_t* item = amxc_var_from_htable_it(it);
-        const char* hash_key = amxc_htable_it_get_key(it);
-        char* key = strdup(hash_key);
-        char* value = item->data.s;
+    when_false_trace(amxc_var_type_of(&(sfp_info->key_value_pair)) == AMXC_VAR_ID_HTABLE, exit, ERROR, "Wrong variant type");
 
+    amxc_var_for_each(item, &(sfp_info->key_value_pair)) {
+        const char* const_key = amxc_var_key(item);
+        const char* const_value = GET_CHAR(item, NULL);
+
+        // Allocate memory for key
+        char* key = (char*) malloc(strlen(const_key) + 1);  // +1 for the null terminator
         if(key == NULL) {
-            continue;
-        } else if(value == NULL) {
-            free(key);
+            perror("malloc");
             continue;
         }
+
+        // Allocate memory for value
+        char* value = (char*) malloc(strlen(const_value) + 1); // +1 for the null terminator
+        if(value == NULL) {
+            free(key);                                         // Free previously allocated memory
+            perror("malloc");
+            continue;
+        }
+
+        // Copy the strings using strncpy and ensure null-termination
+        strncpy(key, const_key, strlen(const_key) + 1);
+        key[strlen(const_key)] = '\0';
+
+        strncpy(value, const_value, strlen(const_value) + 1);
+        value[strlen(const_value)] = '\0';
 
         ethtool_trimWhitespaceAndBrackets(key);
         ethtool_trimWhitespaceAndBrackets(value);
@@ -151,10 +176,10 @@ int sfpmgr_update_alarm_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_
             sfp_ethtool_param->alarm_lowrxpower = (strncmp(value, "On", sizeof("On")) == 0) ? true : false;
         }
         free(key);
+        free(value);
     }
 
 exit:
-    SAH_TRACEZ_OUT(ME);
     return SFPMGR_SUCCESS;
 }
 
@@ -168,34 +193,48 @@ exit:
  * @return Returns `SFPMGR_SUCCESS` on success.
  */
 int sfpmgr_update_status_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param) {
-    SAH_TRACEZ_IN(ME);
     sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
 
     SAH_TRACEZ_INFO(ME, "updating SFP status structure\n");
 
     when_null(sfp_info, exit);
+    when_false_trace(amxc_var_type_of(&(sfp_info->key_value_pair)) == AMXC_VAR_ID_HTABLE, exit, ERROR, "Wrong variant type");
 
-    const amxc_htable_t* const params_table = amxc_var_constcast(amxc_htable_t, &(sfp_info->key_value_pair));
-    when_null(params_table, exit);
-    amxc_htable_for_each(it, params_table) {
-        amxc_var_t* item = amxc_var_from_htable_it(it);
-        const char* hash_key = amxc_htable_it_get_key(it);
-        char* key = strdup(hash_key);
-        char* value = item->data.s;
+    amxc_var_for_each(item, &(sfp_info->key_value_pair)) {
+        const char* const_key = amxc_var_key(item);
+        const char* const_value = GET_CHAR(item, NULL);
 
+        // Allocate memory for key
+        char* key = (char*) malloc(strlen(const_key) + 1);  // +1 for the null terminator
         if(key == NULL) {
-            continue;
-        } else if(value == NULL) {
-            free(key);
+            perror("malloc");
             continue;
         }
+
+        // Allocate memory for value
+        char* value = (char*) malloc(strlen(const_value) + 1); // +1 for the null terminator
+        if(value == NULL) {
+            free(key);                                         // Free previously allocated memory
+            perror("malloc");
+            continue;
+        }
+
+        // Copy the strings using strncpy and ensure null-termination
+        strncpy(key, const_key, strlen(const_key) + 1);
+        key[strlen(const_key)] = '\0';
+
+        strncpy(value, const_value, strlen(const_value) + 1);
+        value[strlen(const_value)] = '\0';
 
         ethtool_trimWhitespaceAndBrackets(key);
         ethtool_trimWhitespaceAndBrackets(value);
         if(strncmp(key, LASER_BIAS_CURRENT, strlen(key)) == 0) {
             float bias = 0;
-            sscanf(value, "%f", &bias);
-            sfp_ethtool_param->bias = (uint16_t) bias;
+            if(sscanf(value, "%f", &bias) != 1) {
+                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
+            } else {
+                sfp_ethtool_param->bias = (uint16_t) bias;
+            }
         } else if(strncmp(key, LASER_OUTPUT_POWER, strlen(key)) == 0) {
             float txpower = 0;
             if(sscanf(value, "%*f %*s / %f %*s", &txpower) != 1) {
@@ -220,10 +259,10 @@ int sfpmgr_update_status_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp
             sfp_ethtool_param->volt = (uint16_t) volt; /* mv */
         }
         free(key);
+        free(value);
     }
 
 exit:
-    SAH_TRACEZ_OUT(ME);
     return SFPMGR_SUCCESS;
 }
 
@@ -236,23 +275,39 @@ exit:
  * @return Returns `SFPMGR_SUCCESS` on success.
  */
 int sfpmgr_update_threshold_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param) {
-    SAH_TRACEZ_IN(ME);
     sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
 
     SAH_TRACEZ_INFO(ME, "updating SFP threshold structure\n");
 
-    const amxc_htable_t* const params_table = amxc_var_constcast(amxc_htable_t, &(sfp_info->key_value_pair));
-    when_null(params_table, exit);
-
     when_null(sfp_info, exit);
-    amxc_htable_for_each(it, params_table) {
-        amxc_var_t* item = amxc_var_from_htable_it(it);
-        const char* key = amxc_htable_it_get_key(it);
-        char* value = item->data.s;
+    when_false_trace(amxc_var_type_of(&(sfp_info->key_value_pair)) == AMXC_VAR_ID_HTABLE, exit, ERROR, "Wrong variant type");
+
+    amxc_var_for_each(item, &(sfp_info->key_value_pair)) {
+        const char* const_key = amxc_var_key(item);
+        const char* const_value = GET_CHAR(item, NULL);
         double threshold_power = 0;
-        if((key == NULL) || (value == NULL)) {
+
+        // Allocate memory for key
+        char* key = (char*) malloc(strlen(const_key) + 1);  // +1 for the null terminator
+        if(key == NULL) {
+            perror("malloc");
             continue;
         }
+
+        // Allocate memory for value
+        char* value = (char*) malloc(strlen(const_value) + 1); // +1 for the null terminator
+        if(value == NULL) {
+            free(key);                                         // Free previously allocated memory
+            perror("malloc");
+            continue;
+        }
+
+        // Copy the strings using strncpy and ensure null-termination
+        strncpy(key, const_key, strlen(const_key) + 1);
+        key[strlen(const_key)] = '\0';
+
+        strncpy(value, const_value, strlen(const_value) + 1);
+        value[strlen(const_value)] = '\0';
 
         ethtool_trimWhitespaceAndBrackets(value);
         if(strstr(key, MODULE_TEMP_HIGH_ALARM_THRESHOLD) != NULL) {
@@ -317,10 +372,11 @@ int sfpmgr_update_threshold_structure(amxd_object_t* sfp_object, sfp_ethtool_t* 
                 sfp_ethtool_param->rx_power_low_warning = (int16_t) (threshold_power * 10);
             }
         }
+        free(key);
+        free(value);
     }
 
 exit:
-    SAH_TRACEZ_OUT(ME);
     return SFPMGR_SUCCESS;
 }
 
@@ -332,8 +388,6 @@ exit:
  * @return void This function does not return a value.
  */
 void update_dmc_sff8472_params (sfp_ethtool_t* sfp_ethtool_param) {
-    SAH_TRACEZ_IN(ME);
-
     if(sfp_ethtool_param == NULL) {
         SAH_TRACEZ_ERROR(ME, "Invalid sfp_param\n");
         return;
@@ -375,8 +429,6 @@ void update_dmc_sff8472_params (sfp_ethtool_t* sfp_ethtool_param) {
     sfp_ethtool_param->datareadybarState = (SFF_8472_A2_BYTE_110_DATA_READY & sfp_ethtool_param->option) ? true : false;
     sfp_ethtool_param->softtxdisableSelect = (SFF_8472_A0_BYTE_93_SOFT_TX_DISABLE & sfp_ethtool_param->en_options) ? true : false;
     sfp_ethtool_param->softrateselectSelect = (SFF_8472_A0_BYTE_93_SOFT_RATE_SELECT & sfp_ethtool_param->en_options) ? true : false;
-
-    SAH_TRACEZ_OUT(ME);
 }
 
 /**
@@ -388,42 +440,43 @@ void update_dmc_sff8472_params (sfp_ethtool_t* sfp_ethtool_param) {
  * @return int Returns `true` on success, `SFPMGR_INVALID` on failure.
  */
 int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param) {
-    SAH_TRACEZ_IN(ME);
     int retval = 0;
     u_int16_t laserWavelength = 0;
     sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
 
-    if(sfp_info == NULL) {
-        SAH_TRACEZ_ERROR(ME, "sfp_info is null and so returnig");
-        return SFPMGR_INVALID;
-    }
+    when_null(sfp_info, exit);
 
     /* setting default value for Transceiver type */
     strncpy((char*) sfp_ethtool_param->transceiver_type, "Unavailable", sizeof(sfp_ethtool_param->transceiver_type) - 1);
     sfp_ethtool_param->transceiver_type[sizeof(sfp_ethtool_param->transceiver_type) - 1] = '\0';
 
-    const amxc_htable_t* const params_table = amxc_var_constcast(amxc_htable_t, &(sfp_info->key_value_pair));
-    if(params_table == NULL) {
-        SAH_TRACEZ_ERROR(ME, "params_table is null so returning here");
-        return SFPMGR_INVALID;
-    }
-    when_null(params_table, exit);
-    when_null(sfp_info, exit);
+    when_false_trace(amxc_var_type_of(&(sfp_info->key_value_pair)) == AMXC_VAR_ID_HTABLE, exit, ERROR, "Wrong variant type");
 
-    SAH_TRACEZ_INFO(ME, "updating SFP Base External Identification\n");
+    amxc_var_for_each(item, &(sfp_info->key_value_pair)) {
+        const char* const_key = amxc_var_key(item);
+        const char* const_value = GET_CHAR(item, NULL);
 
-    amxc_htable_for_each(it, params_table) {
-        SAH_TRACEZ_INFO(ME, "amxc_htable_for_each\n");
-        amxc_var_t* item = amxc_var_from_htable_it(it);
-        const char* key = amxc_htable_it_get_key(it);
-        char* value = item->data.s;
-
-        if((key == NULL) || (value == NULL)) {
-            SAH_TRACEZ_INFO(ME, "amxc_var_from_htable_it key and value is {%s}", value);
+        // Allocate memory for key
+        char* key = (char*) malloc(strlen(const_key) + 1);  // +1 for the null terminator
+        if(key == NULL) {
+            perror("malloc");
             continue;
-        } else {
-            SAH_TRACEZ_INFO(ME, "key is {%s} : value is = {%s}", key, value);
         }
+
+        // Allocate memory for value
+        char* value = (char*) malloc(strlen(const_value) + 1); // +1 for the null terminator
+        if(value == NULL) {
+            free(key);                                         // Free previously allocated memory
+            perror("malloc");
+            continue;
+        }
+
+        // Copy the strings using strncpy and ensure null-termination
+        strncpy(key, const_key, strlen(const_key) + 1);
+        key[strlen(const_key)] = '\0';
+
+        strncpy(value, const_value, strlen(const_value) + 1);
+        value[strlen(const_value)] = '\0';
 
         retval = ethtool_trimWhitespaceAndBrackets(value);
         if(retval == false) {
@@ -534,12 +587,13 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
         } else if(strstr(key, "Optional Status/Control Bits") != NULL) {
             sscanf(value, "%hhx", &sfp_ethtool_param->option);
         }
+        free(key);
+        free(value);
     }
     /* This ensures that valid transceiver codes are identified as AE WAN types to update Wavelength and RX Wavelength */
     if(sfp_ethtool_param->transceiver[TRANSCEIVER_INDEX] != '0') {
         sfp_ethtool_param->wave_length[0] = laserWavelength;
     }
 exit:
-    SAH_TRACEZ_OUT(ME);
     return true;
 }

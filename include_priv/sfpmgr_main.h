@@ -2,7 +2,7 @@
  *
  * @file sfpmgr_main.h
  *
- * @brief This file contains definitinos, data structures and function
+ * @brief This file contains definitions, data structures and function
  *
  * @copyright Copyright 2024 AT&T Intellectual Property. All rights reserved.
  *      AT&T and Globe logo are registered trademarks and service marks of
