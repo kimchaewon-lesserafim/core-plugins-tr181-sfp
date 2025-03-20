@@ -195,10 +195,10 @@ exit:
 }
 
 void clean_data(amxc_var_t* data) {
-	if (data != NULL) {
-		amxc_var_clean(data);
-		free(data); // If data was dynamically allocated
-	}
+    if(data != NULL) {
+        amxc_var_clean(data);
+        free(data); // If data was dynamically allocated
+    }
 }
 
 int main(void) {

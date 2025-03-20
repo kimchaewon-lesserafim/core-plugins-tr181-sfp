@@ -524,25 +524,25 @@ int set_if_state(const char* if_name, int up) {
 
     fd = socket(AF_INET, SOCK_DGRAM, 0);
 
-    if (fd < 0) {
+    if(fd < 0) {
         fprintf(stderr, "Unable to change state of %s, failed to open socket\n", if_name);
         goto exit;
     }
     memset(&ifr, 0, sizeof(ifr));
     strncpy(ifr.ifr_name, if_name, IFNAMSIZ - 1);
 
-    if (ioctl(fd, SIOCGIFFLAGS, &ifr) < 0) {
+    if(ioctl(fd, SIOCGIFFLAGS, &ifr) < 0) {
         fprintf(stderr, "Failed to get flags for interface %s\n", if_name);
         goto exit_close_fd;
     }
 
-    if (up) {
+    if(up) {
         ifr.ifr_flags |= IFF_UP;  // Set the IFF_UP flag to bring the interface up
     } else {
         ifr.ifr_flags &= ~IFF_UP; // Clear the IFF_UP flag to bring the interface down
     }
 
-    if (ioctl(fd, SIOCSIFFLAGS, &ifr) < 0) {
+    if(ioctl(fd, SIOCSIFFLAGS, &ifr) < 0) {
         fprintf(stderr, "Failed to set interface %s %s\n", if_name, up ? "up" : "down");
         goto exit_close_fd;
     }
