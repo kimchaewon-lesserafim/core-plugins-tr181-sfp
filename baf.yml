@@ -68,10 +68,10 @@ artifacts:
     destination: "$(INITDIR)/$(COMPONENT)"
     permissions: "0755"
   - source: "scripts/get_rxlos.sh"
-    destination: "$(INITDIR)/get_rxlos.sh"
+    destination: "/lib/sfp/get_rxlos.sh"
     permissions: "0755"
   - source: "scripts/get_eeprom_info.sh"
-    destination: "$(INITDIR)/get_eeprom_info.sh"
+    destination: "/lib/sfp/get_eeprom_info.sh"
     permissions: "0755"
     debug:
       order: $(CONFIG_SAH_AMX_TR181_SFP_ORDER)

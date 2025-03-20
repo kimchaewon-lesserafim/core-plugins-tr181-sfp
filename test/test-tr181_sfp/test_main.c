@@ -131,6 +131,7 @@ static int test_tr181_sfp_setup(UNUSED void** state) {
     assert_int_equal(amxb_register(bus_ctx, &dm), 0);
 
     sfp_set_dm_parser(&dm, &parser);
+    set_max_cage(1);
 
     //_sfpmgr_main(0, &dm, &parser);
     test_handle_events();
@@ -191,6 +192,13 @@ amxc_var_t* read_json_from_file(const char* fname) {
 exit:
     amxj_reader_delete(&reader);
     return data;
+}
+
+void clean_data(amxc_var_t* data) {
+	if (data != NULL) {
+		amxc_var_clean(data);
+		free(data); // If data was dynamically allocated
+	}
 }
 
 int main(void) {

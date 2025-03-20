@@ -1,34 +1,56 @@
-/**
- * @file optical_methods.c
- *
- * @brief This file contains the implementation of Optical Parameters.
- *
- * @copyright Copyright (c) 2024, AT&T Intellectual Property. All other rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without modification, are permitted
- * provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this list of conditions
- *    and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice, this list of
- *    conditions and the following disclaimer in the documentation and/or other materials provided
- *    with the distribution.
- * 3. All advertising materials mentioning features or use of this software must display the
- *    following acknowledgement:  This product includes software developed by the AT&T.
- * 4. Neither the name of AT&T nor the names of its contributors may be used to endorse or
- *    promote products derived from this software without specific prior written permission.
- *
- * THIS SOFTWARE IS PROVIDED BY AT&T INTELLECTUAL PROPERTY ''AS IS'' AND ANY EXPRESS OR
- * IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
- * MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT
- * SHALL AT&T INTELLECTUAL PROPERTY BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
- * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
- * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;  LOSS OF USE, DATA, OR PROFITS;
- * OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
- * ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
- * DAMAGE.
- */
+/****************************************************************************
+**
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2025 AT&T
+**
+** Redistribution and use in source and binary forms, with or without modification,
+** are permitted provided that the following conditions are met:
+**
+** 1. Redistributions of source code must retain the above copyright notice,
+** this list of conditions and the following disclaimer.
+**
+** 2. Redistributions in binary form must reproduce the above copyright notice,
+** this list of conditions and the following disclaimer in the documentation
+** and/or other materials provided with the distribution.
+**
+** Subject to the terms and conditions of this license, each copyright holder
+** and contributor hereby grants to those receiving rights under this license
+** a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+** (except for failure to satisfy the conditions of this license) patent license
+** to make, have made, use, offer to sell, sell, import, and otherwise transfer
+** this software, where such license applies only to those patent claims, already
+** acquired or hereafter acquired, licensable by such copyright holder or contributor
+** that are necessarily infringed by:
+**
+** (a) their Contribution(s) (the licensed copyrights of copyright holders and
+** non-copyrightable additions of contributors, in source or binary form) alone;
+** or
+**
+** (b) combination of their Contribution(s) with the work of authorship to which
+** such Contribution(s) was added by such copyright holder or contributor, if,
+** at the time the Contribution is added, such addition causes such combination
+** to be necessarily infringed. The patent license shall not apply to any other
+** combinations which include the Contribution.
+**
+** Except as expressly stated above, no rights or licenses from any copyright
+** holder or contributor is granted under this license, whether expressly, by
+** implication, estoppel or otherwise.
+**
+** DISCLAIMER
+**
+** THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+** AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+** IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+** ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR CONTRIBUTORS BE
+** LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+** DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+** SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+** CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+** OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE
+** USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+**
+****************************************************************************/
 #include <sys/sysinfo.h>
 #include "sfpmgr.h"
 #include "optical_if.h"
@@ -241,15 +263,12 @@ void _optical_interface_enable_changed(const amxc_var_t* const data) {
 
     if(enable == false) {
         int rv = SFPMGR_INVALID;
-        char cmdBuffer[512];
         /* when going from enabled-> disabled
          * set the dm status to Disabled,  and if link status to down */
         optical_interface_dm_set_status(cage_info, "Disabled");
-        snprintf(cmdBuffer, sizeof(cmdBuffer), "ip link set dev %s down", cage_info->ifName);
-        rv = system(cmdBuffer);
-        SAH_TRACEZ_INFO(ME, "%s, rv = %d", cmdBuffer, rv);
+        rv = set_if_state(cage_info->ifName, 0);
         if(rv != 0) {
-            SAH_TRACEZ_ERROR(ME, "Failed to execute:%s, rv:%d", cmdBuffer, rv);
+            SAH_TRACEZ_ERROR(ME, "Failed to set intf down :%s, rv:%d", cage_info->ifName, rv);
         }
     }
 exit:
@@ -317,7 +336,6 @@ int optical_interface_link_status (sfp_cage_t* cage_info) {
     when_null(if_instance, exit);
     optical_info_t* optical_info = (optical_info_t*) if_instance->priv;
     int rv = SFPMGR_INVALID;
-    char cmdBuffer[512];
     amxd_trans_t trans;
 
     when_null(optical_info, exit);
@@ -337,10 +355,10 @@ int optical_interface_link_status (sfp_cage_t* cage_info) {
     }
 
     if((cage_info->state == SFP_STATE_RX_LOS) || (cage_info->state == SFP_STATE_REMOVED)) {
-        snprintf(cmdBuffer, sizeof(cmdBuffer), "ip link set dev %s down", cage_info->ifName);
-        SAH_TRACEZ_INFO(ME, "%s", cmdBuffer);
-        rv = system(cmdBuffer);
-        if(rv >= 0) {
+        rv = set_if_state(cage_info->ifName, 0);
+        if(rv != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to set intf down :%s, rv:%d", cage_info->ifName, rv);
+        } else {
             amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
             amxd_trans_select_object(&trans, if_instance);
             amxd_trans_set_value(cstring_t, &trans, "Status", "Down");
@@ -349,10 +367,10 @@ int optical_interface_link_status (sfp_cage_t* cage_info) {
         }
 
     } else if(cage_info->state == SFP_STATE_RX_LOS_CLEARED) {
-        snprintf(cmdBuffer, sizeof(cmdBuffer), "ip link set dev %s up", cage_info->ifName);
-        SAH_TRACEZ_INFO(ME, "ip link set dev up : %s", cmdBuffer);
-        rv = system(cmdBuffer);
-        if(rv >= 0) {
+        rv = set_if_state(cage_info->ifName, 1);
+        if(rv != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to set intf up :%s, rv:%d", cage_info->ifName, rv);
+        } else {
             amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
             amxd_trans_select_object(&trans, if_instance);
             amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
@@ -487,6 +505,53 @@ int optical_interface_update_signal_level_params(sfp_ethtool_t* sfp_ethtool) {
 
 exit:
     amxd_trans_clean(&trans);
+    return rv;
+}
+
+/**
+ * @brief Set the state of a network interface.
+ *
+ * This function sets the state of the specified network interface to either up or down.
+ *
+ * @param if_name The name of the network interface.
+ * @param up A flag indicating whether to bring the interface up (1) or down (0).
+ * @return 0 on success, -1 on failure.
+ */
+int set_if_state(const char* if_name, int up) {
+    int fd;
+    struct ifreq ifr;
+    int rv = -1;
+
+    fd = socket(AF_INET, SOCK_DGRAM, 0);
+
+    if (fd < 0) {
+        fprintf(stderr, "Unable to change state of %s, failed to open socket\n", if_name);
+        goto exit;
+    }
+    memset(&ifr, 0, sizeof(ifr));
+    strncpy(ifr.ifr_name, if_name, IFNAMSIZ - 1);
+
+    if (ioctl(fd, SIOCGIFFLAGS, &ifr) < 0) {
+        fprintf(stderr, "Failed to get flags for interface %s\n", if_name);
+        goto exit_close_fd;
+    }
+
+    if (up) {
+        ifr.ifr_flags |= IFF_UP;  // Set the IFF_UP flag to bring the interface up
+    } else {
+        ifr.ifr_flags &= ~IFF_UP; // Clear the IFF_UP flag to bring the interface down
+    }
+
+    if (ioctl(fd, SIOCSIFFLAGS, &ifr) < 0) {
+        fprintf(stderr, "Failed to set interface %s %s\n", if_name, up ? "up" : "down");
+        goto exit_close_fd;
+    }
+    rv = 0;
+    printf("Set interface %s %s\n", if_name, up ? "up" : "down");
+
+exit_close_fd:
+    close(fd);
+exit:
     return rv;
 }
 

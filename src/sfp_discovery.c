@@ -1,39 +1,56 @@
-/**
- * @file sfp_discovery.c
- *
- * @brief This file contains the interface for the SFP discovery mods to call in
- *
- * @details The SFP discovery module performs Cage Discovery and reporting.
- * It provides functions for discovering the cages present in the product,
- * stopping the discovery process, and handling timeout events.
- *
- * @copyright Copyright (c) 2024, AT&T Intellectual Property. All other rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without modification, are permitted
- * provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this list of conditions
- *    and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright notice, this list of
- *    conditions and the following disclaimer in the documentation and/or other materials provided
- *    with the distribution.
- * 3. All advertising materials mentioning features or use of this software must display the
- *    following acknowledgement:  This product includes software developed by the AT&T.
- * 4. Neither the name of AT&T nor the names of its contributors may be used to endorse or
- *    promote products derived from this software without specific prior written permission.
- *
- * THIS SOFTWARE IS PROVIDED BY AT&T INTELLECTUAL PROPERTY ''AS IS'' AND ANY EXPRESS OR
- * IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
- * MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT
- * SHALL AT&T INTELLECTUAL PROPERTY BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
- * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
- * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;  LOSS OF USE, DATA, OR PROFITS;
- * OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
- * ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
- * DAMAGE.
- */
-
+/****************************************************************************
+**
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2025 AT&T
+**
+** Redistribution and use in source and binary forms, with or without modification,
+** are permitted provided that the following conditions are met:
+**
+** 1. Redistributions of source code must retain the above copyright notice,
+** this list of conditions and the following disclaimer.
+**
+** 2. Redistributions in binary form must reproduce the above copyright notice,
+** this list of conditions and the following disclaimer in the documentation
+** and/or other materials provided with the distribution.
+**
+** Subject to the terms and conditions of this license, each copyright holder
+** and contributor hereby grants to those receiving rights under this license
+** a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+** (except for failure to satisfy the conditions of this license) patent license
+** to make, have made, use, offer to sell, sell, import, and otherwise transfer
+** this software, where such license applies only to those patent claims, already
+** acquired or hereafter acquired, licensable by such copyright holder or contributor
+** that are necessarily infringed by:
+**
+** (a) their Contribution(s) (the licensed copyrights of copyright holders and
+** non-copyrightable additions of contributors, in source or binary form) alone;
+** or
+**
+** (b) combination of their Contribution(s) with the work of authorship to which
+** such Contribution(s) was added by such copyright holder or contributor, if,
+** at the time the Contribution is added, such addition causes such combination
+** to be necessarily infringed. The patent license shall not apply to any other
+** combinations which include the Contribution.
+**
+** Except as expressly stated above, no rights or licenses from any copyright
+** holder or contributor is granted under this license, whether expressly, by
+** implication, estoppel or otherwise.
+**
+** DISCLAIMER
+**
+** THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+** AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+** IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+** ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR CONTRIBUTORS BE
+** LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+** DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+** SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+** CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+** OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE
+** USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+**
+****************************************************************************/
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -52,8 +69,8 @@
 
 #define BUFFER_SIZE 50
 #define NETWORK_LAYOUT_JSON "/etc/networklayout.json"
-#define EEPROM_SCRIPT_PATH  "/bin/sh /etc/init.d/get_eeprom_info.sh"
-#define RXLOS_SCRIPT_PATH "/bin/sh /etc/init.d/get_rxlos.sh"
+#define EEPROM_SCRIPT_PATH  "/bin/sh /lib/sfp/get_eeprom_info.sh"
+#define RXLOS_SCRIPT_PATH "/bin/sh /lib/sfp/get_rxlos.sh"
 
 
 static amxc_llist_t sfp_cage_list;
@@ -97,7 +114,7 @@ static void populate_args (amxc_var_t* args, int index, sfp_cage_t* cage_info) {
     json_t* cage = get_cage_info_by_number(cage_number);
 
     if(cage != NULL) {
-        json_t* ifName = json_object_get(cage, "ifName");
+        json_t* ifName = json_object_get(cage, "name");
         json_t* cageNumber = json_object_get(cage, "cageNumber");
         json_t* attachType = json_object_get(cage, "attachType");
         amxc_var_add_key(int32_t, args, "Cage_Index", json_integer_value(cageNumber));
@@ -696,7 +713,7 @@ int get_number_of_cages(void) {
         return SFPMGR_INVALID;
     }
 
-    max_cage = json_array_size(cage_info_array);
+    set_max_cage(json_array_size(cage_info_array));
     return SFPMGR_SUCCESS;
 }
 
@@ -710,6 +727,10 @@ int get_number_of_cages(void) {
 int get_max_cage(void) {
     SAH_TRACEZ_INFO(ME, "Max cage: %d", max_cage);
     return max_cage;
+}
+
+void set_max_cage(size_t maxcage) {
+    max_cage = maxcage;
 }
 
 /**
@@ -729,7 +750,7 @@ void print_cage_info(json_t* cage) {
     SAH_TRACEZ_INFO(ME, "Cage Info:");
     json_t* cageNumber = json_object_get(cage, "cageNumber");
     json_t* attachType = json_object_get(cage, "attachType");
-    json_t* ifName = json_object_get(cage, "ifName");
+    json_t* ifName = json_object_get(cage, "name");
 
     if(cageNumber) {
         SAH_TRACEZ_INFO(ME, "cageNumber: %lld", json_integer_value(cageNumber));
@@ -775,7 +796,7 @@ int populate_cage(int cage_index, sfp_cage_t* cage_info) {
         return SFPMGR_INVALID;
     }
     json_t* cageNumber = json_object_get(cage, "cageNumber");
-    json_t* ifName = json_object_get(cage, "ifName");
+    json_t* ifName = json_object_get(cage, "name");
     json_t* attachType = json_object_get(cage, "attachType");
 
     cage_info->cage_id = json_integer_value(cageNumber);
@@ -788,5 +809,30 @@ int populate_cage(int cage_index, sfp_cage_t* cage_info) {
     const char* ifName_value = json_string_value(ifName);
     strncpy(cage_info->ifName, ifName_value, strlen(ifName_value));
     return SFPMGR_SUCCESS;
+}
+
+/**
+ * @brief Frees memory allocated for SFP cage objects.
+ *
+ * This function iterates through all SFP cages and frees the memory
+ * allocated for each cage object, including transceiver and optical
+ * information.
+ */
+void free_cage(void) {
+    for(int i = 1; i <= get_max_cage(); i++) {
+        sfp_cage_t* cage_object = get_sfp_cage_info(i);
+        if(cage_object != NULL) {
+            free(cage_object);
+        }
+        cage_object = get_sfp_cage_info_trans(i);
+        if(cage_object != NULL) {
+            free(cage_object);
+        }
+
+        cage_object = get_sfp_cage_info_optical(i);
+        if(cage_object != NULL) {
+            free(cage_object);
+        }
+    }
 }
 
