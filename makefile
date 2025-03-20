@@ -37,7 +37,6 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(DEST)/etc/amx/tr181-device/extensions/01_device-x_prpl-com_sfp_mapping.odl
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
-	$(INSTALL) -d -m 0755 $(DEST)/lib/sfp
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(DEST)$(INITDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0755 scripts/get_rxlos.sh $(DEST)/lib/sfp/get_rxlos.sh
@@ -48,11 +47,10 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_caps.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_optical_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_optical_definition.odl
-	$(INSTALL) -D -p -m 0644 odl/(COMPONENT)_defaults.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(PKGDIR)/etc/amx/tr181-device/extensions/01_device-x_prpl-com_sfp_mapping.odl
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
-	$(INSTALL) -d -m 0755 $(PKGDIR)/lib/sfp
 	rm -f $(PKGDIR)$(BINDIR)/$(COMPONENT)
 	ln -sfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(PKGDIR)$(INITDIR)/$(COMPONENT)
