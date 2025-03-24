@@ -251,11 +251,8 @@ int sfpmgr_update_status_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp
         ethtool_trimWhitespaceAndBrackets(value);
         if(strncmp(key, LASER_BIAS_CURRENT, strlen(key)) == 0) {
             float bias = 0;
-            if(sscanf(value, "%f", &bias) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
-                sfp_ethtool_param->bias = (uint16_t) bias;
-            }
+            sscanf(value, "%f", &bias);
+            sfp_ethtool_param->bias = (uint16_t) bias;
         } else if(strncmp(key, LASER_OUTPUT_POWER, strlen(key)) == 0) {
             float txpower = 0;
             if(sscanf(value, "%*f %*s / %f %*s", &txpower) != 1) {
@@ -272,19 +269,12 @@ int sfpmgr_update_status_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp
             }
         } else if(strncmp(key, MODULE_TEMPERATURE, strlen(key)) == 0) {
             float temperature = 0;
-            if(sscanf(value, "%f", &temperature) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
-
-                sfp_ethtool_param->temperature = (int16_t) temperature; /* Celsius */
-            }
+            sscanf(value, "%f", &temperature);
+            sfp_ethtool_param->temperature = (int16_t) temperature; /* Celsius */
         } else if(strncmp(key, MODULE_VOLTAGE, strlen(key)) == 0) {
             float volt = 0;
-            if(sscanf(value, "%f", &volt) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
-                sfp_ethtool_param->volt = (uint16_t) volt; /* mv */
-            }
+            sscanf(value, "%f", &volt);
+            sfp_ethtool_param->volt = (uint16_t) volt; /* mv */
         }
         free(key);
         free(value);
@@ -327,109 +317,64 @@ int sfpmgr_update_threshold_structure(amxd_object_t* sfp_object, sfp_ethtool_t* 
 
         ethtool_trimWhitespaceAndBrackets(value);
         if(strstr(key, MODULE_TEMP_HIGH_ALARM_THRESHOLD) != NULL) {
-            if(sscanf(value, "%hd", &sfp_ethtool_param->temp_high_alarm) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hd", &sfp_ethtool_param->temp_high_alarm);
         } else if(strstr(key, MODULE_TEMP_LOW_ALARM_THRESHOLD) != NULL) {
-            if(sscanf(value, "%hd", &sfp_ethtool_param->temp_low_alarm) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hd", &sfp_ethtool_param->temp_low_alarm);
         } else if(strstr(key, MODULE_TEMP_HIGH_WARNING_THRESHOLD) != NULL) {
-            if(sscanf(value, "%hd", &sfp_ethtool_param->temp_high_warning) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hd", &sfp_ethtool_param->temp_high_warning);
         } else if(strstr(key, MODULE_TEMP_LOW_WARNING_THRESHOLD) != NULL) {
-            if(sscanf(value, "%hd", &sfp_ethtool_param->temp_low_warning) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hd", &sfp_ethtool_param->temp_low_warning);
         } else if(strstr(key, MODULE_VOLT_HIGH_ALARM_THRESHOLD) != NULL) {
-            if(sscanf(value, "%hu", &sfp_ethtool_param->volt_high_alarm) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hu", &sfp_ethtool_param->volt_high_alarm);
         } else if(strstr(key, MODULE_VOLT_LOW_ALARM_THRESHOLD) != NULL) {
-            if(sscanf(value, "%hu", &sfp_ethtool_param->volt_low_alarm) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hu", &sfp_ethtool_param->volt_low_alarm);
         } else if(strstr(key, MODULE_VOLT_HIGH_WARNING_THRESHOLD) != NULL) {
-            if(sscanf(value, "%hu", &sfp_ethtool_param->volt_high_warning) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hu", &sfp_ethtool_param->volt_high_warning);
         } else if(strstr(key, MODULE_VOLT_LOW_WARNING_THRESHOLD) != NULL) {
-            if(sscanf(value, "%hu", &sfp_ethtool_param->volt_low_warning) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hu", &sfp_ethtool_param->volt_low_warning);
         } else if(strstr(key, LASER_BIAS_HIGH_ALARM_THRESHOLD) != NULL) {
-            if(sscanf(value, "%hu", &sfp_ethtool_param->bias_high_alarm) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
-
-                sfp_ethtool_param->bias_high_alarm *= 10;
-            }
+            sscanf(value, "%hu", &sfp_ethtool_param->bias_high_alarm);
+            sfp_ethtool_param->bias_high_alarm *= 10;
         } else if(strstr(key, LASER_BIAS_LOW_ALARM_THRESHOLD) != NULL) {
-            if(sscanf(value, "%hu", &sfp_ethtool_param->bias_low_alarm) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
-                sfp_ethtool_param->bias_low_alarm *= 10;
-            }
+            sscanf(value, "%hu", &sfp_ethtool_param->bias_low_alarm);
+            sfp_ethtool_param->bias_low_alarm *= 10;
         } else if(strstr(key, LASER_BIAS_HIGH_WARNING_THRESHOLD) != NULL) {
-            if(sscanf(value, "%hu", &sfp_ethtool_param->bias_high_warning) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
-                sfp_ethtool_param->bias_high_warning *= 10;
-            }
+            sscanf(value, "%hu", &sfp_ethtool_param->bias_high_warning);
+            sfp_ethtool_param->bias_high_warning *= 10;
         } else if(strstr(key, LASER_BIAS_LOW_WARNING_THRESHOLD) != NULL) {
-            if(sscanf(value, "%hu", &sfp_ethtool_param->bias_low_warning) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
-                sfp_ethtool_param->bias_low_warning *= 10;
-            }
+            sscanf(value, "%hu", &sfp_ethtool_param->bias_low_warning);
+            sfp_ethtool_param->bias_low_warning *= 10;
             /* converted threshold_power in .1db hence mutiplying by 10 for below params*/
         } else if(strstr(key, LASER_POWER_HIGH_ALARM_THRESHOLD) != NULL) {
-            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
+            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) == 1) {
                 sfp_ethtool_param->tx_power_high_alarm = (int16_t) (threshold_power * 10);
             }
         } else if(strstr(key, LASER_POWER_LOW_ALARM_THRESHOLD) != NULL) {
-            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
+            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) == 1) {
                 sfp_ethtool_param->tx_power_low_alarm = (int16_t) (threshold_power * 10);
             }
         } else if(strstr(key, LASER_POWER_HIGH_WARNING_THRESHOLD) != NULL) {
-            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
+            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) == 1) {
                 sfp_ethtool_param->tx_power_high_warning = (int16_t) (threshold_power * 10);
             }
         } else if(strstr(key, LASER_POWER_LOW_WARNING_THRESHOLD) != NULL) {
-            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
+            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) == 1) {
                 sfp_ethtool_param->tx_power_low_warning = (int16_t) (threshold_power * 10);
             }
         } else if(strstr(key, LASER_RX_POWER_HIGH_ALARM_THRESHOLD) != NULL) {
-            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
+            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) == 1) {
                 sfp_ethtool_param->rx_power_high_alarm = (int16_t) (threshold_power * 10);
             }
         } else if(strstr(key, LASER_RX_POWER_LOW_ALARM_THRESHOLD) != NULL) {
-            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
+            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) == 1) {
                 sfp_ethtool_param->rx_power_low_alarm = (int16_t) (threshold_power * 10);
             }
         } else if(strstr(key, LASER_RX_POWER_HIGH_WARNING_THRESHOLD) != NULL) {
-            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
+            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) == 1) {
                 sfp_ethtool_param->rx_power_high_warning = (int16_t) (threshold_power * 10);
             }
         } else if(strstr(key, LASER_RX_POWER_LOW_WARNING_THRESHOLD) != NULL) {
-            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
+            if(sscanf(value, "%*f %*s / %lf %*s", &threshold_power) == 1) {
                 sfp_ethtool_param->rx_power_low_warning = (int16_t) (threshold_power * 10);
             }
         }
@@ -545,26 +490,18 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
                 }
             }
         } else if(strstr(key, "Extended identifier") != NULL) {
-            if(sscanf(value, "%hhx", &sfp_ethtool_param->ext_id) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
-
+            sscanf(value, "%hhx", &sfp_ethtool_param->ext_id);
         } else if(strstr(key, "Connector") != NULL) {
-            if(sscanf(value, "%hhx", &sfp_ethtool_param->connector) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hhx", &sfp_ethtool_param->connector);
         } else if(strstr(key, "Transceiver codes") != NULL) {
             u_int8_t codes[9] = {0};
-            if(sscanf(value, "%hhx %hhx %hhx %hhx %hhx %hhx %hhx %hhx %hhx",
-                      &codes[0], &codes[1], &codes[2], &codes[3],
-                      &codes[4], &codes[5], &codes[6], &codes[7], &codes[8]) != 9) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
-                snprintf((char*) sfp_ethtool_param->transceiver, sizeof(sfp_ethtool_param->transceiver),
-                         "%02x%02x%02x%02x%02x%02x%02x%02x%02x",
-                         codes[0], codes[1], codes[2], codes[3],
-                         codes[4], codes[5], codes[6], codes[7], codes[8]);
-            }
+            sscanf(value, "%hhx %hhx %hhx %hhx %hhx %hhx %hhx %hhx %hhx",
+                   &codes[0], &codes[1], &codes[2], &codes[3],
+                   &codes[4], &codes[5], &codes[6], &codes[7], &codes[8]);
+            snprintf((char*) sfp_ethtool_param->transceiver, sizeof(sfp_ethtool_param->transceiver),
+                     "%02x%02x%02x%02x%02x%02x%02x%02x%02x",
+                     codes[0], codes[1], codes[2], codes[3],
+                     codes[4], codes[5], codes[6], codes[7], codes[8]);
         } else if(strstr(key, "Transceiver type") != NULL) {
             if(value != NULL) {
                 const char* transceiver_type_pos = strstr(value, "Ethernet:");
@@ -578,24 +515,14 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
             }
             sfp_ethtool_param->transceiver_type[sizeof(sfp_ethtool_param->transceiver_type) - 1] = '\0';
         } else if(strstr(key, "Encoding") != NULL) {
-            if(sscanf(value, "%hhx", &sfp_ethtool_param->encoding) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hhx", &sfp_ethtool_param->encoding);
         } else if(strstr(key, "BR, Nominal") != NULL) {
-            if(sscanf(value, "%hu", &sfp_ethtool_param->br_nominal) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
-                sfp_ethtool_param->br_nominal = sfp_ethtool_param->br_nominal / 100;
-            }
+            sscanf(value, "%hu", &sfp_ethtool_param->br_nominal);
+            sfp_ethtool_param->br_nominal = sfp_ethtool_param->br_nominal / 100;
         } else if(strstr(key, "Rate identifier") != NULL) {
-            if(sscanf(value, "%hhx", &sfp_ethtool_param->rate_id) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
-
+            sscanf(value, "%hhx", &sfp_ethtool_param->rate_id);
         } else if(strstr(key, "Length (SMF,km)") != NULL) {
-            if(sscanf(value, "%hhu", &sfp_ethtool_param->len_SMF_km) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hhu", &sfp_ethtool_param->len_SMF_km);
         } else if(strstr(key, "Length (SMF)") != NULL) {
             int intValue = atoi(value);
             sfp_ethtool_param->len_SMF = (u_int16_t) (intValue / 100); /* Length supported for single mode fiber is in units of 100 m. */
@@ -603,20 +530,14 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
             if(value != 0) {
                 snprintf(value, MAX_BUFFER_SIZE, "%u", (int) strtol(value, NULL, 10) / 10);
             }
-            if(sscanf(value, "%hu", &sfp_ethtool_param->len_50um) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hu", &sfp_ethtool_param->len_50um);
         } else if(strstr(key, "Length (62.5um)") != NULL) {
             if(value != 0) {
                 snprintf(value, MAX_BUFFER_SIZE, "%u", (int) strtol(value, NULL, 10) / 10);
             }
-            if(sscanf(value, "%hu", &sfp_ethtool_param->len_62dot5um) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hu", &sfp_ethtool_param->len_62dot5um);
         } else if(strstr(key, "Length (OM3)") != NULL) {
-            if(sscanf(value, "%hhu", &sfp_ethtool_param->len_OM3) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hhu", &sfp_ethtool_param->len_OM3);
         } else if(strstr(key, "Vendor name") != NULL) {
             strncpy((char*) sfp_ethtool_param->vendor_name, value, sizeof(sfp_ethtool_param->vendor_name) - 1);
             sfp_ethtool_param->vendor_name[sizeof(sfp_ethtool_param->vendor_name) - 1] = '\0';
@@ -631,13 +552,9 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
             strncpy((char*) sfp_ethtool_param->vendor_rev, value, sizeof(sfp_ethtool_param->vendor_rev) - 1);
             sfp_ethtool_param->vendor_rev[sizeof(sfp_ethtool_param->vendor_rev) - 1] = '\0';
         } else if(strstr(key, "BR margin, max") != NULL) {
-            if(sscanf(value, "%hhu", &sfp_ethtool_param->br_max) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hhu", &sfp_ethtool_param->br_max);
         } else if(strstr(key, "BR margin, min") != NULL) {
-            if(sscanf(value, "%hhu", &sfp_ethtool_param->br_min) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hhu", &sfp_ethtool_param->br_min);
         } else if(strstr(key, "Vendor SN") != NULL) {
             strncpy((char*) sfp_ethtool_param->vendor_sn, value, sizeof(sfp_ethtool_param->vendor_sn) - 1);
             sfp_ethtool_param->vendor_sn[sizeof(sfp_ethtool_param->vendor_sn) - 1] = '\0';
@@ -645,35 +562,22 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
             strncpy((char*) sfp_ethtool_param->vendor_date_code, value, sizeof(sfp_ethtool_param->vendor_date_code) - 1);
             sfp_ethtool_param->vendor_date_code[sizeof(sfp_ethtool_param->vendor_date_code) - 1] = '\0';
         } else if(strstr(key, "Option values") != NULL) {
-            if(sscanf(value, "%hhx %hhx", &sfp_ethtool_param->options[0], &sfp_ethtool_param->options[1]) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hhx %hhx", &sfp_ethtool_param->options[0], &sfp_ethtool_param->options[1]);
         } else if(strstr(key, "Laser wavelength") != NULL) {
-            if(sscanf(value, "%hu", &laserWavelength) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            } else {
-                /* Split the laser wavelength into 8-bit MSB (wavelength) */
-                u_int8_t msb = (laserWavelength >> 8) & 0xFF;
-                /* The wavelength read  is in the units of 10nm.
-                   Converting it to nm by multiplying with 10. */
-                sfp_ethtool_param->wave_length[0] = msb * 10;
-            }
+            sscanf(value, "%hu", &laserWavelength);
+            /* Split the laser wavelength into 8-bit MSB (wavelength) */
+            u_int8_t msb = (laserWavelength >> 8) & 0xFF;
+            /* The wavelength read  is in the units of 10nm.
+               Converting it to nm by multiplying with 10. */
+            sfp_ethtool_param->wave_length[0] = msb * 10;
         } else if(strstr(key, "Diagnostic Monitoring Type") != NULL) {
-            if(sscanf(value, "%hhx", &sfp_ethtool_param->diag_type) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hhx", &sfp_ethtool_param->diag_type);
         } else if(strstr(key, "Enhanced Options") != NULL) {
-            if(sscanf(value, "%hhx", &sfp_ethtool_param->en_options) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hhx", &sfp_ethtool_param->en_options);
         } else if(strstr(key, "SFF-8472 Compliance") != NULL) {
-            if(sscanf(value, "%hhx", &sfp_ethtool_param->sff_vercompliance) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hhx", &sfp_ethtool_param->sff_vercompliance);
         } else if(strstr(key, "Optional Status/Control Bits") != NULL) {
-            if(sscanf(value, "%hhx", &sfp_ethtool_param->option) != 1) {
-                SAH_TRACEZ_ERROR(ME, "sscanf failed for '%s'", value);
-            }
+            sscanf(value, "%hhx", &sfp_ethtool_param->option);
         }
         free(value);
     }
