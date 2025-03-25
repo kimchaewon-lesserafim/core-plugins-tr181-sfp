@@ -18,11 +18,11 @@ configs:
     type: bool
     description: "Build a tr181 compatible time plugin"
   CONFIG_SAH_AMX_TR181_SFP_ORDER:
-    depends: SAH_AMX_TR181_SFP
     default: 30
     type: int
     description: "SFP manager plugin start up order"
-  
+    depends_on:
+    - CONFIG_SAH_AMX_TR181_SFP
 
 makefiles:
   compile:
@@ -73,6 +73,9 @@ artifacts:
   - source: "scripts/get_eeprom_info.sh"
     destination: "/lib/sfp/get_eeprom_info.sh"
     permissions: "0755"
+  - source: "scripts/populate_cage.sh"
+    destination: "/lib/sfp/populate_cage.sh"
+    permissions: "0755" 
     debug:
       order: $(CONFIG_SAH_AMX_TR181_SFP_ORDER)
     init:
