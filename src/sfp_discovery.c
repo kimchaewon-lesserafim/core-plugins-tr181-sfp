@@ -579,7 +579,7 @@ int get_buffer_values(char* buffer_0, char* buffer_6, long* buffer_12_decimal, c
     // Read the output of the script
     if(fgets(output, sizeof(output), fp) == NULL) {
         SAH_TRACEZ_ERROR(ME, "Failed to read output from script or script returned no output.");
-        fclose(fp);
+        pclose(fp);
         return SFPMGR_INVALID;
     }
 
@@ -628,12 +628,11 @@ int read_rxlos(char* output_buffer, size_t buffer_size, char* ifname) {
     // Read the output from the script and store it in the provided buffer
     if(fgets(output_buffer, buffer_size, fp) == NULL) {
         SAH_TRACEZ_ERROR(ME, "Failed to read output buffer");
-        fclose(fp);
+        pclose(fp);
         return SFPMGR_INVALID;
-        return -1;  // Return -1 if no output is received
     }
 
-    fclose(fp);  // Close the file pointer
+    pclose(fp);  // Close the file pointer
     return SFPMGR_SUCCESS;
 }
 

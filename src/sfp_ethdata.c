@@ -55,7 +55,11 @@
 
 int retrieve_sfp_data(char* command, amxc_var_t* key_value_pair) {
     char ethtool_output[MAX_COMMAND_LENGTH] = {0};
-    FILE* fp = popen(command, "r");
+    FILE* fp;
+    fp = popen(command, "r");
+    if (fp == NULL) {
+        return false;
+    }
     /* update info */
     while(fgets(ethtool_output, sizeof(ethtool_output), fp) != NULL) {
         char* key, * value;
@@ -65,6 +69,7 @@ int retrieve_sfp_data(char* command, amxc_var_t* key_value_pair) {
             amxc_var_add_key(cstring_t, key_value_pair, key, value);
         }
     }
-    return 0;
+    pclose(fp);
+    return true;
 }
 

@@ -79,7 +79,7 @@ int sfpmgr_get_category (sfp_types_e sfp_type, char* sfp_category) {
         break;
     case SFP_UNKNOWN:
     default:
-        strcpy(sfp_category, "UNKNOWN");
+        strcpy(sfp_category, "SFP_UNKNOWN");
         break;
     }
     return SFPMGR_SUCCESS;

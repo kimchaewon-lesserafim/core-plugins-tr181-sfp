@@ -99,7 +99,6 @@ int ethtool_trimWhitespaceAndBrackets(char* str) {
  * @return None
  */
 int populate_sfp_info(amxd_object_t* cage_object, amxd_object_t* sfp_object) {
-    FILE* fp;
     char ethtool_command[ETHTOOL_COMMAND] = {0};
     sfp_cage_t* cage_info = (sfp_cage_t*) cage_object->priv;
     sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
@@ -111,16 +110,12 @@ int populate_sfp_info(amxd_object_t* cage_object, amxd_object_t* sfp_object) {
     /* Construct the ethtool command to retrieve SFP data */
     snprintf(ethtool_command, sizeof(ethtool_command), "ethtool -m  %s", cage_info->ifName);
 
-    retrieve_sfp_data(ethtool_command, &sfp_info->key_value_pair);
-
-    fp = popen(ethtool_command, "r");
-    if(fp == NULL) {
-        SAH_TRACEZ_ERROR(ME, "failed to open the file");
-        goto exit;
+    if (retrieve_sfp_data(ethtool_command, &sfp_info->key_value_pair) == true) {
+       retval = SFPMGR_SUCCESS;
+    } else {
+       SAH_TRACEZ_INFO(ME, "Popen failed for %s", ethtool_command);
     }
-    pclose(fp);
-    retval = true;
-
+      
 exit:
     return retval;
 }
@@ -147,10 +142,9 @@ int sfpmgr_object_init (amxd_object_t* cage_object, amxd_object_t* sfp_object) {
 
     SAH_TRACEZ_INFO(ME, "object init called during SFP Insert\n");
 
-
     amxc_var_init(&sfp_info->key_value_pair);
     amxc_var_set_type(&sfp_info->key_value_pair, AMXC_VAR_ID_HTABLE);
-    if(populate_sfp_info(cage_object, sfp_object)) {
+    if(populate_sfp_info(cage_object, sfp_object) == SFPMGR_SUCCESS) {
         sfpmgr_update_base_ext_structure(sfp_object, sfp_param);
         update_dmc_sff8472_params(sfp_param);
         sfpmgr_update_threshold_structure(sfp_object, sfp_param);
@@ -196,7 +190,7 @@ int sfpmgr_object_update (amxd_object_t* cage_object, amxd_object_t* sfp_object)
     amxc_var_init(&sfp_info->key_value_pair);
     amxc_var_set_type(&sfp_info->key_value_pair, AMXC_VAR_ID_HTABLE);
 
-    if(populate_sfp_info(cage_object, sfp_object)) {
+    if(populate_sfp_info(cage_object, sfp_object) == SFPMGR_SUCCESS) {
         sfpmgr_update_base_ext_structure(sfp_object, sfp_param);
         update_dmc_sff8472_params(sfp_param);
         sfpmgr_update_alarm_structure(sfp_object, sfp_param);
