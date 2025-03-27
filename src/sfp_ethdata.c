@@ -57,7 +57,7 @@ int retrieve_sfp_data(char* command, amxc_var_t* key_value_pair) {
     char ethtool_output[MAX_COMMAND_LENGTH] = {0};
     FILE* fp;
     fp = popen(command, "r");
-    if (fp == NULL) {
+    if(fp == NULL) {
         return false;
     }
     /* update info */

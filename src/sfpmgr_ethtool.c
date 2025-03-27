@@ -110,12 +110,12 @@ int populate_sfp_info(amxd_object_t* cage_object, amxd_object_t* sfp_object) {
     /* Construct the ethtool command to retrieve SFP data */
     snprintf(ethtool_command, sizeof(ethtool_command), "ethtool -m  %s", cage_info->ifName);
 
-    if (retrieve_sfp_data(ethtool_command, &sfp_info->key_value_pair) == true) {
-       retval = SFPMGR_SUCCESS;
+    if(retrieve_sfp_data(ethtool_command, &sfp_info->key_value_pair) == true) {
+        retval = SFPMGR_SUCCESS;
     } else {
-       SAH_TRACEZ_INFO(ME, "Popen failed for %s", ethtool_command);
+        SAH_TRACEZ_INFO(ME, "Popen failed for %s", ethtool_command);
     }
-      
+
 exit:
     return retval;
 }
