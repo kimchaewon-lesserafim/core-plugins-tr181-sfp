@@ -10,7 +10,6 @@ urls:
 
 licenses:
   - name: "BSD-2-Clause-Patent"
-  - holder: "AT&T"
 
 configs:
   CONFIG_SAH_AMX_TR181_SFP:
