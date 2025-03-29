@@ -67,6 +67,11 @@ artifacts:
   - source: "scripts/$(COMPONENT).sh"
     destination: "$(INITDIR)/$(COMPONENT)"
     permissions: "0755"
+    debug:
+      order: $(CONFIG_SAH_AMX_TR181_SFP_ORDER)
+    init:
+      start: $(CONFIG_SAH_AMX_TR181_SFP_ORDER)
+      stop: $(CONFIG_SAH_AMX_TR181_SFP_ORDER)
   - source: "scripts/get_rxlos.sh"
     destination: "/lib/sfp/get_rxlos.sh"
     permissions: "0755"
@@ -76,11 +81,6 @@ artifacts:
   - source: "scripts/populate_cage.sh"
     destination: "/lib/sfp/populate_cage.sh"
     permissions: "0755" 
-    debug:
-      order: $(CONFIG_SAH_AMX_TR181_SFP_ORDER)
-    init:
-      start: $(CONFIG_SAH_AMX_TR181_SFP_ORDER)
-      stop: $(CONFIG_SAH_AMX_TR181_SFP_ORDER)
 
 dependencies:
   compile:
@@ -98,7 +98,7 @@ dependencies:
       min: "*"
     - name: "jansson"
       min: "*"
-    - name: "ethtool-full"
+    - name: "ethtool"
       min: "*"
       
   runtime:
@@ -109,10 +109,9 @@ dependencies:
     - name: "libamxo"
     - name: "libsahtrace"
     - name: "jansson"
-    - name: "ethtool-full"
+    - name: "ethtool"
 
 doc:
   parser: "amx"
   odl:
     - "odl/$(COMPONENT).odl"
-
