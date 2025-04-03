@@ -104,7 +104,7 @@
             /**
               String representing SFP Reference for corresponding Optical Interface
              */
-            %read-only string X_PRPL-COM_SFPReference {
+            %read-only string X_PRPLWARE-COM_SFPReference {
                 default "";
             }
             /**

@@ -186,7 +186,7 @@ int optical_if_clear_interface_instance (int index) {
         }
         amxd_trans_set_attr(&static_transaction, amxd_tattr_change_ro, true);
         amxd_trans_select_object(&static_transaction, optical_if_object);
-        setStringParam(&static_transaction, "X_PRPL-COM_SFPReference", "");
+        setStringParam(&static_transaction, "X_PRPLWARE-COM_SFPReference", "");
         /* Save the changes */
         rv = amxd_trans_apply(&static_transaction, sfp_get_dm());
         // Clean up transaction resources
@@ -218,7 +218,7 @@ static int optical_if_populate_instance_data (sfp_cage_t* cage_info, amxd_trans_
     setStringParam(transaction, "LowerLayers", OPTICAL_IF_LOWER_LAYER);
     setint32Param(transaction, "Upstream", OPTICAL_IF_DEFAULT_UPSTREAM);
     snprintf(sfpReference, sizeof(sfpReference), SFP_CAGE_INDEX_XCVR_PATH, cage_info->cage_id);
-    setStringParam(transaction, "X_PRPL-COM_SFPReference", sfpReference);
+    setStringParam(transaction, "X_PRPLWARE-COM_SFPReference", sfpReference);
     setStringParam(transaction, "Status", "Down");
     return amxd_status_ok;
 }
