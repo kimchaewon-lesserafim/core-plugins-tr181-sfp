@@ -79,9 +79,14 @@ int optical_interface_dm_init (sfp_cage_t* cage_info);
 int optical_interface_dm_set_status (sfp_cage_t* cage_info, const char* status);
 int optical_interface_update_signal_level_params(sfp_ethtool_t* sfp_ethtool);
 amxd_status_t _lastchange_on_read(amxd_object_t* const object,
+                                  amxd_param_t* const param,
                                   amxd_action_t reason,
-                                  amxc_var_t* const retval);
-void _optical_interface_enable_changed(const amxc_var_t* const data);
+                                  const amxc_var_t* const args,
+                                  amxc_var_t* const retval,
+                                  void* priv);
+void _optical_interface_enable_changed(const char* const sig_name,
+                                       const amxc_var_t* const data,
+                                       void* const priv);
 int set_if_state(const char* if_name, int state);
 #ifdef __cplusplus
 }

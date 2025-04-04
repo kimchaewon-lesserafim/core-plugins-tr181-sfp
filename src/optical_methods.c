@@ -235,11 +235,14 @@ static int optical_if_populate_instance_data (sfp_cage_t* cage_info, amxd_trans_
  *
  * @return None
  */
-void _optical_interface_enable_changed(const amxc_var_t* const data) {
+void _optical_interface_enable_changed(UNUSED const char* const sig_name,
+                                       const amxc_var_t* const data,
+                                       UNUSED void* const priv) {
     amxd_object_t* obj = amxd_dm_signal_get_object(sfp_get_dm(), data);
     sfp_cage_t* cage_info = NULL;
     optical_info_t* optical_info = NULL;
     bool enable;
+    int rv = SFPMGR_INVALID;
 
     if(data == NULL) {
         SAH_TRACEZ_ERROR(ME, "data is NULL");
@@ -262,13 +265,15 @@ void _optical_interface_enable_changed(const amxc_var_t* const data) {
     optical_interface_link_status(cage_info);
 
     if(enable == false) {
-        int rv = SFPMGR_INVALID;
-        /* when going from enabled-> disabled
-         * set the dm status to Disabled,  and if link status to down */
         optical_interface_dm_set_status(cage_info, "Disabled");
         rv = set_if_state(cage_info->ifName, 0);
         if(rv != 0) {
             SAH_TRACEZ_ERROR(ME, "Failed to set intf down :%s, rv:%d", cage_info->ifName, rv);
+        }
+    } else {
+        rv = set_if_state(cage_info->ifName, 1);
+        if(rv != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to set intf up :%s, rv:%d", cage_info->ifName, rv);
         }
     }
 exit:
@@ -335,7 +340,6 @@ int optical_interface_link_status (sfp_cage_t* cage_info) {
                                                "Optical.Interface.%d", cage_info->cage_id);
     when_null(if_instance, exit);
     optical_info_t* optical_info = (optical_info_t*) if_instance->priv;
-    int rv = SFPMGR_INVALID;
     amxd_trans_t trans;
 
     when_null(optical_info, exit);
@@ -355,28 +359,17 @@ int optical_interface_link_status (sfp_cage_t* cage_info) {
     }
 
     if((cage_info->state == SFP_STATE_RX_LOS) || (cage_info->state == SFP_STATE_REMOVED)) {
-        rv = set_if_state(cage_info->ifName, 0);
-        if(rv != 0) {
-            SAH_TRACEZ_ERROR(ME, "Failed to set intf down :%s, rv:%d", cage_info->ifName, rv);
-        } else {
-            amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-            amxd_trans_select_object(&trans, if_instance);
-            amxd_trans_set_value(cstring_t, &trans, "Status", "Down");
-            amxd_trans_apply(&trans, sfp_get_dm());
-            optical_info->last_change = get_system_uptime();
-        }
-
+        amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+        amxd_trans_select_object(&trans, if_instance);
+        amxd_trans_set_value(cstring_t, &trans, "Status", "Down");
+        amxd_trans_apply(&trans, sfp_get_dm());
+        optical_info->last_change = get_system_uptime();
     } else if(cage_info->state == SFP_STATE_RX_LOS_CLEARED) {
-        rv = set_if_state(cage_info->ifName, 1);
-        if(rv != 0) {
-            SAH_TRACEZ_ERROR(ME, "Failed to set intf up :%s, rv:%d", cage_info->ifName, rv);
-        } else {
-            amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-            amxd_trans_select_object(&trans, if_instance);
-            amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
-            amxd_trans_apply(&trans, sfp_get_dm());
-            optical_info->last_change = get_system_uptime();
-        }
+        amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+        amxd_trans_select_object(&trans, if_instance);
+        amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
+        amxd_trans_apply(&trans, sfp_get_dm());
+        optical_info->last_change = get_system_uptime();
     }
     amxd_trans_clean(&trans);
 
@@ -394,8 +387,11 @@ exit:
  * @return amxd_status_t Returns `amxd_status_ok` on success, or an error code on failure.
  */
 amxd_status_t _lastchange_on_read(amxd_object_t* const object,
+                                  UNUSED amxd_param_t* const param,
                                   amxd_action_t reason,
-                                  amxc_var_t* const retval) {
+                                  UNUSED const amxc_var_t* const args,
+                                  amxc_var_t* const retval,
+                                  UNUSED void* priv) {
     amxd_status_t rv = amxd_status_unknown_error;
     optical_info_t* optical_info = NULL;
     uint32_t since_change = 0;
@@ -547,7 +543,7 @@ int set_if_state(const char* if_name, int up) {
         goto exit_close_fd;
     }
     rv = 0;
-    printf("Set interface %s %s\n", if_name, up ? "up" : "down");
+    SAH_TRACEZ_INFO(ME, "Set interface %s %d", if_name, up);
 
 exit_close_fd:
     close(fd);
