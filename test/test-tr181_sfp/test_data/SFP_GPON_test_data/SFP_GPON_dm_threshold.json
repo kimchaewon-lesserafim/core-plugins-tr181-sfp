@@ -1,0 +1,22 @@
+{
+    "HighRxPowerAlarm": "-60",
+    "HighRxPowerWarning": "-70",
+    "HighTempAlarm": "95",
+    "HighTempWarning": "90",
+    "HighTxBiasAlarm": "1000",
+    "HighTxBiasWarning": "800",
+    "HighTxPowerAlarm": "60",
+    "HighTxPowerWarning": "50",
+    "HighVccAlarm": "3",
+    "HighVccWarning": "3",
+    "LowRxPowerAlarm": "-288",
+    "LowRxPowerWarning": "-279",
+    "LowTempAlarm": "-50",
+    "LowTempWarning": "-45",
+    "LowTxBiasAlarm": "0",
+    "LowTxBiasWarning": "0",
+    "LowTxPowerAlarm": "-5",
+    "LowTxPowerWarning": "0",
+    "LowVccAlarm": "3",
+    "LowVccWarning": "3"
+}
