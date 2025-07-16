@@ -134,6 +134,7 @@ static int test_tr181_sfp_setup(UNUSED void** state) {
     set_max_cage(1);
 
     //_sfpmgr_main(0, &dm, &parser);
+    discover_cage();
     test_handle_events();
 
     return 0;
@@ -205,7 +206,8 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_sfpmgr_sfp_cage_info_update),
         cmocka_unit_test(test_verify_gpon),
-        cmocka_unit_test(test_verify_AE),
+        cmocka_unit_test(test_verify_electrical_ethernet),
+        cmocka_unit_test(test_verify_optical_ethernet),
         cmocka_unit_test(test_verify_XGSPON)
 
     };

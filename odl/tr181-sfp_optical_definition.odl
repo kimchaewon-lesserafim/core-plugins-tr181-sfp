@@ -57,12 +57,12 @@
      * Defines Optical.
      * PrplOs data model
      */
-    object Optical {
+    %persistent object Optical {
        /**
         * Defines Optical.Interface[].
         * PrplOs data model
         */
-        object Interface[] {
+        %persistent object Interface[] {
             /**
               integer reflecting the count of optical interfaces available
              */
@@ -82,29 +82,26 @@
             /**
               reflects the current operational state of the optical interface.
              */
-            %read-only string Status;
+            %read-only string Status {
+                default "Unknown";
+                on action validate call check_enum
+                    [ "Up", "Down", "Unknown", "Dormant", "NotPresent", "LowerLayerDown", "Error" ];
+            }
             /**
               The textual name of the ANI entry as assigned by the CPE.
              */
-            %read-only string Name;
+            %persistent %unique %key string Name;
             /**
               The accumulated time in seconds since the interface entered its
               current operational state.
              */
             %read-only uint32 LastChange {
-                default 0;
                 on action read call lastchange_on_read;
             }
             /**
               String representing the LowerLayers value .
              */
             %persistent string LowerLayers {
-                default "";
-            }
-            /**
-              String representing SFP Reference for corresponding Optical Interface
-             */
-            %read-only string X_PRPLWARE-COM_SFPReference {
                 default "";
             }
             /**
@@ -122,7 +119,13 @@
             %persistent int32 MaxBitRate {
                 default -1;
             }
-
+            /**
+              Comma-separated list of strings.
+              Each list item MUST be the Path Name of a row in the SFPs.SFPCage.
+             */
+            %read-only csv_string SFPReferenceList {
+                default "";
+            }
             /**
               integer value to represent the optical signal level for SFP device
              */

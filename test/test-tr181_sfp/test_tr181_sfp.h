@@ -78,19 +78,8 @@
 #include <amxo/amxo.h>
 #include <amxo/amxo_save.h>
 
-
-#define MOD_DM_MNGR "dm-mngr"
-#define SFP_CAGE_INDEX_TRANSCEIVER_PATH                 "SFPs.Cage.%d.SFP.Transceiver"
-#define SFP_CAGE_INDEX_THRESHOLD_PATH                 "SFPs.Cage.%d.SFP.Transceiver.Thresholds"
-#define SFP_CAGE_INDEX_WARNING_PATH                   "SFPs.Cage.%d.SFP.Transceiver.Warnings"
-#define SFP_CAGE_INDEX_ALARM_PATH                     "SFPs.Cage.%d.SFP.Transceiver.Alarms"
-#define SFP_CAGE_INDEX_STATUS_PATH                     "SFPs.Cage.%d.SFP.Transceiver.Status"
-
 #define PATH_SIZE 1024
 #define MAX_PATH_SIZE 1024
-#define SFP_TYPE_GPON 2
-#define SFP_TYPE_XGSPON 3
-#define SFP_TYPE_AE 4
 
 void clean_data(amxc_var_t* data);
 void test_handle_events(void);
@@ -106,6 +95,7 @@ void test_sfp_rxlos_clear();
 void test_sfp_remove();
 void validate_sfp(const char sfp_category[]);
 void validate_sfp_removal(int sfp_type);
-void test_verify_AE(UNUSED void** state);
+void test_verify_electrical_ethernet(UNUSED void** state);
+void test_verify_optical_ethernet(UNUSED void** state);
 void test_verify_XGSPON(UNUSED void** state);
 #endif //__TEST_TR181_SFP_H__

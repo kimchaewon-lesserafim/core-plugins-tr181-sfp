@@ -65,21 +65,33 @@
  */
 int sfpmgr_get_category (sfp_types_e sfp_type, char* sfp_category) {
     switch(sfp_type) {
-    case SFP_COPPER:
-        strcpy(sfp_category, "SFP_COPPER");
-        break;
     case SFP_GPON:
-        strcpy(sfp_category, "SFP_GPON");
+        strcpy(sfp_category, "G-PON");
+        break;
+    case SFP_XGPON:
+        strcpy(sfp_category, "XG-PON");
+        break;
+    case SFP_NGPON2:
+        strcpy(sfp_category, "NG-PON2");
         break;
     case SFP_XGSPON:
-        strcpy(sfp_category, "SFP_XGSPON");
+        strcpy(sfp_category, "XGS-PON");
         break;
-    case SFP_AE:
-        strcpy(sfp_category, "SFP_AE");
+    case SFP_EPON:
+        strcpy(sfp_category, "EPON");
         break;
-    case SFP_UNKNOWN:
+    case SFP_MOCA:
+        strcpy(sfp_category, "MoCA");
+        break;
+    case SFP_OPTICAL_ETHERNET:
+        strcpy(sfp_category, "Optical Ethernet");
+        break;
+    case SFP_ELECTRICAL_ETHERNET:
+        strcpy(sfp_category, "Electrical Ethernet");
+        break;
+    case SFP_UNSUPPORTED:
     default:
-        strcpy(sfp_category, "SFP_UNKNOWN");
+        strcpy(sfp_category, "Unsupported");
         break;
     }
     return SFPMGR_SUCCESS;

@@ -58,12 +58,18 @@
 
 
 typedef enum sfp_type_t {
-    SFP_UNKNOWN,
-    SFP_COPPER,
+    SFP_UNSUPPORTED,
     SFP_GPON,
+    SFP_XGPON,
+    SFP_NGPON2,
     SFP_XGSPON,
-    SFP_AE
+    SFP_EPON,
+    SFP_MOCA,
+    SFP_OPTICAL_ETHERNET,
+    SFP_ELECTRICAL_ETHERNET,
 } sfp_types_e;
+
+#define IS_SFP_TYPE_OPTICAL(type) ((type) == SFP_GPON || (type) == SFP_XGPON || (type) == SFP_NGPON2 || (type) == SFP_XGSPON || (type) == SFP_EPON || (type) == SFP_OPTICAL_ETHERNET)
 
 enum sfp_error_codes {
     SFPMGR_INVALID = -1,
@@ -93,7 +99,7 @@ typedef struct sfp_cage_s {
     int cage_id;                                        /* number of the cage */
     sfp_attach_type_e attachType;                       /* SFP or SFF */
     sfp_discovery_state_e state;                        /* Remove, Insert, Rx Los */
-    sfp_types_e sfp_type;                               /* Eth,gpon,xgspon,AE */
+    sfp_types_e sfp_type;                               /* Eth,gpon,xgspon */
     amxc_llist_it_t it;
 } sfp_cage_t;
 

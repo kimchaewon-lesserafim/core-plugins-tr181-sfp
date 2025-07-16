@@ -73,9 +73,7 @@ typedef struct _optical_if_info {
 } optical_info_t;
 
 int optical_if_update_interface_instance (sfp_cage_t* cage_info, int index);
-int optical_if_clear_interface_instance (int index);
 int optical_interface_link_status (sfp_cage_t* cage_info);
-int optical_interface_dm_init (sfp_cage_t* cage_info);
 int optical_interface_dm_set_status (sfp_cage_t* cage_info, const char* status);
 int optical_interface_update_signal_level_params(sfp_ethtool_t* sfp_ethtool);
 amxd_status_t _lastchange_on_read(amxd_object_t* const object,
@@ -88,6 +86,8 @@ void _optical_interface_enable_changed(const char* const sig_name,
                                        const amxc_var_t* const data,
                                        void* const priv);
 int set_if_state(const char* if_name, int state);
+
+optical_info_t* get_sfp_cage_info_optical (int32_t cage_index);
 #ifdef __cplusplus
 }
 #endif

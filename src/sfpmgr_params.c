@@ -525,7 +525,7 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
             sscanf(value, "%hhu", &sfp_ethtool_param->len_SMF_km);
         } else if(strstr(key, "Length (SMF)") != NULL) {
             int intValue = atoi(value);
-            sfp_ethtool_param->len_SMF = (u_int16_t) (intValue / 100); /* Length supported for single mode fiber is in units of 100 m. */
+            sfp_ethtool_param->len_SMF = (u_int16_t) (intValue / 10); /* Length supported for single mode fiber is in units of 10 m. */
         } else if(strstr(key, "Length (50um)") != NULL) {
             if(value != 0) {
                 snprintf(value, MAX_BUFFER_SIZE, "%u", (int) strtol(value, NULL, 10) / 10);

@@ -55,6 +55,9 @@ artifacts:
   - source: "odl/$(COMPONENT)_defaults.odl"
     destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl"
     permissions: "0644"
+  - source: "odl/$(COMPONENT)_defaults.odl.uc"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl.uc"
+    permissions: "0644"
   - source: "odl/$(COMPONENT)_mapping.odl"
     destination: "/etc/amx/tr181-device/extensions/01_device-x_prpl-com_sfp_mapping.odl"
     permissions: "0644"
@@ -79,9 +82,6 @@ artifacts:
   - source: "scripts/get_eeprom_info.sh"
     destination: "/lib/sfp/get_eeprom_info.sh"
     permissions: "0755"
-  - source: "scripts/populate_cage.sh"
-    destination: "/lib/sfp/populate_cage.sh"
-    permissions: "0755" 
 
 dependencies:
   compile:
@@ -97,8 +97,6 @@ dependencies:
       min: "*"
     - name: "libsahtrace"
       min: "*"
-    - name: "jansson"
-      min: "*"
     - name: "ethtool"
       min: "*"
       
@@ -109,7 +107,6 @@ dependencies:
     - name: "libamxm"
     - name: "libamxo"
     - name: "libsahtrace"
-    - name: "jansson"
     - name: "ethtool"
 
 doc:

@@ -151,7 +151,7 @@ int sfpmgr_object_init (amxd_object_t* cage_object, amxd_object_t* sfp_object) {
         sfpmgr_update_alarm_structure(sfp_object, sfp_param);
         sfpmgr_update_warning_structure(sfp_object, sfp_param);
         sfpmgr_update_status_structure(sfp_object, sfp_param);
-        sfpmgr_update_static_params(sfp_object, sfp_param);
+        sfpmgr_update_static_params(cage_object, sfp_object, sfp_param);
 
     }
 exit:
@@ -196,8 +196,8 @@ int sfpmgr_object_update (amxd_object_t* cage_object, amxd_object_t* sfp_object)
         sfpmgr_update_alarm_structure(sfp_object, sfp_param);
         sfpmgr_update_warning_structure(sfp_object, sfp_param);
         sfpmgr_update_status_structure(sfp_object, sfp_param);
-        retval = sfpmgr_update_dynamic_params(sfp_object, sfp_param);
-        if(sfp_info->sfp_type == SFP_AE) {
+        retval = sfpmgr_update_dynamic_params(cage_object, sfp_object, sfp_param);
+        if(IS_SFP_TYPE_OPTICAL(sfp_info->sfp_type)) {
             optical_interface_update_signal_level_params(sfp_param);
         }
 

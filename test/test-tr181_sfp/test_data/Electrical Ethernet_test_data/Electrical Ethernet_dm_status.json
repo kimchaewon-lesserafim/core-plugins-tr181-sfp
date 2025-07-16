@@ -1,0 +1,15 @@
+{
+    "DataReadyBarState": false,
+    "RS1State": false,
+    "RateSelectState": false,
+    "RxLOSState": false,
+    "RxPower": 0,
+    "SoftRateSelectSelect": false,
+    "SoftTxDisableSelect": false,
+    "TXFaultState": false,
+    "Temperature": 0,
+    "TxBias": 0,
+    "TxDisableState": false,
+    "TxPower": 0,
+    "Vcc": 0
+}

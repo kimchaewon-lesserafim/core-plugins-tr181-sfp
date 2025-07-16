@@ -74,10 +74,9 @@ int sfpmgr_sfp_inserted (amxc_var_t* args) {
 
     /* Retreive Cage and SFP object
      * populate the SFP object with Ethtool information */
-    amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, cage_index);
+    amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_PATH, cage_index);
     when_null(sfp_cage_object, exit);
 
-    //sfp_cage_t *sfp_cage_info = (sfp_cage_t *)sfp_cage_object->priv;
     sfp_cage_info = (sfp_cage_t*) sfp_cage_object->priv;
     when_null(sfp_cage_info, exit);
 
@@ -87,16 +86,12 @@ int sfpmgr_sfp_inserted (amxc_var_t* args) {
         goto exit;
     }
 
-    strncpy(sfp_cage_info->ifName, ifName, strlen(ifName));
-    SAH_TRACEZ_INFO(ME, "SFP Name updated for Cage %s", sfp_cage_info->ifName);
-
-    amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, cage_index);
+    amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_XCVR_PATH, cage_index);
     when_null(sfp_object, exit);
 
     SAH_TRACEZ_INFO(ME, "Updating Optical IF Instance\n");
     sfp_info = (sfp_info_t*) sfp_object->priv;
     if(sfp_info == NULL) {
-        //sfp_info_t *sfp_info = calloc (sizeof(sfp_cage_t),1);
         sfp_info = calloc(1, sizeof(sfp_info_t));
         when_null(sfp_info, exit);
         SAH_TRACEZ_INFO(ME, "inside sfp_info \n");
@@ -121,12 +116,10 @@ int sfpmgr_sfp_inserted (amxc_var_t* args) {
     /* update dynamic parameters */
     sfpmgr_object_update(sfp_cage_object, sfp_object);
 
-    if(sfp_info->sfp_type == SFP_AE) {
-        SAH_TRACEZ_INFO(ME, "Updating Optical IF Instance\n");
-        rv = optical_if_update_interface_instance(sfp_cage_info, sfp_cage_info->cage_id);
-    } else {
-        rv = 0;
-    }
+    optical_interface_link_status(sfp_cage_info);
+    SAH_TRACEZ_INFO(ME, "Updated Cage Info [%d] SFP inserted\n", sfp_cage_info->cage_id);
+    rv = 0;
+
 exit:
     return rv;
 }
@@ -149,35 +142,30 @@ int sfpmgr_sfp_removed (amxc_var_t* args) {
     }
 
     SAH_TRACEZ_INFO(ME, "SFP Remove Handling");
-    amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, cage_index);
+    amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_PATH, cage_index);
     when_null(sfp_cage_object, exit);
 
     sfp_cage_t* sfp_cage_info = (sfp_cage_t*) sfp_cage_object->priv;
     when_null(sfp_cage_info, exit);
-    strcpy(sfp_cage_info->ifName, "");
 
-    amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, cage_index);
+    amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_XCVR_PATH, cage_index);
     when_null(sfp_object, exit);
     sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
     when_null(sfp_info, exit);
 
-    if(sfp_info->sfp_type == SFP_AE) {
-        SAH_TRACEZ_INFO(ME, "Updating Optical IF Instance\n");
-        rv = optical_if_clear_interface_instance(sfp_cage_info->cage_id);
-    }
-
-    sfp_info->sfp_type = SFP_UNKNOWN;
+    sfp_info->sfp_type = SFP_UNSUPPORTED;
     sfp_info->rx_los = true;
 
     memset(sfp_param, 0, sizeof(sfp_ethtool_t));
     SAH_TRACEZ_INFO(ME, "sfpmgr_update_static_params with empty value ");
-    sfpmgr_update_static_params(sfp_object, sfp_param);
+    sfpmgr_update_static_params(sfp_cage_object, sfp_object, sfp_param);
     SAH_TRACEZ_INFO(ME, "sfpmgr_update_dynamic_params with empty value ");
-    sfpmgr_update_dynamic_params(sfp_object, sfp_param);
+    sfpmgr_update_dynamic_params(sfp_cage_object, sfp_object, sfp_param);
 
     /* reset the SFP object parameters to default */
     /* update state */
     sfp_cage_info->state = SFP_STATE_REMOVED;
+    optical_interface_link_status(sfp_cage_info);
     SAH_TRACEZ_INFO(ME, "Updated Cage Info [%d] SFP removed\n", sfp_cage_info->cage_id);
     rv = 0;
 
@@ -200,28 +188,25 @@ int sfpmgr_sfp_rxlos (amxc_var_t* args) {
     int rv = -1;
     int cage_index = GET_INT32(args, "Cage_Index");
 
-    amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, cage_index);
+    amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_PATH, cage_index);
     when_null(sfp_cage_object, exit);
 
     sfp_cage_t* sfp_cage_info = (sfp_cage_t*) sfp_cage_object->priv;
     when_null(sfp_cage_info, exit);
 
-    amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, cage_index);
+    amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_XCVR_PATH, cage_index);
     when_null(sfp_object, exit);
     sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
+    when_null(sfp_info, exit);
     sfp_info->rx_los = true;
 
     /* reset the SFP object parameters to default */
     /* update state */
     sfp_cage_info->state = SFP_STATE_RX_LOS;
-
-    if(sfp_info->sfp_type == SFP_AE) {
-        SAH_TRACEZ_INFO(ME, "Updating Optical IF Rx Los\n");
-        optical_interface_link_status(sfp_cage_info);
-    }
-
+    optical_interface_link_status(sfp_cage_info);
     SAH_TRACEZ_INFO(ME, "Updated Cag Info [%d] updated Rx Los\n", sfp_cage_info->cage_id);
     rv = 0;
+
 exit:
     return rv;
 }
@@ -238,23 +223,21 @@ int sfpmgr_sfp_rxlos_cleared (amxc_var_t* args) {
     int rv = -1;
     int cage_index = GET_INT32(args, "Cage_Index");
 
-    amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, cage_index);
+    amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_PATH, cage_index);
     when_null(sfp_cage_object, exit);
 
     sfp_cage_t* sfp_cage_info = (sfp_cage_t*) sfp_cage_object->priv;
     when_null(sfp_cage_info, exit);
 
-    amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, cage_index);
+    amxd_object_t* sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_XCVR_PATH, cage_index);
     when_null(sfp_object, exit);
     sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
+    when_null(sfp_info, exit);
     sfp_info->rx_los = false;
 
     /* update state */
     sfp_cage_info->state = SFP_STATE_RX_LOS_CLEARED;
-    if(sfp_info->sfp_type == SFP_AE) {
-        SAH_TRACEZ_INFO(ME, "Updating Optical IF Rx Los Clear\n");
-        optical_interface_link_status(sfp_cage_info);
-    }
+    optical_interface_link_status(sfp_cage_info);
     SAH_TRACEZ_INFO(ME, "Updated Cage Info [%d] updated Rx Los Clear\n", sfp_cage_info->cage_id);
     rv = 0;
 
@@ -267,34 +250,23 @@ exit:
  *
  * @param[in] args A pointer to a structure containing the arguments for the
  *                 SFP cage update, including the cage index and configuration parameters.
+ * @param[in] sfp_cage_info A pointer to the `sfp_cage_t` structure containing the cage info.
  *
  * @return int Returns 0 on success, or a negative error code on failure.
  */
-int sfpmgr_cage_info_update (amxc_var_t* args) {
+int sfpmgr_cage_info_update (amxc_var_t* args, sfp_cage_t* sfp_cage_info) {
     int rv = -1;
     int cage_index = GET_INT32(args, "Cage_Index");
-    sfp_cage_t* sfp_cage_info = NULL;
 
-    amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, cage_index);
+    amxd_object_t* sfp_cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_PATH, cage_index);
     when_null(sfp_cage_object, exit);
+    when_null(sfp_cage_info, exit);
 
-    sfp_cage_info = (sfp_cage_t*) sfp_cage_object->priv;
-    if(sfp_cage_info == NULL) {
-        sfp_cage_info = calloc(1, sizeof(sfp_cage_t));
-        when_null(sfp_cage_info, exit);
-        sfp_cage_object->priv = sfp_cage_info;
-    }
-
-    sfp_cage_info->attachType = GET_INT32(args, "attachType");
-    sfp_cage_info->cage_id = GET_INT32(args, "Cage_Index");
-    const char* ifname = GET_CHAR(args, "ifName");
-    strncpy(sfp_cage_info->ifName, ifname, strlen(ifname));
+    sfp_cage_object->priv = sfp_cage_info;
     SAH_TRACEZ_INFO(ME, "Updated Cage Info [%d] \n", sfp_cage_info->cage_id);
 
     /* initialize the optical interface dm for this cage */
-    optical_interface_dm_init(sfp_cage_info);
-
-    rv = 0;
+    rv = optical_if_update_interface_instance(sfp_cage_info, sfp_cage_info->cage_id);
 
 exit:
     return rv;

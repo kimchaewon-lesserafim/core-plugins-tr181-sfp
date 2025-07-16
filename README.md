@@ -74,7 +74,7 @@ An SFP LL API instance agent can be optionally employed to manage the SFP Tx Ena
 The wan-manager and auto-sensing functionality relies on SFP Presence state from the datamodel and also crucial in making decision in wan-modes.
 
 ### Ethernet Manager
-The copper Ethernet SFP presence is announced to the ethernet manager. The ethernet manager instantiates (init or runtine) an Ethernet.Inferface.{i}. object upon the event.
+The copper Ethernet SFP presence is announced to the ethernet manager. The ethernet manager instantiates (init or runtine) an Ethernet.Interface.{i}. object upon the event.
 
 ## On Startup
 SFP Manager Main starts the discovery timer in discovery mod, which periodically checks for change of state in SFP (present, remove, rx-los).

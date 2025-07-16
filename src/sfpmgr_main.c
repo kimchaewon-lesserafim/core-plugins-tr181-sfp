@@ -243,6 +243,7 @@ int _sfpmgr_main(int reason,
         SAH_TRACEZ_INFO(ME, "Initialization completed: retval = %d\n", retval);
         break;
     case AMXO_STOP:
+        discovery_stop();
         free_cage();
         SAH_TRACEZ_INFO(ME, "STOP event received\n");
         app.dm = NULL;

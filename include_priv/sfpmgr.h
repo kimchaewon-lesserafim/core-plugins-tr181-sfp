@@ -95,12 +95,13 @@
 #define MAX_BUFFER_SIZE  128
 
 /* Object paths in data model */
-#define SFP_CAGE_INDEX_PATH                     "SFPs.Cage.%d."
-#define SFP_CAGE_INDEX_XCVR_PATH                "SFPs.Cage.%d.SFP.Transceiver."
-#define SFP_CAGE_INDEX_XCVR_THRESHOLDS_PATH     "SFPs.Cage.%d.SFP.Transceiver.Thresholds."
-#define SFP_CAGE_INDEX_XCVR_WARNINGS_PATH       "SFPs.Cage.%d.SFP.Transceiver.Warnings."
-#define SFP_CAGE_INDEX_XCVR_ALARMS_PATH         "SFPs.Cage.%d.SFP.Transceiver.Alarms."
-#define SFP_CAGE_INDEX_XCVR_STATUS_PATH         "SFPs.Cage.%d.SFP.Transceiver.Status."
+#define SFPS_PATH                    "SFPs."
+#define SFP_CAGE_PATH                "SFPs.SFPCage.%d."
+#define SFP_XCVR_PATH                "SFPs.Mgmt.SFF8472.%d.Transceiver."
+#define SFP_XCVR_THRESHOLDS_PATH     "SFPs.Mgmt.SFF8472.%d.Transceiver.Thresholds."
+#define SFP_XCVR_WARNINGS_PATH       "SFPs.Mgmt.SFF8472.%d.Transceiver.Warnings."
+#define SFP_XCVR_ALARMS_PATH         "SFPs.Mgmt.SFF8472.%d.Transceiver.Alarms."
+#define SFP_XCVR_STATUS_PATH         "SFPs.Mgmt.SFF8472.%d.Transceiver.Status."
 
 #define MAX_IFNAME_LEN  32
 
@@ -120,7 +121,7 @@ typedef struct {
     int sfp_cage_id;                                    /* number of the cage inserted */
     bool rx_los;                                        /* rs los condition */
     bool sfp_tx_en;                                     /* is Tx Enabled by provisioning? */
-    sfp_types_e sfp_type;                               /*  Eth, gpon, xgpon, AE */
+    sfp_types_e sfp_type;                               /*  Eth, gpon, xgpon */
     amxc_var_t key_value_pair;                          /* hash value of SFP MSA info */
 } sfp_info_t;
 
@@ -130,6 +131,7 @@ int sfpmgr_object_update (amxd_object_t* cage_object, amxd_object_t* sfp_object)
 int discover_cage(void);
 int get_max_cage(void);
 void set_max_cage(size_t maxcage);
+int discovery_stop(void);
 
 /* transfer of info from hash to ethtool structure */
 int sfpmgr_update_warning_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param);
@@ -138,15 +140,15 @@ int sfpmgr_update_status_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp
 int sfpmgr_update_threshold_structure(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param);
 void update_dmc_sff8472_params (sfp_ethtool_t* sfp_ethtool_param);
 int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param);
-int sfpmgr_update_dynamic_params(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_param);
-int sfpmgr_update_static_params(amxd_object_t* sfp_object, sfp_ethtool_t* sfp_param);
+int sfpmgr_update_dynamic_params(amxd_object_t* cage_object, amxd_object_t* sfp_object, sfp_ethtool_t* sfp_param);
+int sfpmgr_update_static_params(amxd_object_t* cage_object, amxd_object_t* sfp_object, sfp_ethtool_t* sfp_param);
 int sfpmgr_get_category (sfp_types_e sfp_type, char* sfp_category);
 int populate_sfp_info(amxd_object_t* cage_object, amxd_object_t* sfp_object);
 int sfpmgr_sfp_inserted (amxc_var_t* args);
 int sfpmgr_sfp_removed (amxc_var_t* args);
 int sfpmgr_sfp_rxlos (amxc_var_t* args);
 int sfpmgr_sfp_rxlos_cleared (amxc_var_t* args);
-int sfpmgr_cage_info_update(amxc_var_t* args);
+int sfpmgr_cage_info_update(amxc_var_t* args, sfp_cage_t* sfp_cage_info);
 void free_cage(void);
 
 /* helper routines */
@@ -165,9 +167,7 @@ void sfpmgr_poll_sfp (amxp_timer_t* timer, void* priv);
 
 /* get sfp info for the particular cage index */
 sfp_cage_t* get_sfp_cage_info (int32_t cage_index);
-sfp_cage_t* get_sfp_cage_info_trans (int32_t cage_index);
-sfp_cage_t* get_sfp_cage_info_optical (int32_t cage_index);
-
+sfp_info_t* get_sfp_cage_info_trans (int32_t cage_index);
 
 
 #endif // __SFPMGR_H__

@@ -52,11 +52,15 @@
 **
 ****************************************************************************/
 %populate {
-    object SFPs.Cage {
-        instance add(0, "");
+    object SFPs.SFPCage {
+        instance add(Alias = "cpe-sfp-1", Name = "sfp-1", SFPReference = "Device.SFPs.Mgmt.SFF8472.1.", MgmtInterface = "SFF-8472");
+    }
+
+    object SFPs.Mgmt.SFF8472 {
+        instance add(Alias = "cpe-sfp-1", Name = "sfp-1");
     }
 
     object Optical.Interface {
-        instance add (0, Alias = "cpe-optical-if-1");
+        instance add (Alias = "cpe-sfp-1", Name = "sfp-1", SFPReferenceList = "Device.SFPs.SFPCage.1.");
     }
 }

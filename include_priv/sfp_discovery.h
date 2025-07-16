@@ -74,7 +74,7 @@ typedef struct sfp_discovery_timer_data {
 void discover_insert_action (sfp_cage_t* cage_info, bool inserted);
 void discover_rxlos_clear (sfp_cage_t* cage_info, bool cleared);
 int discover_state_functions (sfp_cage_t* cage_info, int prev_state);
-int discover_detect_sfp (bool* present, bool* rx_los, sfp_types_e* sfp_type, char* ifName);
+int discover_detect_sfp (bool* present, bool* rx_los, sfp_types_e* sfp_type, sfp_attach_type_e* attach_type, char* ifName);
 int detect_sfp_rx_los (int file, bool* rx_los);
 void discover_update_cage_state (sfp_cage_t* cage_info, bool sfp_present, bool sfp_rx_los);
 
