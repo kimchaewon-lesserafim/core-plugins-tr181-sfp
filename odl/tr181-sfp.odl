@@ -79,6 +79,11 @@
 
     populate-behavior.duplicate-instance = update;
     defaults_file = "tr181-sfp_defaults.odl";
+
+   tr181-sfp = {
+        mod-dir = "/usr/lib/amx/${name}/modules",
+        external-mod-dir = "/usr/lib/amx/modules"
+    };
 }
 
 import "mod-dmstats.so";

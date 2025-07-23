@@ -92,6 +92,12 @@
 #include "sfpmgr_common.h"
 #include "sfpmgr_ethtoolif.h"
 
+// Name of the module namespace that you want to use to execute the functions
+#define MOD_SFP_TYPE "sfp-type-ctrl"
+
+/* Define the name of the module to be used when the controllers fail to load */
+#define DEFAULT_MOD_SFP_TYPE_NAME "mod-sfp-type"
+
 #define MAX_BUFFER_SIZE  128
 
 /* Object paths in data model */

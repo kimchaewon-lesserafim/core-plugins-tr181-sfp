@@ -89,10 +89,12 @@ typedef struct _sfp_app {
     amxb_bus_ctx_t* bus_ctx;
     amxd_dm_t* dm;
     amxo_parser_t* parser;
+    bool mods_are_loaded;
 } sfp_app_t;
 
 amxd_dm_t* sfp_get_dm(void);
 amxo_parser_t* sfp_get_parser(void);
+bool sfp_mods_are_loaded(void);
 void sfp_set_dm_parser(amxd_dm_t* dm, amxo_parser_t* parser);
 int _sfpmgr_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
 

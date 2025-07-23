@@ -63,7 +63,26 @@
      * [SFF-8024] and [SFF-8472]. This data model is extensible to support new
      * SFP management protocol standards in the future.
      */
-    %read-only object SFPs {
+    %persistent %read-only object SFPs {
+        /**
+        * Only SFPs modules that are added to this comma separated list can be configured
+        * in the SFPsController parameter under SFPs.
+        * The name used should be the name of the so file without the extension.
+        *
+        * @version 1.0
+        */
+        %protected %read-only csv_string SupportedControllers = "";
+
+        /**
+        * Configures the module that should be used to apply this SFPs DataModel
+        * can only be one of the supported controllers configured in SFPs.SupportedControllers
+        *
+        * @version 1.0
+        */
+        %persistent %protected string SFPsController = "" {
+            on action validate call check_is_empty_or_in "SFPs.SupportedControllers";
+        }
+
         /**
          * SFP cage.
          *

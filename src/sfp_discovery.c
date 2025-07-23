@@ -67,11 +67,6 @@
 #include "sfp_discovery.h"
 #include "optical_if.h"
 
-#define BUFFER_SIZE 50
-#define EEPROM_SCRIPT_PATH  "/bin/sh /lib/sfp/get_eeprom_info.sh"
-#define RXLOS_SCRIPT_PATH "/bin/sh /lib/sfp/get_rxlos.sh"
-
-
 static amxc_llist_t sfp_cage_list;
 
 static amxp_timer_t* s_timer_discovery = NULL;
@@ -79,8 +74,6 @@ static sfp_discovery_timer_data_t* s_timer_data = NULL;
 
 static void populate_args (amxc_var_t* args, int index, sfp_cage_t* cage_info);
 static void discovery_timeout_handle (amxp_timer_t* timer, void* priv);
-static int get_buffer_values(long* buffer_0_decimal, long* buffer_3_decimal, long* buffer_6_decimal, long* buffer_12_decimal, char* buffer_36, char* ifname);
-int read_rxlos(char* output_buffer, size_t buffer_size, char* ifname);
 int get_number_of_cages(void);
 int populate_cage(int cage_index, sfp_cage_t* cage_info);
 
@@ -152,6 +145,50 @@ static int discover_update_cage_property (int cage_index, sfp_cage_t* cage_info)
     amxc_var_clean(&ret);
 
     return SFPMGR_SUCCESS;
+}
+
+/**
+ * @brief Returns the selected SFPs controller.
+ *
+ * @return Returns name of the current SFPs controller.
+ */
+static const char* get_sfps_ctrl(void) {
+    amxd_object_t* sfps_obj = amxd_dm_findf(sfp_get_dm(), SFPS_PATH);
+    const amxc_var_t* sfps_ctrl = amxd_object_get_param_value(sfps_obj, "SFPsController");
+
+    const char* sfps_ctrl_name = NULL;
+
+    if(sfp_mods_are_loaded()) {
+        sfps_ctrl_name = GET_CHAR(sfps_ctrl, NULL);
+    } else {
+        sfps_ctrl_name = DEFAULT_MOD_SFP_TYPE_NAME;
+    }
+
+    return sfps_ctrl_name;
+}
+
+/**
+ * @brief Execute an SFPs controller function
+ *
+ * @param[in] function The name of the function.
+ * @param[in] data  Input parameters passed to the function.
+ * @param[out] ret  Output parameters returned by the function.
+ *
+ * @return Returns a status code (-1 on failure, 0 on success).
+ */
+static int mod_sfps_execute_function(const char* function, amxc_var_t* data, amxc_var_t* ret) {
+    const char* sfps_ctrl = NULL;
+    int rv = SFPMGR_INVALID;
+
+    when_str_empty(function, exit);
+
+    sfps_ctrl = get_sfps_ctrl();
+    SAH_TRACEZ_INFO(ME, "%s -> call implementation (controller = '%s')", function, sfps_ctrl);
+    rv = amxm_execute_function(sfps_ctrl, MOD_SFP_TYPE, function, data, ret);
+    when_failed_trace(rv, exit, ERROR, "amxm_execute_function failed");
+
+exit:
+    return rv;
 }
 
 /**
@@ -440,59 +477,29 @@ void discover_rxlos_clear (sfp_cage_t* cage_info, bool cleared) {
  * @return Returns `true` if detection was successful, `false` otherwise.
  */
 int discover_detect_sfp (bool* present, bool* rx_los, sfp_types_e* sfp_type, sfp_attach_type_e* attach_type, char* ifName) {
-    /* current implementation seems to be always working on one i2c bus
-     * in future have to extend to work on more than one */
-    long buffer_0, buffer_3, buffer_6;
-    long br_nominal_value = 0;
-    char buffer_36[BUFFER_SIZE] = {0};
+    int retval = SFPMGR_INVALID;
+    amxc_var_t data;
+    amxc_var_t ret;
 
-    int retval = get_buffer_values(&buffer_0, &buffer_3, &buffer_6, &br_nominal_value, buffer_36, ifName);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&ret, AMXC_VAR_ID_HTABLE);
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &data, "InterfaceName", ifName);
 
-    if(retval != SFPMGR_SUCCESS) {
-        SAH_TRACEZ_ERROR(ME, "Failed to get ethtool buffer values");
-        return SFPMGR_INVALID;
-    }
+    retval = mod_sfps_execute_function("sfptype-poll", &data, &ret);
+    when_failed(retval, exit);
 
-    SAH_TRACEZ_INFO(ME, "offset values %ld %ld %ld %ld %s %s", buffer_0, buffer_3, buffer_6, br_nominal_value, buffer_36, ifName);
-    *sfp_type = SFP_UNSUPPORTED;
-    *attach_type = SFP_ATTACH_TYPE_SFP;
+    *present = GET_BOOL(&ret, "Present");
+    *rx_los = GET_BOOL(&ret, "RxLoss");
+    *sfp_type = GET_UINT32(&ret, "SFPType");
+    *attach_type = GET_UINT32(&ret, "AttachType");
 
-    if(buffer_0 == 0) {
-        *present = false;
-        *rx_los = true;
-    } else {
-        *present = true;
-        char state_output[10];
-        int result = read_rxlos(state_output, sizeof(state_output), ifName);
-        *rx_los = true;
+exit:
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
 
-        if((buffer_0 == 2) || (buffer_0 == 7)) {
-            *attach_type = SFP_ATTACH_TYPE_SFF;
-        }
-
-        if(result == SFPMGR_SUCCESS) {
-            if(strcmp(state_output, "UP\n") == 0) {
-                *rx_los = false;
-            }
-        } else {
-            SAH_TRACEZ_ERROR(ME, "Failed to read rx_los value");
-            return SFPMGR_INVALID;
-        }
-
-        if(((buffer_3 & 0xF0) != 0) || ((buffer_6 & 0xF3) != 0)) {
-            *sfp_type = SFP_OPTICAL_ETHERNET;
-        } else if((buffer_6 & 0xC) != 0) {
-            *sfp_type = SFP_ELECTRICAL_ETHERNET;
-        } else {
-            if((br_nominal_value >= 12) && (br_nominal_value <= 25)) {
-                *sfp_type = SFP_GPON;
-            } else if(br_nominal_value >= 80) {
-                *sfp_type = SFP_XGSPON;
-            }
-        }
-        SAH_TRACEZ_INFO(ME, "discover_detect_sfp sfp_type %d attach_type %d", *sfp_type, *attach_type);
-    }
-    return SFPMGR_SUCCESS;
+    return retval;
 }
 
 /**
@@ -504,106 +511,6 @@ int discovery_stop (void) {
     amxp_timer_delete(&s_timer_discovery);
     free(s_timer_data);
     s_timer_data = NULL;
-    return SFPMGR_SUCCESS;
-}
-
-/**
- * @brief Executes a script to retrieve and parse buffer values.
- *
- * This function runs a script using the provided interface name (`ifname`),
- * retrieves its output, and stores parts of it in the provided buffers.
- *
- * @param[out] buffer_0_decimal buffer value used to determine sfp is present or not
- * @param[out] buffer_3_decimal buffer value to determine sfp type
- * @param[out] buffer_6_decimal buffer value to determine sfp type
- * @param[out] buffer_12_decimal buffer value for br nominal value
- * @param[out] buffer_36 buffer value to determine copper sfp type
- * @param[in]  ifname The interface name passed to the script.
- *
- * @return SFPMGR_SUCCESS on success, SFPMGR_INVALID if an error occurred.
- */
-static int get_buffer_values(long* buffer_0_decimal, long* buffer_3_decimal, long* buffer_6_decimal, long* buffer_12_decimal, char* buffer_36, char* ifname) {
-    FILE* fp;
-    char output[BUFFER_SIZE * 5];
-    char buffer_0[BUFFER_SIZE];
-    char buffer_3[BUFFER_SIZE];
-    char buffer_6[BUFFER_SIZE];
-    char buffer_12[BUFFER_SIZE];
-    char script[BUFFER_SIZE];
-    int status;
-
-    // Construct the script path
-    snprintf(script, sizeof(script), "%s %s", EEPROM_SCRIPT_PATH, ifname);
-
-    SAH_TRACEZ_INFO(ME, "script path with ifname %s", script);
-
-    // Open the script for reading
-    fp = popen(script, "r");
-    if(fp == NULL) {
-        SAH_TRACEZ_ERROR(ME, "popen failed for %s", script);
-        return SFPMGR_INVALID;
-    }
-
-    // Read the output of the script
-    if(fgets(output, sizeof(output), fp) == NULL) {
-        SAH_TRACEZ_ERROR(ME, "Failed to read output from script or script returned no output.");
-        pclose(fp);
-        return SFPMGR_INVALID;
-    }
-
-    // Check the exit status of the script
-    status = pclose(fp);
-    if(status != 0) {
-        SAH_TRACEZ_ERROR(ME, "Script failed with status code %d", status);
-        return SFPMGR_INVALID;
-    }
-
-    if(sscanf(output, "%s %s %s %s %s", buffer_0, buffer_3, buffer_6, buffer_12, buffer_36) != 5) {
-        SAH_TRACEZ_ERROR(ME, "Failed to extract values from the script output.");
-        return SFPMGR_INVALID;
-    }
-
-    *buffer_0_decimal = strtol(buffer_0, NULL, 16);   // Convert buffer_0 to decimal
-    *buffer_3_decimal = strtol(buffer_3, NULL, 16);   // Convert buffer_3 to decimal
-    *buffer_6_decimal = strtol(buffer_6, NULL, 16);   // Convert buffer_6 to decimal
-    *buffer_12_decimal = strtol(buffer_12, NULL, 16); // Convert buffer_12 to decimal
-
-    return SFPMGR_SUCCESS;                            // Return success if everything went fine
-}
-
-/**
- * @brief Reads the RX LOS (Loss of Signal) status for a given interface.
- *
- * This function executes a script to retrieve the RX LOS status for the specified
- * interface and stores the result in the provided buffer.
- *
- * @param[out] output_buffer The buffer to store the script's output.
- * @param[in] buffer_size The size of the output buffer.
- * @param[in] ifname The name of the interface.
- *
- * @return 0 on success, -1 on failure.
- */
-int read_rxlos(char* output_buffer, size_t buffer_size, char* ifname) {
-    FILE* fp;
-    char script[BUFFER_SIZE];
-
-    snprintf(script, sizeof(script), "%s %s", RXLOS_SCRIPT_PATH, ifname);
-
-    // Call the shell script using popen() to capture its output
-    fp = popen(script, "r");
-    if(fp == NULL) {
-        SAH_TRACEZ_ERROR(ME, "popen failed for %s", script);
-        return SFPMGR_INVALID;
-    }
-
-    // Read the output from the script and store it in the provided buffer
-    if(fgets(output_buffer, buffer_size, fp) == NULL) {
-        SAH_TRACEZ_ERROR(ME, "Failed to read output buffer");
-        pclose(fp);
-        return SFPMGR_INVALID;
-    }
-
-    pclose(fp);  // Close the file pointer
     return SFPMGR_SUCCESS;
 }
 

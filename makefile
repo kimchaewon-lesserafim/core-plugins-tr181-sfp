@@ -22,11 +22,13 @@ endef
 all:
 	$(MAKE) -C src all
 	$(MAKE) -C odl all
+	$(MAKE) -C mod-sfp-type/src all
 
 clean:
 	$(MAKE) -C src clean
 	$(MAKE) -C odl clean
 	$(MAKE) -C test clean
+	$(MAKE) -C mod-sfp-type/src clean
 
 install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
@@ -37,6 +39,7 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl.uc $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl.uc
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(DEST)/etc/amx/tr181-device/extensions/01_device-x_prpl-com_sfp_mapping.odl
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
+	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/mod-sfp-type.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-sfp-type.so
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(DEST)$(INITDIR)/$(COMPONENT)
@@ -52,6 +55,7 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl.uc $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl.uc
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(PKGDIR)/etc/amx/tr181-device/extensions/01_device-x_prpl-com_sfp_mapping.odl
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
+	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/mod-sfp-type.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-sfp-type.so
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
 	rm -f $(PKGDIR)$(BINDIR)/$(COMPONENT)
 	ln -sfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/$(COMPONENT)

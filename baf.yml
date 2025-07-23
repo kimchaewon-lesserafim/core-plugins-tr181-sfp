@@ -29,10 +29,12 @@ makefiles:
   compile:
     - directory: "src"
     - directory: "odl"
+    - directory: "mod-sfp-type/src"
   clean:
     - directory: "src"
     - directory: "odl"
     - directory: "test"
+    - directory: "mod-sfp-type/src"
   test:
     - directory: "test"
       target: "run"
@@ -63,6 +65,10 @@ artifacts:
     permissions: "0644"
   - source: "output/$(MACHINE)/$(COMPONENT).so"
     destination: "/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so"
+    permissions: "0755"
+    version: False
+  - source: "output/$(MACHINE)/mod-sfp-type.so"
+    destination: "/usr/lib/amx/$(COMPONENT)/modules/mod-sfp-type.so"
     permissions: "0755"
     version: False
   - source: "$(BINDIR)/amxrt"

@@ -88,6 +88,10 @@ amxo_parser_t* sfp_get_parser(void) {
     return app.parser;
 }
 
+bool sfp_mods_are_loaded(void) {
+    return app.mods_are_loaded;
+}
+
 void sfp_set_dm_parser(amxd_dm_t* dm, amxo_parser_t* parser) {
     app.dm = dm;
     app.parser = parser;
@@ -210,6 +214,59 @@ exit:
 }
 
 /**
+ * @brief Loads SFPs controller.
+ *
+ * @return int 0 on success, non-zero on failure.
+ */
+static int sfpmgr_load_controllers(void) {
+    int rv = -1;
+    amxd_object_t* sfps_obj = amxd_dm_findf(app.dm, SFPS_PATH);
+    const amxc_var_t* controllers = amxd_object_get_param_value(sfps_obj,
+                                                                "SupportedControllers");
+    amxc_var_t lcontrollers;
+    amxm_shared_object_t* so = NULL;
+    amxc_string_t mod_path;
+
+    amxc_var_init(&lcontrollers);
+    amxc_string_init(&mod_path, 0);
+    app.mods_are_loaded = false;
+
+    when_null_trace(controllers, exit, ERROR, "SupportedControllers not found");
+    when_null_trace(app.parser, exit, ERROR, "Parser not initialized");
+
+    const char* mod_dir = GETP_CHAR(&app.parser->config, "tr181-sfp.mod-dir");
+    const char* external_mod_dir = GETP_CHAR(&app.parser->config,
+                                             "tr181-sfp.external-mod-dir");
+
+    amxc_var_convert(&lcontrollers, controllers, AMXC_VAR_ID_LIST);
+    amxc_var_for_each(controller, &lcontrollers) {
+        const char* name = GET_CHAR(controller, NULL);
+        amxc_string_setf(&mod_path, "%s/%s.so", external_mod_dir, name);
+        SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)", name, amxc_string_get(&mod_path, 0));
+        rv = amxm_so_open(&so, name, amxc_string_get(&mod_path, 0));
+        SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", name, rv ? "failed" : "successful");
+        when_failed_trace(rv, load_default, ERROR, "Failed to load controller %s, default module will be used", name);
+        app.mods_are_loaded = true;
+    }
+
+    when_true(app.mods_are_loaded, exit);
+
+load_default:
+    app.mods_are_loaded = false;
+    amxc_string_setf(&mod_path, "%s/%s.so", mod_dir, DEFAULT_MOD_SFP_TYPE_NAME);
+    SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)",
+                    DEFAULT_MOD_SFP_TYPE_NAME,
+                    amxc_string_get(&mod_path, 0));
+    rv = amxm_so_open(&so, DEFAULT_MOD_SFP_TYPE_NAME, amxc_string_get(&mod_path, 0));
+    when_failed_trace(rv, exit, ERROR, "Failed to load default module, tr181-sfp will not be started");
+
+exit:
+    amxc_string_clean(&mod_path);
+    amxc_var_clean(&lcontrollers);
+    return rv;
+}
+
+/**
  * @brief Main function for managing SFP operations.
  *
  * Handles the start and stop operations of the SFP manager, initializing resources,
@@ -236,10 +293,10 @@ int _sfpmgr_main(int reason,
     case AMXO_START:
         SAH_TRACEZ_INFO(ME, "START event received\n");
         sfp_set_dm_parser(dm, parser);
+        retval = sfpmgr_load_controllers();
+        when_failed(retval, exit);
         retval = sfpmgr_timer_init(reason);
-        if(retval != 0) {
-            goto exit;     // Jump to exit label on failure
-        }
+        when_failed(retval, exit);
         SAH_TRACEZ_INFO(ME, "Initialization completed: retval = %d\n", retval);
         break;
     case AMXO_STOP:
