@@ -103,6 +103,8 @@ dependencies:
       min: "*"
     - name: "libsahtrace"
       min: "*"
+    - name: "libnetmodel"
+      min: "*"
     - name: "ethtool"
       min: "*"
       
@@ -113,6 +115,9 @@ dependencies:
     - name: "libamxm"
     - name: "libamxo"
     - name: "libsahtrace"
+    - name: "libnetmodel"
+    - name: "mod-dmstats"
+    - name: "mod-netmodel"
     - name: "ethtool"
 
 doc:
