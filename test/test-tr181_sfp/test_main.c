@@ -112,6 +112,10 @@ static int test_tr181_sfp_setup(UNUSED void** state) {
     amxp_signal_t* signal = NULL;
     amxb_bus_ctx_t* bus_ctx = NULL;
 
+    sahTraceOpen("sfptest", 0);
+    sahTraceSetLevel(500);
+    sahTraceAddZone(500, "sfpmgr");
+
     assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
     assert_int_equal(amxo_parser_init(&parser), 0);
     assert_int_equal(test_register_dummy_be(), 0);
