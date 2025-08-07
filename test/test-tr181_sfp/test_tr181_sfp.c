@@ -205,15 +205,17 @@ void validate_sfp_info(int sfp_type) {
     char ethtool_output[MAX_PATH_SIZE] = {0};
     char file_path[PATH_SIZE];
     FILE* fp;
+    amxc_string_t file_path_str;
+    amxc_string_init(&file_path_str, 0);
 
     snprintf(file_path, sizeof(file_path), "../test-tr181_sfp/test_data/%s_test_data/%s_ethtool_data.txt", sfp_category, sfp_category);
+    amxc_string_setf(&file_path_str, "%s", file_path);
+    amxc_string_replace(&file_path_str, " ", "_", 2);
+    const char* const file_path_cstr = amxc_string_get(&file_path_str, 0);
 
+    fp = fopen(file_path_cstr, "r");
+    assert_non_null(fp);
 
-    fp = fopen(file_path, "r");
-
-    if(fp == NULL) {
-        return;
-    }
     /* update info */
     while(fgets(ethtool_output, sizeof(ethtool_output), fp) != NULL) {
         char* key;
@@ -244,7 +246,7 @@ void validate_sfp_info(int sfp_type) {
     validate_sfp(sfp_category);
     amxc_var_clean(&sfp_info->key_value_pair);
     free(sfp_param);
-
+    amxc_string_clean(&file_path_str);
 }
 
 void test_sfp_rxlos(UNUSED void** state) {
@@ -325,6 +327,20 @@ void test_sfp_remove(UNUSED void** state) {
     amxc_var_clean(&args);
 }
 
+/**
+ * Call read_json_from_file() on `fname` after changing spaces to underscores.
+ */
+static amxc_var_t* read_json_from_file_wrapper(const char* fname) {
+    amxc_string_t path;
+    amxc_string_init(&path, 0);
+    amxc_string_setf(&path, "%s", fname);
+    amxc_string_replace(&path, " ", "_", 2);
+    const char* const path_cstr = amxc_string_get(&path, 0);
+    amxc_var_t* const result = read_json_from_file(path_cstr);
+    amxc_string_clean(&path);
+    return result;
+}
+
 void validate_sfp(const char sfp_category[]) {
 
     amxc_var_t dm_params;
@@ -340,7 +356,7 @@ void validate_sfp(const char sfp_category[]) {
     amxd_object_get_params(sfp_trans_object, &dm_params, amxd_dm_access_public);
     amxc_var_dump(&dm_params, STDOUT_FILENO);
     snprintf(file_path, sizeof(file_path), "test_data/%s_test_data/%s_dm_transceiver.json", sfp_category, sfp_category);
-    expected_data = read_json_from_file(file_path);
+    expected_data = read_json_from_file_wrapper(file_path);
     rv = amxc_var_compare(&dm_params, expected_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -353,7 +369,7 @@ void validate_sfp(const char sfp_category[]) {
     amxd_object_get_params(sfp_threshold_object, &dm_params, amxd_dm_access_public);
     amxc_var_dump(&dm_params, STDOUT_FILENO);
     snprintf(file_path, sizeof(file_path), "test_data/%s_test_data/%s_dm_threshold.json", sfp_category, sfp_category);
-    expected_data = read_json_from_file(file_path);
+    expected_data = read_json_from_file_wrapper(file_path);
     rv = amxc_var_compare(&dm_params, expected_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -366,7 +382,7 @@ void validate_sfp(const char sfp_category[]) {
     amxd_object_get_params(sfp_warn_object, &dm_params, amxd_dm_access_public);
     amxc_var_dump(&dm_params, STDOUT_FILENO);
     snprintf(file_path, sizeof(file_path), "test_data/%s_test_data/%s_dm_warning.json", sfp_category, sfp_category);
-    expected_data = read_json_from_file(file_path);
+    expected_data = read_json_from_file_wrapper(file_path);
     rv = amxc_var_compare(&dm_params, expected_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -379,7 +395,7 @@ void validate_sfp(const char sfp_category[]) {
     amxd_object_get_params(sfp_alarm_object, &dm_params, amxd_dm_access_public);
     amxc_var_dump(&dm_params, STDOUT_FILENO);
     snprintf(file_path, sizeof(file_path), "test_data/%s_test_data/%s_dm_alarm.json", sfp_category, sfp_category);
-    expected_data = read_json_from_file(file_path);
+    expected_data = read_json_from_file_wrapper(file_path);
     rv = amxc_var_compare(&dm_params, expected_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -392,7 +408,7 @@ void validate_sfp(const char sfp_category[]) {
     amxd_object_get_params(cage_status_object, &dm_params, amxd_dm_access_public);
     amxc_var_dump(&dm_params, STDOUT_FILENO);
     snprintf(file_path, sizeof(file_path), "test_data/%s_test_data/%s_dm_status.json", sfp_category, sfp_category);
-    expected_data = read_json_from_file(file_path);
+    expected_data = read_json_from_file_wrapper(file_path);
     rv = amxc_var_compare(&dm_params, expected_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -418,7 +434,7 @@ void validate_sfp_removal(int sfp_type) {
     amxd_object_get_params(sfp_trans_object, &dm_params, amxd_dm_access_public);
     amxc_var_dump(&dm_params, STDOUT_FILENO);
     snprintf(file_path, sizeof(file_path), "test_data/%s_test_data/%s_dm_removal_transceiver.json", sfp_category, sfp_category);
-    expected_data = read_json_from_file(file_path);
+    expected_data = read_json_from_file_wrapper(file_path);
     rv = amxc_var_compare(&dm_params, expected_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -431,7 +447,7 @@ void validate_sfp_removal(int sfp_type) {
     amxd_object_get_params(sfp_threshold_object, &dm_params, amxd_dm_access_public);
     amxc_var_dump(&dm_params, STDOUT_FILENO);
     snprintf(file_path, sizeof(file_path), "test_data/%s_test_data/%s_dm_removal_threshold.json", sfp_category, sfp_category);
-    expected_data = read_json_from_file(file_path);
+    expected_data = read_json_from_file_wrapper(file_path);
     rv = amxc_var_compare(&dm_params, expected_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -444,7 +460,7 @@ void validate_sfp_removal(int sfp_type) {
     amxd_object_get_params(sfp_warn_object, &dm_params, amxd_dm_access_public);
     amxc_var_dump(&dm_params, STDOUT_FILENO);
     snprintf(file_path, sizeof(file_path), "test_data/%s_test_data/%s_dm_removal_warning.json", sfp_category, sfp_category);
-    expected_data = read_json_from_file(file_path);
+    expected_data = read_json_from_file_wrapper(file_path);
     amxc_var_compare(&dm_params, expected_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -457,7 +473,7 @@ void validate_sfp_removal(int sfp_type) {
     amxd_object_get_params(sfp_alarm_object, &dm_params, amxd_dm_access_public);
     amxc_var_dump(&dm_params, STDOUT_FILENO);
     snprintf(file_path, sizeof(file_path), "test_data/%s_test_data/%s_dm_removal_alarm.json", sfp_category, sfp_category);
-    expected_data = read_json_from_file(file_path);
+    expected_data = read_json_from_file_wrapper(file_path);
     rv = amxc_var_compare(&dm_params, expected_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
@@ -470,7 +486,7 @@ void validate_sfp_removal(int sfp_type) {
     amxd_object_get_params(cage_status_object, &dm_params, amxd_dm_access_public);
     amxc_var_dump(&dm_params, STDOUT_FILENO);
     snprintf(file_path, sizeof(file_path), "test_data/%s_test_data/%s_dm_removal_status.json", sfp_category, sfp_category);
-    expected_data = read_json_from_file(file_path);
+    expected_data = read_json_from_file_wrapper(file_path);
     rv = amxc_var_compare(&dm_params, expected_data, &result);
     assert_int_equal(rv, 0);
     assert_int_equal(result, 0);
