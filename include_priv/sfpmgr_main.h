@@ -85,7 +85,6 @@
 #define STATE_MAX_LENGTH     16
 
 typedef struct _sfp_app {
-    amxb_bus_ctx_t* bus_ctx;
     amxd_dm_t* dm;
     amxo_parser_t* parser;
     bool mods_are_loaded;
