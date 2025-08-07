@@ -54,8 +54,6 @@
 #include "sfpmgr.h"
 #include "optical_if.h"
 
-amxm_module_t* mod = NULL;
-
 /**
  * @brief Handles the insertion of an SFP (Small Form-factor Pluggable) device.
  *

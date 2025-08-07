@@ -59,7 +59,6 @@ static amxp_timer_t* init_timer = NULL;
 static amxp_timer_t* discovery_timer = NULL;
 static sfp_app_t app;
 amxm_shared_object_t* so_load_controllers_discovery = NULL;
-extern amxm_module_t* mod;
 
 static int sfpmgr_discovery_start_timer (void);
 static void sfpmgr_start_discovery (amxp_timer_t* timer, void* priv);
