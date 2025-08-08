@@ -140,7 +140,6 @@ typedef struct sfp_ethtool_st {
     u_int8_t ext_id;              /* addr 1 */
     u_int8_t connector;           /* addr 2 */
     u_int8_t transceiver[32];     /* addr 3 - 10 */
-    u_int8_t transceiver_type[128];
     u_int8_t encoding;            /* addr 11 */
     u_int16_t br_nominal;         /* addr 12 */
     u_int8_t rate_id;             /* addr 13 */

@@ -450,10 +450,6 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
 
     when_null(sfp_info, exit);
 
-    /* setting default value for Transceiver type */
-    strncpy((char*) sfp_ethtool_param->transceiver_type, "Unavailable", sizeof(sfp_ethtool_param->transceiver_type) - 1);
-    sfp_ethtool_param->transceiver_type[sizeof(sfp_ethtool_param->transceiver_type) - 1] = '\0';
-
     when_false_trace(amxc_var_type_of(&(sfp_info->key_value_pair)) == AMXC_VAR_ID_HTABLE, exit, ERROR, "Wrong variant type");
 
     amxc_var_for_each(item, &(sfp_info->key_value_pair)) {
@@ -490,18 +486,6 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
                      "%02x%02x%02x%02x%02x%02x%02x%02x%02x",
                      codes[0], codes[1], codes[2], codes[3],
                      codes[4], codes[5], codes[6], codes[7], codes[8]);
-        } else if(strstr(key, "Transceiver type") != NULL) {
-            if(value != NULL) {
-                const char* transceiver_type_pos = strstr(value, "Ethernet:");
-                if(transceiver_type_pos != NULL) {
-                    /* Ethtool has ethernet word so  added logic to remove */
-                    transceiver_type_pos += strlen("Ethernet: ");
-                    strncpy((char*) sfp_ethtool_param->transceiver_type, transceiver_type_pos, sizeof(sfp_ethtool_param->transceiver_type) - 1);
-                }
-            } else {
-                strncpy((char*) sfp_ethtool_param->transceiver_type, "Unavailable", sizeof(sfp_ethtool_param->transceiver_type) - 1);
-            }
-            sfp_ethtool_param->transceiver_type[sizeof(sfp_ethtool_param->transceiver_type) - 1] = '\0';
         } else if(strstr(key, "Encoding") != NULL) {
             sscanf(value, "%hhx", &sfp_ethtool_param->encoding);
         } else if(strstr(key, "BR, Nominal") != NULL) {
