@@ -70,7 +70,6 @@
 static amxc_llist_t sfp_cage_list;
 
 static amxp_timer_t* s_timer_discovery = NULL;
-static sfp_discovery_timer_data_t* s_timer_data = NULL;
 
 static void populate_args (amxc_var_t* args, int index, sfp_cage_t* cage_info);
 static void discovery_timeout_handle (amxp_timer_t* timer, void* priv);
@@ -232,13 +231,7 @@ int discover_cage (void) {
         discover_update_cage_property(cage_count + 1, cage_info);
     }
 
-    s_timer_data = calloc(1, sizeof(sfp_discovery_timer_data_t));
-    if(!s_timer_data) {
-        SAH_TRACEZ_ERROR(ME, "Failed to allocate memory for timer data");
-        goto exit;
-    }
-
-    if(amxp_timer_new(&s_timer_discovery, discovery_timeout_handle, s_timer_data) != 0) {
+    if(amxp_timer_new(&s_timer_discovery, discovery_timeout_handle, NULL) != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to create timer to delivery complete callback");
         goto exit;
     }
@@ -506,8 +499,6 @@ exit:
  */
 int discovery_stop (void) {
     amxp_timer_delete(&s_timer_discovery);
-    free(s_timer_data);
-    s_timer_data = NULL;
     return SFPMGR_SUCCESS;
 }
 
