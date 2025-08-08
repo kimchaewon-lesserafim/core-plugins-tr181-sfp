@@ -184,7 +184,6 @@ static int sfptype_poll(UNUSED const char* function_name,
     bool present = false;
     bool rx_los = false;
     sfp_types_e sfp_type = SFP_UNSUPPORTED;
-    sfp_attach_type_e attach_type = SFP_ATTACH_TYPE_SFP;
     char state_output[10];
 
     when_null_trace(args, exit, ERROR, "Passed args is NULL");
@@ -209,10 +208,6 @@ static int sfptype_poll(UNUSED const char* function_name,
         present = true;
         rx_los = true;
 
-        if((buffer_0 == 2) || (buffer_0 == 7)) {
-            attach_type = SFP_ATTACH_TYPE_SFF;
-        }
-
         if(strcmp(state_output, "UP\n") == 0) {
             rx_los = false;
         }
@@ -228,13 +223,12 @@ static int sfptype_poll(UNUSED const char* function_name,
                 sfp_type = SFP_XGSPON;
             }
         }
-        SAH_TRACEZ_INFO(ME, "discover_detect_sfp sfp_type %d attach_type %d rx_los %s", sfp_type, attach_type, rx_los ? "true" : "false");
+        SAH_TRACEZ_INFO(ME, "discover_detect_sfp sfp_type %d rx_los %s", sfp_type, rx_los ? "true" : "false");
     }
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(bool, ret, "Present", present);
     amxc_var_add_key(bool, ret, "RxLoss", rx_los);
     amxc_var_add_key(uint32_t, ret, "SFPType", sfp_type);
-    amxc_var_add_key(uint32_t, ret, "AttachType", sfp_type);
 
 exit:
     return retval;

@@ -85,19 +85,10 @@ typedef enum sfp_discovery_state_t {
     SFP_STATE_RX_LOS_CLEARED,
 } sfp_discovery_state_e;
 
-/*
- * Cage attachment type
- */
-typedef enum sfp_attach_type_t {
-    SFP_ATTACH_TYPE_SFP = 0,
-    SFP_ATTACH_TYPE_SFF
-} sfp_attach_type_e;
-
 /* SFP Cage information */
 typedef struct sfp_cage_s {
     char ifName[MAX_IFNAME_LEN];                        /* ifname mapping to cage */
     int cage_id;                                        /* number of the cage */
-    sfp_attach_type_e attachType;                       /* SFP or SFF */
     sfp_discovery_state_e state;                        /* Remove, Insert, Rx Los */
     sfp_types_e sfp_type;                               /* Eth,gpon,xgspon */
     amxc_llist_it_t it;

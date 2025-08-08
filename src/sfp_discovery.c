@@ -105,7 +105,6 @@ static void populate_args (amxc_var_t* args, int index, sfp_cage_t* cage_info) {
         cstring_t ifName = amxd_object_get_value(cstring_t, sfp_cage_obj, "Name", NULL);
         amxc_var_add_key(int32_t, args, "Cage_Index", cage_number);
         amxc_var_add_key(cstring_t, args, "ifName", ifName);
-        amxc_var_add_key(int32_t, args, "attachType", cage_info->attachType);
         amxc_var_add_key(int32_t, args, "sfpType", cage_info->sfp_type);
         free(ifName);
     } else {
@@ -280,7 +279,7 @@ static void discovery_timeout_handle (UNUSED amxp_timer_t* timer, UNUSED void* p
                         cage_info->cage_id,
                         cage_info->ifName);
         rv = discover_detect_sfp(&sfp_present, &sfp_rx_los,
-                                 &cage_info->sfp_type, &cage_info->attachType, cage_info->ifName);
+                                 &cage_info->sfp_type, cage_info->ifName);
         if(rv == SFPMGR_SUCCESS) {
             SAH_TRACEZ_INFO(ME, "discovery processed in cage %d", cage_info->cage_id);
             discover_update_cage_state(cage_info, sfp_present, sfp_rx_los);
@@ -471,12 +470,11 @@ void discover_rxlos_clear (sfp_cage_t* cage_info, bool cleared) {
  * @param[out] present A pointer to a boolean indicating whether the SFP is present (`true`) or not (`false`).
  * @param[out] rx_los A pointer to a boolean indicating the status of the Rx Loss of Signal (`true` if there is LOS, `false` otherwise).
  * @param[out] sfp_type A pointer to an integer that will be set to the detected SFP type (e.g., `GPON`, etc.).
- * @param[out] attach_type A pointer to an integer that will be set to the detected attachment type (e.g., SFP).
  * @param[in] ifName The interface name associated with the SFP module, used to retrieve buffer values and check Rx LOS state.
  *
  * @return Returns `true` if detection was successful, `false` otherwise.
  */
-int discover_detect_sfp (bool* present, bool* rx_los, sfp_types_e* sfp_type, sfp_attach_type_e* attach_type, char* ifName) {
+int discover_detect_sfp (bool* present, bool* rx_los, sfp_types_e* sfp_type, char* ifName) {
     int retval = SFPMGR_INVALID;
     amxc_var_t data;
     amxc_var_t ret;
@@ -493,7 +491,6 @@ int discover_detect_sfp (bool* present, bool* rx_los, sfp_types_e* sfp_type, sfp
     *present = GET_BOOL(&ret, "Present");
     *rx_los = GET_BOOL(&ret, "RxLoss");
     *sfp_type = GET_UINT32(&ret, "SFPType");
-    *attach_type = GET_UINT32(&ret, "AttachType");
 
 exit:
     amxc_var_clean(&data);
@@ -557,7 +554,7 @@ void set_max_cage(size_t maxcage) {
  * @brief Fills the SFP cage information.
  *
  * This function retrieves cage details using the given index and populates the provided
- * `sfp_cage_t` structure with the cage's ID, interface name, and attachment type.
+ * `sfp_cage_t` structure with the cage's ID and interface name.
  *
  * @param cage_index The index of the SFP cage.
  * @param cage_info Pointer to the structure to store cage information.
