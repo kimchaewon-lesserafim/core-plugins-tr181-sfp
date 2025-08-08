@@ -147,7 +147,7 @@ typedef struct sfp_ethtool_st {
     u_int8_t id;                           /* addr 0 */
     u_int8_t ext_id;                       /* addr 1 */
     u_int8_t connector;                    /* addr 2 */
-    char transceiver[TRANSCEIVER_LEN + 1]; /* addr 3 - 10 */
+    char transceiver[TRANSCEIVER_LEN + 1]; /* addr 3 - 10 and addr 36 */
     u_int8_t encoding;                     /* addr 11 */
     u_int16_t br_nominal;                  /* addr 12 */
     u_int8_t rate_id;                      /* addr 13 */
@@ -158,12 +158,10 @@ typedef struct sfp_ethtool_st {
     u_int8_t len_OM4;                      /* addr 18 */
     u_int8_t len_OM3;                      /* addr 19 */
     char vendor_name[VENDOR_NAME_LEN + 1]; /* addr 20 - 35 */
-    u_int8_t reserved1;                    /* addr 36 */
     char vendor_oui[VENDOR_OUI_LEN + 1];   /* addr 37 - 39 */
     char vendor_rev[VENDOR_REV_LEN + 1];
     char vendor_pn[VENDOR_PN_LEN + 1];     /* addr 40 - 55 */
     u_int16_t wavelength;                  /* addr 60 - 61 */
-    u_int8_t reserved2;                    /* addr 62 */
     u_int8_t cc_base;                      /* addr 63 */
     u_int8_t options[2];                   /* addr 64 - 65 */
     u_int8_t br_max;                       /* addr 66 */
@@ -194,15 +192,12 @@ typedef struct sfp_ethtool_st {
     int16_t rx_power_low_alarm;
     int16_t rx_power_high_warning;
     int16_t rx_power_low_warning;
-    int16_t temperature;        /* alarm status begin; addr 96-97 */
+    int16_t temperature;        /* addr 96-97 */
     u_int16_t volt;             /* addr 98-99 */
     u_int16_t bias;             /* addr 100-101 */
     int16_t tx_power;           /* addr 102-103 */
     int16_t rx_power;           /* addr 104-105 */
-    u_int8_t reserved3[4];      /* addr 106-109 */
     u_int8_t option;            /* addr 110 */
-    u_int8_t reserved4;         /* addr 111 */
-    u_int8_t reserved5[2];      /* addr 114-115 */
     bool optcooltrans;
     bool optlinearrcvr;
     bool optpwrlvl;
@@ -250,7 +245,7 @@ typedef struct sfp_ethtool_st {
     bool datareadybarState;
     bool softtxdisableSelect;
     bool softrateselectSelect;
-} __attribute__((__packed__)) sfp_ethtool_t;
+} sfp_ethtool_t;
 
 
 #endif //_SFPMGR_ETHTOOLIF_H_
