@@ -73,11 +73,11 @@ static amxp_timer_t* s_timer_discovery = NULL;
 
 static void populate_args (amxc_var_t* args, int index, sfp_cage_t* cage_info);
 static void discovery_timeout_handle (amxp_timer_t* timer, void* priv);
-int get_number_of_cages(void);
+void determine_nr_of_cages(void);
 int populate_cage(int cage_index, sfp_cage_t* cage_info);
 
-// Global variable to hold the parsed JSON data
-size_t max_cage = 0;
+// Global variable to hold the max nr of cages
+static size_t s_max_cage = 0;
 
 /**
  * @brief Populates the argument structure with SFP cage and module properties.
@@ -205,15 +205,10 @@ int discover_cage (void) {
     int cage_count = 0;
     int rv = SFPMGR_INVALID;
 
-    rv = get_number_of_cages();
-    if(rv != SFPMGR_SUCCESS) {
-        SAH_TRACEZ_ERROR(ME, "Failed to get num of cages");
-        goto exit;
-    }
+    determine_nr_of_cages();
 
     amxc_llist_init(&sfp_cage_list);
     SAH_TRACEZ_ERROR(ME, "Cage Discovery Initiated");
-
 
     for(cage_count = 0; cage_count < get_max_cage(); cage_count++) {
         cage_info = calloc(1, sizeof(sfp_cage_t));
@@ -503,16 +498,9 @@ int discovery_stop (void) {
 }
 
 /**
- * @brief Retrieves the number of cages from the JSON data.
- *
- * This function checks if the "cage_info" array exists in the loaded JSON
- * data and returns the number of cages. If the JSON data is not loaded or
- * the array is missing, it returns an error.
- *
- * @return int 0 if successful, -1 if there is an error (data not loaded or
- *              array not found).
+ * @brief Retrieve and set the number of cages.
  */
-int get_number_of_cages(void) {
+void determine_nr_of_cages(void) {
     amxd_object_t* sfps_obj = amxd_dm_findf(sfp_get_dm(), SFPS_PATH);
     uint32_t cages_count = 0;
 
@@ -521,24 +509,22 @@ int get_number_of_cages(void) {
     cages_count = amxd_object_get_value(uint32_t, sfps_obj, "SFPCageNumberOfEntries", NULL);
 
 exit:
-    set_max_cage(cages_count);
-    return SFPMGR_SUCCESS;
+    s_max_cage = cages_count;
 }
 
 /**
  * @brief Retrieves the maximum number of cages.
  *
- * This function returns the maximum number of cages stored in the `max_cage` variable.
+ * This function returns the maximum number of cages stored in the `s_max_cage` variable.
  *
  * @return int The maximum number of cages.
  */
 int get_max_cage(void) {
-    SAH_TRACEZ_INFO(ME, "Max cage: %d", max_cage);
-    return max_cage;
+    return s_max_cage;
 }
 
 void set_max_cage(size_t maxcage) {
-    max_cage = maxcage;
+    s_max_cage = maxcage;
 }
 
 /**
