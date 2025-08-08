@@ -190,7 +190,10 @@ exit:
 }
 
 /**
- * @brief Initiates the discovery process for SFP cages on the current board.
+ * @brief Discover cages and start SFP discovery process.
+ *
+ * First determine the number of cages. Immediately log a warning but return 0
+ * (success) if no cages are found.
  *
  * This function allocates memory for each cage's information, retrieves the
  * cage's properties based on the board index, and updates the cage properties.
@@ -200,12 +203,17 @@ exit:
  *
  * @return Returns a status code (-1 on failure, 0 on success).
  */
-int discover_cage (void) {
+int discover_cages (void) {
     sfp_cage_t* cage_info;
     int cage_count = 0;
     int rv = SFPMGR_INVALID;
 
     determine_nr_of_cages();
+    if(0 == s_max_cage) {
+        SAH_TRACEZ_INFO(ME, "No cages found => do not start SFP discovery timer");
+        rv = SFPMGR_SUCCESS;
+        goto exit;
+    }
 
     amxc_llist_init(&sfp_cage_list);
     SAH_TRACEZ_ERROR(ME, "Cage Discovery Initiated");
@@ -232,7 +240,7 @@ int discover_cage (void) {
     }
     amxp_timer_set_interval(s_timer_discovery, DISCOVERY_TIMEOUT_SEC);
     amxp_timer_start(s_timer_discovery, 1000);
-    SAH_TRACEZ_ERROR(ME, "Started SFP discovery timer");
+    SAH_TRACEZ_INFO(ME, "Started SFP discovery timer");
 
 exit:
     return rv;

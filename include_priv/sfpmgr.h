@@ -134,7 +134,7 @@ typedef struct {
 /* init and periodic updates */
 int sfpmgr_object_init (amxd_object_t* cage_object, amxd_object_t* sfp_object);
 int sfpmgr_object_update (amxd_object_t* cage_object, amxd_object_t* sfp_object);
-int discover_cage(void);
+int discover_cages(void);
 int get_max_cage(void);
 void set_max_cage(size_t maxcage);
 int discovery_stop(void);

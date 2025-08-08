@@ -138,7 +138,7 @@ static int test_tr181_sfp_setup(UNUSED void** state) {
     set_max_cage(1);
 
     //_sfpmgr_main(0, &dm, &parser);
-    discover_cage();
+    discover_cages();
     test_handle_events();
 
     return 0;

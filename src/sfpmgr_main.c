@@ -55,16 +55,9 @@
 #include "optical_if.h"
 #include <dlfcn.h>
 
-static amxp_timer_t* init_timer = NULL;
-static amxp_timer_t* discovery_timer = NULL;
+static amxp_timer_t* s_diagpoll_timer = NULL;
 static sfp_app_t app;
 amxm_shared_object_t* so_load_controllers_discovery = NULL;
-
-static int sfpmgr_discovery_start_timer (void);
-static void sfpmgr_start_discovery (amxp_timer_t* timer, void* priv);
-static int sfpmgr_diagpoll_start_timer (void);
-static int sfpmgr_timer_init (int reason);
-
 
 /**
  * @brief Retrieves the `dm` (data manager) associated with the application.
@@ -96,61 +89,6 @@ void sfp_set_dm_parser(amxd_dm_t* dm, amxo_parser_t* parser) {
     app.parser = parser;
 }
 
-/**
- * @brief Initiates the SFP discovery process.
- *
- * Starts the SFP discovery process after module load, checking for instantiated
- * SFP cages. If none are found, it triggers the discovery process. Once complete,
- * it cleans up memory and stops the timer.
- *
- * @param[in] timer A pointer to the timer used to trigger the discovery process.
- * @param[in] priv A private data pointer (not used in this function).
- *
- * @return void This function does not return any value.
- */
-void sfpmgr_start_discovery (amxp_timer_t* timer, UNUSED void* priv) {
-    amxc_var_t data;
-    amxc_var_t ret;
-
-    amxc_var_init(&data);
-    amxc_var_init(&ret);
-
-    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
-    amxc_var_set_type(&ret, AMXC_VAR_ID_HTABLE);
-
-    discover_cage();
-
-    amxc_var_clean(&data);
-    amxc_var_clean(&ret);
-    amxp_timer_stop(timer);
-    return;
-}
-
-/**
- * @brief Starts a timer for the SFP discovery process.
- *
- * Initializes and starts a timer to trigger the SFP discovery process after
- * a specified delay. Logs an error if the timer creation or start fails.
- *
- * @return int 0 on success, non-zero on failure.
- */
-int sfpmgr_discovery_start_timer (void) {
-    int rv = -1;
-    /* Create a new timer for starting discovery  */
-    rv = amxp_timer_new(&discovery_timer, sfpmgr_start_discovery, NULL);
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to start discovery timer rv=%d\n", rv);
-        goto exit;                                  // Jump to exit label on failure
-    }
-    amxp_timer_set_interval(discovery_timer, 1000); /* 1000 ms */
-    rv = amxp_timer_start(discovery_timer, 100);    /* 100 ms */
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to start discovery timer: rv = %d\n", rv);
-        goto exit;  // Jump to exit label on failure
-    }
-exit:
-    return rv;
-}
 
 
 /**
@@ -161,50 +99,19 @@ exit:
  *
  * @return int 0 on success, non-zero error code on failure.
  */
-int sfpmgr_diagpoll_start_timer (void) {
+static int sfpmgr_diagpoll_start_timer (void) {
     int rv = -1;
 
     /* Diagnostics polling check */
-    rv = amxp_timer_new(&init_timer, sfpmgr_poll_sfp, NULL);
+    rv = amxp_timer_new(&s_diagpoll_timer, sfpmgr_poll_sfp, NULL);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to create diagpoll timer: rv = %d\n", rv);
         goto exit;  // Jump to exit label on failure
     }
-    amxp_timer_set_interval(init_timer, 2000);
-    rv = amxp_timer_start(init_timer, 100);
+    amxp_timer_set_interval(s_diagpoll_timer, 2000);
+    rv = amxp_timer_start(s_diagpoll_timer, 100);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to start diagpoll timer: rv = %d\n", rv);
-        goto exit;  // Jump to exit label on failure
-    }
-
-exit:
-    return rv;
-}
-
-/**
- * @brief Initializes timers for diagpoll and discovery processes.
- *
- * Initializes the timers responsible for periodically checking the presence of SFP devices
- * and triggering the discovery process. Logs the reason for initialization.
- *
- * @param reason The reason for initializing the timers (for logging).
- *
- * @return int 0 on success, non-zero on failure.
- */
-int sfpmgr_timer_init (UNUSED int reason) {
-    int rv = -1;
-
-    SAH_TRACEZ_INFO(ME, "Link Timer Initialization started: reason = %d\n", reason);
-
-    rv = sfpmgr_diagpoll_start_timer();
-
-    if(rv != 0) {
-        goto exit;  // Jump to exit label on failure
-    }
-
-    rv = sfpmgr_discovery_start_timer();
-
-    if(rv != 0) {
         goto exit;  // Jump to exit label on failure
     }
 
@@ -294,13 +201,19 @@ int _sfpmgr_main(int reason,
         sfp_set_dm_parser(dm, parser);
         retval = sfpmgr_load_controllers();
         when_failed(retval, exit);
-        retval = sfpmgr_timer_init(reason);
+
+        retval = discover_cages();
+        when_failed(retval, exit);
+        when_true_trace(0 == get_max_cage(), exit, WARNING, "No cages found");
+
+        retval = sfpmgr_diagpoll_start_timer();
         when_failed(retval, exit);
         SAH_TRACEZ_INFO(ME, "Initialization completed: retval = %d\n", retval);
         break;
     case AMXO_STOP:
         discovery_stop();
         free_cage();
+        amxp_timer_delete(&s_diagpoll_timer);
         SAH_TRACEZ_INFO(ME, "STOP event received\n");
         app.dm = NULL;
         app.parser = NULL;
