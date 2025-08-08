@@ -135,37 +135,45 @@
 #define LASER_RX_POWER_HIGH_WARNING_THRESHOLD   "Laser rx power high warning threshold"
 #define LASER_RX_POWER_LOW_WARNING_THRESHOLD    "Laser rx power low warning threshold"
 
+#define TRANSCEIVER_LEN 18
+#define VENDOR_NAME_LEN 16
+#define VENDOR_OUI_LEN 6
+#define VENDOR_PN_LEN 16
+#define VENDOR_REV_LEN 4
+#define VENDOR_SN_LEN 16
+#define DATE_CODE_LEN 8
+
 typedef struct sfp_ethtool_st {
-    u_int8_t id;                  /* addr 0 */
-    u_int8_t ext_id;              /* addr 1 */
-    u_int8_t connector;           /* addr 2 */
-    u_int8_t transceiver[32];     /* addr 3 - 10 */
-    u_int8_t encoding;            /* addr 11 */
-    u_int16_t br_nominal;         /* addr 12 */
-    u_int8_t rate_id;             /* addr 13 */
-    u_int8_t len_SMF_km;          /* addr 14 */
-    u_int16_t len_SMF;            /* addr 15 */
-    u_int16_t len_50um;           /* addr 16 */
-    u_int16_t len_62dot5um;       /* addr 17 */
-    u_int8_t len_OM4;             /* addr 18 */
-    u_int8_t len_OM3;             /* addr 19 */
-    u_int8_t vendor_name[16];     /* addr 20 - 35 */
-    u_int8_t reserved1;           /* addr 36 */
-    u_int8_t vendor_oui[18];      /* addr 37 - 39 */
-    u_int8_t vendor_rev[8];
-    u_int8_t vendor_pn[18];       /* addr 40 - 55 */
-    u_int16_t wavelength;         /* addr 60 - 61 */
-    u_int8_t reserved2;           /* addr 62 */
-    u_int8_t cc_base;             /* addr 63 */
-    u_int8_t options[2];          /* addr 64 - 65 */
-    u_int8_t br_max;              /* addr 66 */
-    u_int8_t br_min;              /* addr 67 */
-    u_int8_t vendor_sn[16];       /* addr 68 - 83 */
-    u_int8_t vendor_date_code[8]; /* addr 84 - 91 */
-    u_int8_t diag_type;           /* addr 92 */
-    u_int8_t en_options;          /* addr 93 */
-    u_int8_t sff_vercompliance;   /* addr 94 */
-    u_int8_t cc_ext;              /* addr 95 */
+    u_int8_t id;                           /* addr 0 */
+    u_int8_t ext_id;                       /* addr 1 */
+    u_int8_t connector;                    /* addr 2 */
+    char transceiver[TRANSCEIVER_LEN + 1]; /* addr 3 - 10 */
+    u_int8_t encoding;                     /* addr 11 */
+    u_int16_t br_nominal;                  /* addr 12 */
+    u_int8_t rate_id;                      /* addr 13 */
+    u_int8_t len_SMF_km;                   /* addr 14 */
+    u_int16_t len_SMF;                     /* addr 15 */
+    u_int16_t len_50um;                    /* addr 16 */
+    u_int16_t len_62dot5um;                /* addr 17 */
+    u_int8_t len_OM4;                      /* addr 18 */
+    u_int8_t len_OM3;                      /* addr 19 */
+    char vendor_name[VENDOR_NAME_LEN + 1]; /* addr 20 - 35 */
+    u_int8_t reserved1;                    /* addr 36 */
+    char vendor_oui[VENDOR_OUI_LEN + 1];   /* addr 37 - 39 */
+    char vendor_rev[VENDOR_REV_LEN + 1];
+    char vendor_pn[VENDOR_PN_LEN + 1];     /* addr 40 - 55 */
+    u_int16_t wavelength;                  /* addr 60 - 61 */
+    u_int8_t reserved2;                    /* addr 62 */
+    u_int8_t cc_base;                      /* addr 63 */
+    u_int8_t options[2];                   /* addr 64 - 65 */
+    u_int8_t br_max;                       /* addr 66 */
+    u_int8_t br_min;                       /* addr 67 */
+    char vendor_sn[VENDOR_SN_LEN + 1];     /* addr 68 - 83 */
+    char date_code[DATE_CODE_LEN + 1];     /* addr 84 - 91 */
+    u_int8_t diag_type;                    /* addr 92 */
+    u_int8_t en_options;                   /* addr 93 */
+    u_int8_t sff_vercompliance;            /* addr 94 */
+    u_int8_t cc_ext;                       /* addr 95 */
     int16_t temp_high_alarm;
     int16_t temp_low_alarm;
     int16_t temp_high_warning;

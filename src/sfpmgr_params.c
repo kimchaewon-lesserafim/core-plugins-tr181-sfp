@@ -482,7 +482,7 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
             sscanf(value, "%hhx %hhx %hhx %hhx %hhx %hhx %hhx %hhx %hhx",
                    &codes[0], &codes[1], &codes[2], &codes[3],
                    &codes[4], &codes[5], &codes[6], &codes[7], &codes[8]);
-            snprintf((char*) sfp_ethtool_param->transceiver, sizeof(sfp_ethtool_param->transceiver),
+            snprintf(sfp_ethtool_param->transceiver, sizeof(sfp_ethtool_param->transceiver),
                      "%02x%02x%02x%02x%02x%02x%02x%02x%02x",
                      codes[0], codes[1], codes[2], codes[3],
                      codes[4], codes[5], codes[6], codes[7], codes[8]);
@@ -511,28 +511,23 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
         } else if(strstr(key, "Length (OM3)") != NULL) {
             sscanf(value, "%hhu", &sfp_ethtool_param->len_OM3);
         } else if(strstr(key, "Vendor name") != NULL) {
-            strncpy((char*) sfp_ethtool_param->vendor_name, value, sizeof(sfp_ethtool_param->vendor_name) - 1);
-            sfp_ethtool_param->vendor_name[sizeof(sfp_ethtool_param->vendor_name) - 1] = '\0';
+            snprintf(sfp_ethtool_param->vendor_name, sizeof(sfp_ethtool_param->vendor_name), "%s", value);
         } else if(strstr(key, "Vendor OUI") != NULL) {
-            char temp_vendor_oui[sizeof(sfp_ethtool_param->vendor_oui)];
+            char temp_vendor_oui[sizeof(sfp_ethtool_param->vendor_oui)] = { 0 };
             CONVERT_TOUPPER(temp_vendor_oui, value, sizeof(temp_vendor_oui));
-            strncpy((char*) sfp_ethtool_param->vendor_oui, temp_vendor_oui, sizeof(sfp_ethtool_param->vendor_oui));
+            strncpy(sfp_ethtool_param->vendor_oui, temp_vendor_oui, sizeof(sfp_ethtool_param->vendor_oui));
         } else if(strstr(key, "Vendor PN") != NULL) {
-            strncpy((char*) sfp_ethtool_param->vendor_pn, value, sizeof(sfp_ethtool_param->vendor_pn) - 1);
-            sfp_ethtool_param->vendor_pn[sizeof(sfp_ethtool_param->vendor_pn) - 1] = '\0';
+            snprintf(sfp_ethtool_param->vendor_pn, sizeof(sfp_ethtool_param->vendor_pn), "%s", value);
         } else if(strstr(key, "Vendor rev") != NULL) {
-            strncpy((char*) sfp_ethtool_param->vendor_rev, value, sizeof(sfp_ethtool_param->vendor_rev) - 1);
-            sfp_ethtool_param->vendor_rev[sizeof(sfp_ethtool_param->vendor_rev) - 1] = '\0';
+            snprintf(sfp_ethtool_param->vendor_rev, sizeof(sfp_ethtool_param->vendor_rev), "%s", value);
         } else if(strstr(key, "BR margin, max") != NULL) {
             sscanf(value, "%hhu", &sfp_ethtool_param->br_max);
         } else if(strstr(key, "BR margin, min") != NULL) {
             sscanf(value, "%hhu", &sfp_ethtool_param->br_min);
         } else if(strstr(key, "Vendor SN") != NULL) {
-            strncpy((char*) sfp_ethtool_param->vendor_sn, value, sizeof(sfp_ethtool_param->vendor_sn) - 1);
-            sfp_ethtool_param->vendor_sn[sizeof(sfp_ethtool_param->vendor_sn) - 1] = '\0';
+            snprintf(sfp_ethtool_param->vendor_sn, sizeof(sfp_ethtool_param->vendor_sn), "%s", value);
         } else if(strstr(key, "Date code") != NULL) {
-            strncpy((char*) sfp_ethtool_param->vendor_date_code, value, sizeof(sfp_ethtool_param->vendor_date_code) - 1);
-            sfp_ethtool_param->vendor_date_code[sizeof(sfp_ethtool_param->vendor_date_code) - 1] = '\0';
+            snprintf(sfp_ethtool_param->date_code, sizeof(sfp_ethtool_param->date_code), "%s", value);
         } else if(strstr(key, "Option values") != NULL) {
             sscanf(value, "%hhx %hhx", &sfp_ethtool_param->options[0], &sfp_ethtool_param->options[1]);
         } else if(strstr(key, "Laser wavelength") != NULL) {
