@@ -382,11 +382,11 @@ exit:
  *
  * @return int Returns 0 on success, or -1 if the operation fails.
  */
-int optical_interface_update_signal_level_params(sfp_ethtool_t* sfp_ethtool) {
+int optical_interface_update_signal_level_params(int cage_id, sfp_ethtool_t* sfp_ethtool) {
     amxd_trans_t trans;
     amxd_object_t* if_instance = NULL;
     amxd_status_t dm_status;
-    int cage_id = 1, rv = -1, tx_power = 0, rx_power = 0;
+    int rv = -1, tx_power = 0, rx_power = 0;
 
     when_null_trace(sfp_ethtool, exit, ERROR, "sfp_ethtool is NULL");
 
