@@ -11,7 +11,7 @@
         Length (62.5um)                           : 0m
         Length (Copper)                           : 0m
         Length (OM3)                              : 0m
-        Laser wavelength                          : 32669nm
+        Laser wavelength                          : 1270nm
         Vendor name                               : NOKIA
         Vendor OUI                                : 70:ee:a3
         Vendor PN                                 : 3FE46901AB

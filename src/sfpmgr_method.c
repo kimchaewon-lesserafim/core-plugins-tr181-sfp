@@ -115,7 +115,7 @@ int sfpmgr_update_static_params(amxd_object_t* cage_object, amxd_object_t* sfp_o
     retval |= setUint32Param(&static_transaction, "LengthOM2", sfp_param->len_50um >= 255 ? 255 : sfp_param->len_50um);
     retval |= setUint32Param(&static_transaction, "LengthOM1", sfp_param->len_62dot5um >= 255 ? 255 : sfp_param->len_62dot5um);
     retval |= setUint32Param(&static_transaction, "LengthOM3", sfp_param->len_OM3);
-    retval |= setUint32Param(&static_transaction, "Wavelength", sfp_param->wave_length[0]);
+    retval |= setUint32Param(&static_transaction, "Wavelength", sfp_param->wavelength);
     snprintf(buf, sizeof(buf), "%02x", sfp_param->sff_vercompliance);
     retval |= setStringParam(&static_transaction, "VerCompliance", buf);
     retval |= setBoolParam(&static_transaction, "OptlCooledTrans", sfp_param->optcooltrans);

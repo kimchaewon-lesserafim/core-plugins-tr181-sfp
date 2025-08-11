@@ -155,7 +155,7 @@ typedef struct sfp_ethtool_st {
     u_int8_t vendor_oui[18];      /* addr 37 - 39 */
     u_int8_t vendor_rev[8];
     u_int8_t vendor_pn[18];       /* addr 40 - 55 */
-    u_int16_t wave_length[2];     /* addr 60 - 61 */
+    u_int16_t wavelength;         /* addr 60 - 61 */
     u_int8_t reserved2;           /* addr 62 */
     u_int8_t cc_base;             /* addr 63 */
     u_int8_t options[2];          /* addr 64 - 65 */

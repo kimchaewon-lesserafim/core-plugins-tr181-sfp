@@ -81,7 +81,6 @@
 #define ME "sfpmgr"
 #define MAX_COMMAND_LENGTH 1024
 #define ETHTOOL_COMMAND    50
-#define TRANSCEIVER_INDEX  7
 
 #define STATE_MAX_LENGTH     16
 

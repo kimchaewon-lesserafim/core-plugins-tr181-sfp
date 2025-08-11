@@ -446,7 +446,6 @@ void update_dmc_sff8472_params (sfp_ethtool_t* sfp_ethtool_param) {
  */
 int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param) {
     int retval = 0;
-    u_int16_t laserWavelength = 0;
     sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
 
     when_null(sfp_info, exit);
@@ -553,12 +552,7 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
         } else if(strstr(key, "Option values") != NULL) {
             sscanf(value, "%hhx %hhx", &sfp_ethtool_param->options[0], &sfp_ethtool_param->options[1]);
         } else if(strstr(key, "Laser wavelength") != NULL) {
-            sscanf(value, "%hu", &laserWavelength);
-            /* Split the laser wavelength into 8-bit MSB (wavelength) */
-            u_int8_t msb = (laserWavelength >> 8) & 0xFF;
-            /* The wavelength read  is in the units of 10nm.
-               Converting it to nm by multiplying with 10. */
-            sfp_ethtool_param->wave_length[0] = msb * 10;
+            sscanf(value, "%hu", &sfp_ethtool_param->wavelength);
         } else if(strstr(key, "Diagnostic Monitoring Type") != NULL) {
             sscanf(value, "%hhx", &sfp_ethtool_param->diag_type);
         } else if(strstr(key, "Enhanced Options") != NULL) {
@@ -569,10 +563,6 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
             sscanf(value, "%hhx", &sfp_ethtool_param->option);
         }
         free(value);
-    }
-    /* This ensures that valid transceiver codes are identified as AE WAN types to update Wavelength and RX Wavelength */
-    if(sfp_ethtool_param->transceiver[TRANSCEIVER_INDEX] != '0') {
-        sfp_ethtool_param->wave_length[0] = laserWavelength;
     }
 exit:
     return true;

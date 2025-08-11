@@ -11,7 +11,7 @@
         Length (62.5um)                           : 0m
         Length (Copper)                           : 0m
         Length (OM3)                              : 0m
-        Laser wavelength                          : 33685nm
+        Laser wavelength                          : 1310nm
         Vendor name                               : T&W
         Vendor OUI                                : 00:00:00
         Vendor PN                                 : TW2362H-HDEL-A98
