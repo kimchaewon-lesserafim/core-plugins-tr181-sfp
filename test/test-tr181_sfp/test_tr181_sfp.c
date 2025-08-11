@@ -91,6 +91,10 @@
 #include "test_tr181_sfp.h"
 #include <cmocka.h>
 
+enum sfp_identifier {
+    SFP_ID_SFP_WITH_SFF8472_MGMT_IF = 3
+};
+
 void sigalrm_handler(UNUSED int signum);
 
 void sigalrm_handler(UNUSED int signum) {
@@ -349,6 +353,14 @@ void validate_sfp(const char sfp_category[]) {
     char file_path[PATH_SIZE];
     int rv = 0;
     int result = 0;
+    const amxc_var_t* value = NULL;
+
+    amxd_object_t* cage = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_PATH, 1);
+    assert_non_null(cage);
+
+    value = amxd_object_get_param_value(cage, "SFF8024Identifier");
+    assert_non_null(value);
+    assert_int_equal(GET_UINT32(value, NULL), SFP_ID_SFP_WITH_SFF8472_MGMT_IF);
 
     amxd_object_t* sfp_trans_object = amxd_dm_findf(sfp_get_dm(), SFP_XCVR_PATH, 1);
     assert_non_null(sfp_trans_object);

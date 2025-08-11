@@ -92,6 +92,7 @@ int sfpmgr_update_static_params(amxd_object_t* cage_object, amxd_object_t* sfp_o
     amxd_trans_select_object(&static_transaction, cage_object);
     retval |= setBoolParam(&static_transaction, "SFPPresent", sfp_cage->state != SFP_STATE_REMOVED);
     retval |= setStringParam(&static_transaction, "SFPType", sfp_category);
+    retval |= setUint32Param(&static_transaction, "SFF8024Identifier", sfp_param->id);
 
     amxd_trans_select_object(&static_transaction, sfp_object);
     snprintf(buf, sizeof(buf), "%02x", sfp_param->connector);

@@ -477,18 +477,7 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
             return SFPMGR_INVALID;
         }
         if(strstr(key, "Identifier") != NULL) {
-            /* This logic is for SFPType implementation */
-            const char* start = strchr(value, '(');
-            const char* end = strchr(value, ')');
-
-            if((start != NULL) && (end != NULL) && (end > start)) {
-                /* Copy the content inside the brackets */
-                size_t length = end - start - 1;
-                if(length < sizeof(sfp_ethtool_param->id)) {
-                    strncpy((char*) sfp_ethtool_param->id, start + 1, length);
-                    sfp_ethtool_param->id[length] = '\0';  /* Null-terminate the string */
-                }
-            }
+            sscanf(value, "%hhx", &sfp_ethtool_param->id);
         } else if(strstr(key, "Extended identifier") != NULL) {
             sscanf(value, "%hhx", &sfp_ethtool_param->ext_id);
         } else if(strstr(key, "Connector") != NULL) {

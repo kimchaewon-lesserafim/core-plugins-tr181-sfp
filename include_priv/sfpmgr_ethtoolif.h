@@ -136,7 +136,7 @@
 #define LASER_RX_POWER_LOW_WARNING_THRESHOLD    "Laser rx power low warning threshold"
 
 typedef struct sfp_ethtool_st {
-    u_int8_t id[64];              /* addr 0 */
+    u_int8_t id;                  /* addr 0 */
     u_int8_t ext_id;              /* addr 1 */
     u_int8_t connector;           /* addr 2 */
     u_int8_t transceiver[32];     /* addr 3 - 10 */
