@@ -64,11 +64,7 @@ extern "C"
 
 /* private object holding information of index, last change for optical interfaces */
 typedef struct _optical_if_info {
-    amxd_object_t* object;     /* pointer to object this structure belongs to */
-    uint32_t sfp_index;        /* SFP index number */
     uint32_t last_change;      /* time definition for time of last status change */
-    uint32_t optical_if_index; /* Optical interface index number, used to uniquely identify the interface */
-    bool tx_enabled;           /* Flag indicating whether the transmitter (TX) is enabled (true if enabled, false otherwise) */
     sfp_cage_t* cage_info;     /* Pointer to a structure containing information about the SFP cage (hardware component housing the SFP) */
 } optical_info_t;
 

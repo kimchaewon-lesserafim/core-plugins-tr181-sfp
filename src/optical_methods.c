@@ -151,12 +151,8 @@ int optical_if_update_interface_instance (sfp_cage_t* cage_info, int index) {
         info = (optical_info_t*) optical_if_object->priv;
     }
 
-    info->object = optical_if_object;
     info->last_change = get_system_uptime();
-    info->sfp_index = cage_info->cage_id; /* sfp num */
-    info->optical_if_index = index;       /* optical if index */
     info->cage_info = cage_info;          /* back reference to cage information */
-    info->tx_enabled = false;             /* default assume tx not enabled when inserted */
 
     amxd_trans_set_attr(&static_transaction, amxd_tattr_change_ro, true);
     amxd_trans_select_object(&static_transaction, optical_if_object);
