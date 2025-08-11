@@ -75,10 +75,9 @@
 #include <amxb/amxb.h>
 #include <amxm/amxm.h>
 #include <amxb/amxb_register.h>
-#include <debug/sahtrace.h>
-#include <debug/sahtrace_macros.h>
 
-#define ME "sfpmgr"
+#include "sfpmgr_trace.h"
+
 #define MAX_COMMAND_LENGTH 1024
 #define ETHTOOL_COMMAND    50
 

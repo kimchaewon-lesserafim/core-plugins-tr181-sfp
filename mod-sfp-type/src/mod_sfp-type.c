@@ -51,21 +51,17 @@
 ** USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
-#include <errno.h>
-#include <sys/ioctl.h>
-#include <net/if.h>
-#include <debug/sahtrace.h>
-#include <debug/sahtrace_macros.h>
+#include <stdbool.h>
+#include <stdio.h>  /* snprintf() */
+#include <stdlib.h> /* strtol() */
+#include <string.h> /* strcmp() */
+
 #include <amxc/amxc.h>
-#include <amxc/amxc_macros.h>
+#include <amxc/amxc_macros.h> /* UNUSED */
 #include <amxm/amxm.h>
 
-#include "sfpmgr_common.h"
-#include "sfp_discovery.h"
-#include "optical_if.h"
+#include "sfp_type_control_common.h" /* SFP_UNSUPPORTED */
+#include "sfpmgr_trace.h"
 
 #define BUFFER_SIZE 50
 #define EEPROM_SCRIPT_PATH  "/bin/sh /lib/sfp/get_eeprom_info.sh"

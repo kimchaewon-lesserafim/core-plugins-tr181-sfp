@@ -57,27 +57,11 @@
 #include <stdbool.h>
 #include <amxc/amxc_llist.h>
 
+#include "sfp_type_control_common.h"
+
 #define MAX_IFNAME_LEN  32
 
-
-typedef enum sfp_type_t {
-    SFP_UNSUPPORTED,
-    SFP_GPON,
-    SFP_XGPON,
-    SFP_NGPON2,
-    SFP_XGSPON,
-    SFP_EPON,
-    SFP_MOCA,
-    SFP_OPTICAL_ETHERNET,
-    SFP_ELECTRICAL_ETHERNET,
-} sfp_types_e;
-
 bool sfp_type_is_optical(sfp_types_e sfp_type);
-
-enum sfp_error_codes {
-    SFPMGR_INVALID = -1,
-    SFPMGR_SUCCESS = 0
-};
 
 /*
  * State of the SFP in the cage
