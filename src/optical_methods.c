@@ -55,6 +55,9 @@
 #include "sfpmgr.h"
 #include "optical_if.h"
 
+static const char* const OPTICAL_INTERFACE = "Optical.Interface";
+static const char* const NOT_PRESENT = "NotPresent";
+
 static int optical_if_populate_instance_data (sfp_cage_t* cage_info, amxd_object_t* if_instance, amxd_trans_t* transaction);
 
 /**
@@ -89,18 +92,21 @@ exit:
  * @return Interface status
  */
 static const cstring_t get_interface_status(sfp_cage_t* cage_info, amxd_object_t* if_instance) {
-    const cstring_t status = "Unknown";
+    /**
+     * For all SFPs the default value of Status is NotPresent. For all SFPs for
+     * which Device.Optical is not applicable, the Status should always be
+     * NotPresent.
+     */
+    const cstring_t status = NOT_PRESENT;
 
     when_null(cage_info, exit);
     when_null(if_instance, exit);
 
-    if(!IS_SFP_TYPE_OPTICAL(cage_info->sfp_type)) {
-        status = "NotPresent";
-    } else {
+    if(IS_SFP_TYPE_OPTICAL(cage_info->sfp_type)) {
         switch(cage_info->state) {
         default:
         case SFP_STATE_REMOVED:
-            status = "NotPresent";
+            status = NOT_PRESENT;
             break;
         case SFP_STATE_RX_LOS:
             status = "Down";
@@ -225,9 +231,15 @@ void _optical_interface_enable_changed(UNUSED const char* const sig_name,
     cage_info = (sfp_cage_t*) optical_info->cage_info;
     when_null(cage_info, exit);
 
+    SAH_TRACEZ_INFO(ME, "%s.%d: enable=%d", OPTICAL_INTERFACE, cage_info->cage_id, enable);
+
     /* Lets run through a link status check which is needed
      * when going from disabled to enabled */
     optical_interface_link_status(cage_info);
+
+    const bool is_optical = IS_SFP_TYPE_OPTICAL(cage_info->sfp_type);
+    when_false_trace(is_optical, exit, INFO, "%s.%d: not applicable",
+                     OPTICAL_INTERFACE, cage_info->cage_id);
 
     if(enable == false) {
         rv = set_if_state(cage_info->ifName, 0);
@@ -242,34 +254,6 @@ void _optical_interface_enable_changed(UNUSED const char* const sig_name,
     }
 exit:
     return;
-}
-
-/**
- * @brief Sets the optical interface status in the Data Model (DM).
- *
- * @param cage_info Pointer to the `sfp_cage_t` structure containing optical
- * interface and hardware information.
- * @param status The status to set for the optical interface (e.g., "Up", "Down").
- *
- * @return int Status code, typically `SFPMGR_INVALID` on failure.
- */
-int optical_interface_dm_set_status (sfp_cage_t* cage_info, const char* status) {
-    amxd_object_t* if_instance = amxd_dm_findf(sfp_get_dm(),
-                                               "Optical.Interface.%d", cage_info->cage_id);
-    when_null(if_instance, exit);
-    amxd_trans_t trans;
-    amxd_trans_init(&trans);
-
-    SAH_TRACEZ_INFO(ME, "optical_interface_dm_set_status status %s", status);
-
-    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-    amxd_trans_select_object(&trans, if_instance);
-    amxd_trans_set_value(cstring_t, &trans, "Status", status);
-    amxd_trans_apply(&trans, sfp_get_dm());
-    amxd_trans_clean(&trans);
-
-exit:
-    return SFPMGR_INVALID;
 }
 
 /**
@@ -288,7 +272,16 @@ int optical_interface_link_status (sfp_cage_t* cage_info) {
     optical_info_t* optical_info = (optical_info_t*) if_instance->priv;
     when_null_trace(optical_info, exit, ERROR, "Optical.Interface without optical info");
 
-    const cstring_t status = get_interface_status(cage_info, if_instance);
+    const cstring_t const status = get_interface_status(cage_info, if_instance);
+
+    const amxc_var_t* const status_old = amxd_object_get_param_value(if_instance, "Status");
+    when_null_trace(status_old, exit, ERROR, "%s.%d: failed to get Status",
+                    OPTICAL_INTERFACE, cage_info->cage_id);
+    const cstring_t const status_old_cstr = GET_CHAR(status_old, NULL);
+    when_null_trace(status_old_cstr, exit, ERROR, "Failed to extract C string");
+
+    const bool status_changed = (strcmp(status, status_old_cstr) != 0);
+    when_false(status_changed, exit);
 
     amxd_trans_t trans;
     amxd_trans_init(&trans);

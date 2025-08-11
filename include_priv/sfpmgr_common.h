@@ -69,7 +69,15 @@ typedef enum sfp_type_t {
     SFP_ELECTRICAL_ETHERNET,
 } sfp_types_e;
 
-#define IS_SFP_TYPE_OPTICAL(type) ((type) == SFP_GPON || (type) == SFP_XGPON || (type) == SFP_NGPON2 || (type) == SFP_XGSPON || (type) == SFP_EPON || (type) == SFP_OPTICAL_ETHERNET)
+/**
+ * Return true if Device.Optical is applicable to the SFP type.
+ *
+ * Note - The BBF DM has the following in its description for Device.Optical:
+ * "However, it is not intended to model anything specific to IEEE PON or ITU-T
+ * PON technologies." Hence the function returns false for all PON and EPON
+ * types.
+ */
+#define IS_SFP_TYPE_OPTICAL(type) ((type) == SFP_OPTICAL_ETHERNET)
 
 enum sfp_error_codes {
     SFPMGR_INVALID = -1,

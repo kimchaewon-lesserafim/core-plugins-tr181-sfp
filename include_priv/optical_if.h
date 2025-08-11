@@ -74,7 +74,6 @@ typedef struct _optical_if_info {
 
 int optical_if_update_interface_instance (sfp_cage_t* cage_info, int index);
 int optical_interface_link_status (sfp_cage_t* cage_info);
-int optical_interface_dm_set_status (sfp_cage_t* cage_info, const char* status);
 int optical_interface_update_signal_level_params(sfp_ethtool_t* sfp_ethtool);
 amxd_status_t _lastchange_on_read(amxd_object_t* const object,
                                   amxd_param_t* const param,
