@@ -1,5 +1,26 @@
 # TR181 compatible SFP Manager
 
+[[_TOC_]]
+
+# Introduction
+
+## Purpose
+
+`tr181-sfp` is the generic part of the TR-181 SFP manager. It also includes a module to determine the SFP type: `mod-sfp-type`. Projects can use another module if needed.
+
+## Abbreviations
+
+| Abbreviation | Meaning             |
+| :----------- | :------------------ |
+| DM           | data model          |
+
+## References
+
+| Name           | Link                |
+| :------------- | :------------------ |
+| odl-generator  | https://gitlab.com/prpl-foundation/components/utilities/odl-generator |
+
+
 ## Installation
 
 You can build and install the SFP Manager by running
@@ -68,6 +89,20 @@ An SFP LL API instance agent can be optionally employed to manage the SFP Tx Ena
 * MOD-SFP-DISCOVERY - This is provided as a dummy agent which is responsible for gathering information on SFP Cage and SFP Dev Info, notifies the SFP Main about the SFP cages, polls for SFP presence, SFP Type
   and announces SFP insert/removal/rx los conditions to the main process
 * An SFP LL API instance agent can be optionally employed to manage the SFP Tx Enable or RX LOS detection through GPIO where desired.
+
+### Populate DM
+
+This `tr181-sfp` repo has the file `tr181-sfp_defaults.odl.uc`. An image runs the script `99build_default_odl.sh` from the package `odl-generator` (see [odl-generator]) to transform it to `tr181-sfp_defaults.odl`. `tr181-sfp` loads `tr181-sfp_defaults.odl` at startup. `99build_default_odl.sh` uses `/etc/networklayout.json` to transform the `.odl.uc` files to `.odl` files. `networklayout.json` must include info about the SFP cages. E.g. if the board has 1 SFP cage, the section `Interfaces` might have following entry:
+
+```
+    {"Alias": "ETH1","Name": "eth1","Type": "ethernet","Upstream": "true","SFPCage": "1","SFPSupportedType": "Electrical Ethernet,G-PON"},
+```
+
+The resulting `tr181-sfp_defaults.odl` file will instantiate 3 DM objects:
+- `SFPs.SFPCage.1.`
+- `SFPs.Mgmt.SFF8472.1.`
+- `Optical.Interface.1.`
+
 
 ## Interactions with other plugins
 ### WAN Manager
