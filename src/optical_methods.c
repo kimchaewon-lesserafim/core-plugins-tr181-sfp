@@ -102,7 +102,7 @@ static const cstring_t get_interface_status(sfp_cage_t* cage_info, amxd_object_t
     when_null(cage_info, exit);
     when_null(if_instance, exit);
 
-    if(IS_SFP_TYPE_OPTICAL(cage_info->sfp_type)) {
+    if(sfp_type_is_optical(cage_info->sfp_type)) {
         switch(cage_info->state) {
         default:
         case SFP_STATE_REMOVED:
@@ -237,7 +237,7 @@ void _optical_interface_enable_changed(UNUSED const char* const sig_name,
      * when going from disabled to enabled */
     optical_interface_link_status(cage_info);
 
-    const bool is_optical = IS_SFP_TYPE_OPTICAL(cage_info->sfp_type);
+    const bool is_optical = sfp_type_is_optical(cage_info->sfp_type);
     when_false_trace(is_optical, exit, INFO, "%s.%d: not applicable",
                      OPTICAL_INTERFACE, cage_info->cage_id);
 

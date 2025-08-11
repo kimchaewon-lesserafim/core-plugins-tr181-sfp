@@ -54,6 +54,9 @@
 #ifndef __SFPMGR_COMMON_H__
 #define __SFPMGR_COMMON_H__
 
+#include <stdbool.h>
+#include <amxc/amxc_llist.h>
+
 #define MAX_IFNAME_LEN  32
 
 
@@ -69,15 +72,7 @@ typedef enum sfp_type_t {
     SFP_ELECTRICAL_ETHERNET,
 } sfp_types_e;
 
-/**
- * Return true if Device.Optical is applicable to the SFP type.
- *
- * Note - The BBF DM has the following in its description for Device.Optical:
- * "However, it is not intended to model anything specific to IEEE PON or ITU-T
- * PON technologies." Hence the function returns false for all PON and EPON
- * types.
- */
-#define IS_SFP_TYPE_OPTICAL(type) ((type) == SFP_OPTICAL_ETHERNET)
+bool sfp_type_is_optical(sfp_types_e sfp_type);
 
 enum sfp_error_codes {
     SFPMGR_INVALID = -1,
