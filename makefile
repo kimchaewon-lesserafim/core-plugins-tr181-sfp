@@ -35,7 +35,6 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_caps.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_optical_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_optical_definition.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl.uc $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl.uc
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(DEST)/etc/amx/tr181-device/extensions/01_device-x_prpl-com_sfp_mapping.odl
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
@@ -51,7 +50,6 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_caps.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_optical_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_optical_definition.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl.uc $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl.uc
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(PKGDIR)/etc/amx/tr181-device/extensions/01_device-x_prpl-com_sfp_mapping.odl
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
