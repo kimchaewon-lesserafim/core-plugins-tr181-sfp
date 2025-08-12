@@ -361,17 +361,17 @@
                       Indicates if the optical transmitter uses cooled laser implementation
                       as uncooled and cooled.
                      */
-                    %read-only  bool   OptlCooledTrans;
+                    %read-only  bool   OptCooledTrans;
                     /**
                       Boolean representing the power level requirement as 0 for Power Level 1
                       and 1 for Power Level 2 requirement.
                      */
-                    %read-only  bool   OptlPowerlvl;
+                    %read-only  bool   OptPowerlvl;
                     /**
                       Boolean representing as 0 for Conventional limiting or unspecified receiver output
                       and 1 for Linear receiver output.
                      */
-                    %read-only  bool   OptlLinearRcvr;
+                    %read-only  bool   OptLinearRcvr;
                     /**
                       Boolean representing the RATE_SELECT functionality is implemented
                      */

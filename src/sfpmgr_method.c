@@ -118,9 +118,9 @@ int sfpmgr_update_static_params(amxd_object_t* cage_object, amxd_object_t* sfp_o
     retval |= setUint32Param(&static_transaction, "Wavelength", sfp_param->wavelength);
     snprintf(buf, sizeof(buf), "%02x", sfp_param->sff_vercompliance);
     retval |= setStringParam(&static_transaction, "VerCompliance", buf);
-    retval |= setBoolParam(&static_transaction, "OptlCooledTrans", sfp_param->optcooltrans);
-    retval |= setBoolParam(&static_transaction, "OptlPowerlvl", sfp_param->optpwrlvl);
-    retval |= setBoolParam(&static_transaction, "OptlLinearRcvr", sfp_param->optlinearrcvr);
+    retval |= setBoolParam(&static_transaction, "OptCooledTrans", sfp_param->optcooltrans);
+    retval |= setBoolParam(&static_transaction, "OptPowerlvl", sfp_param->optpwrlvl);
+    retval |= setBoolParam(&static_transaction, "OptLinearRcvr", sfp_param->optlinearrcvr);
     retval |= setBoolParam(&static_transaction, "OptRateSelect", sfp_param->optrateselect);
     retval |= setBoolParam(&static_transaction, "OptTxDisable", sfp_param->opttxdisable);
     retval |= setBoolParam(&static_transaction, "OptTxFault", sfp_param->opttxfault);
