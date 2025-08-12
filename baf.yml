@@ -106,6 +106,7 @@ dependencies:
       min: "*"
       
   runtime:
+    - name: "amxrt"
     - name: "libamxc"
     - name: "libamxd"
     - name: "libamxb"
@@ -113,6 +114,7 @@ dependencies:
     - name: "libamxo"
     - name: "libsahtrace"
     - name: "libnetmodel"
+    - name: "mod-dmext"
     - name: "mod-dmstats"
     - name: "mod-netmodel"
     - name: "ethtool"
