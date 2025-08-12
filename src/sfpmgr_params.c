@@ -447,6 +447,8 @@ void update_dmc_sff8472_params (sfp_ethtool_t* sfp_ethtool_param) {
 int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param) {
     int retval = 0;
     sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
+    uint32_t val_u32 = 0;
+    int rc;
 
     when_null(sfp_info, exit);
 
@@ -496,20 +498,45 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
         } else if(strstr(key, "Length (SMF,km)") != NULL) {
             sscanf(value, "%hhu", &sfp_ethtool_param->len_SMF_km);
         } else if(strstr(key, "Length (SMF)") != NULL) {
-            int intValue = atoi(value);
-            sfp_ethtool_param->len_SMF = (u_int16_t) (intValue / 10); /* Length supported for single mode fiber is in units of 10 m. */
+            if(strstr(value, "km")) {
+                SAH_TRACEZ_WARNING(ME, "Length (SMF) is in km while m is expected");
+            } else {
+                rc = sscanf(value, "%u", &val_u32);
+                if(rc == 1) {
+                    /* len_SMF_100m is in units of 100 m (SFF-8472 6.2) */
+                    val_u32 = val_u32 / 100;
+                    if(val_u32 < 256) {
+                        sfp_ethtool_param->len_SMF_100m = val_u32;
+                    }
+                }
+            }
         } else if(strstr(key, "Length (50um)") != NULL) {
-            if(value != 0) {
-                snprintf(value, MAX_BUFFER_SIZE, "%u", (int) strtol(value, NULL, 10) / 10);
+            rc = sscanf(value, "%u", &val_u32);
+            if(rc == 1) {
+                /* len_50um_10m is in units of 10 m (SFF-8472 6.3) */
+                val_u32 = val_u32 / 10;
+                if(val_u32 < 256) {
+                    sfp_ethtool_param->len_50um_10m = val_u32;
+                }
             }
-            sscanf(value, "%hu", &sfp_ethtool_param->len_50um);
         } else if(strstr(key, "Length (62.5um)") != NULL) {
-            if(value != 0) {
-                snprintf(value, MAX_BUFFER_SIZE, "%u", (int) strtol(value, NULL, 10) / 10);
+            rc = sscanf(value, "%u", &val_u32);
+            if(rc == 1) {
+                /* len_62dot5um_10m is in units of 10 m (SFF-8472 6.4) */
+                val_u32 = val_u32 / 10;
+                if(val_u32 < 256) {
+                    sfp_ethtool_param->len_62dot5um_10m = val_u32;
+                }
             }
-            sscanf(value, "%hu", &sfp_ethtool_param->len_62dot5um);
         } else if(strstr(key, "Length (OM3)") != NULL) {
-            sscanf(value, "%hhu", &sfp_ethtool_param->len_OM3);
+            rc = sscanf(value, "%u", &val_u32);
+            if(rc == 1) {
+                /* len_OM3_10m is in units of 10 m (SFF-8472 6.6) */
+                val_u32 = val_u32 / 10;
+                if(val_u32 < 256) {
+                    sfp_ethtool_param->len_OM3_10m = val_u32;
+                }
+            }
         } else if(strstr(key, "Vendor name") != NULL) {
             snprintf(sfp_ethtool_param->vendor_name, sizeof(sfp_ethtool_param->vendor_name), "%s", value);
         } else if(strstr(key, "Vendor OUI") != NULL) {

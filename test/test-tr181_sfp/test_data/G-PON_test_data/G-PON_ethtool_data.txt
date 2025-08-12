@@ -6,11 +6,12 @@
         BR, Nominal                               : 2500MBd
         Rate identifier                           : 0x0c (reserved or unknown)
         Length (SMF,km)                           : 20km
-        Length (SMF)                              : 0m
-        Length (50um)                             : 0m
-        Length (62.5um)                           : 0m
-        Length (Copper)                           : 0m
-        Length (OM3)                              : 0m
+# Use some dummy values != 0 for the next Length fields to test code handling them.
+        Length (SMF)                              : 300m
+        Length (50um)                             : 90m
+        Length (62.5um)                           : 80m
+        Length (Copper)                           : 70m
+        Length (OM3)                              : 60m
         Laser wavelength                          : 1310nm
         Vendor name                               : T&W
         Vendor OUI                                : 00:00:00

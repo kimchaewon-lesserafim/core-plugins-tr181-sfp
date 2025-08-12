@@ -152,11 +152,13 @@ typedef struct sfp_ethtool_st {
     u_int16_t br_nominal;                  /* addr 12 */
     u_int8_t rate_id;                      /* addr 13 */
     u_int8_t len_SMF_km;                   /* addr 14 */
-    u_int16_t len_SMF;                     /* addr 15 */
-    u_int16_t len_50um;                    /* addr 16 */
-    u_int16_t len_62dot5um;                /* addr 17 */
-    u_int8_t len_OM4;                      /* addr 18 */
-    u_int8_t len_OM3;                      /* addr 19 */
+    u_int8_t len_SMF_100m;                 /* addr 15 */
+    u_int8_t len_50um_10m;                 /* addr 16 */
+    u_int8_t len_62dot5um_10m;             /* addr 17 */
+#if 0
+    u_int8_t len_OM4_10m;                  /* addr 18: does not occur in BBF DM */
+#endif
+    u_int8_t len_OM3_10m;                  /* addr 19 */
     char vendor_name[VENDOR_NAME_LEN + 1]; /* addr 20 - 35 */
     char vendor_oui[VENDOR_OUI_LEN + 1];   /* addr 37 - 39 */
     char vendor_rev[VENDOR_REV_LEN + 1];

@@ -111,10 +111,10 @@ int sfpmgr_update_static_params(amxd_object_t* cage_object, amxd_object_t* sfp_o
     retval |= setStringParam(&static_transaction, "VendorSN", sfp_param->vendor_sn);
     retval |= setStringParam(&static_transaction, "DateCode", sfp_param->date_code);
     retval |= setUint32Param(&static_transaction, "LengthSMFkm", sfp_param->len_SMF_km);
-    retval |= setUint32Param(&static_transaction, "LengthSMF", sfp_param->len_SMF >= 255 ? 255 : sfp_param->len_SMF);
-    retval |= setUint32Param(&static_transaction, "LengthOM2", sfp_param->len_50um >= 255 ? 255 : sfp_param->len_50um);
-    retval |= setUint32Param(&static_transaction, "LengthOM1", sfp_param->len_62dot5um >= 255 ? 255 : sfp_param->len_62dot5um);
-    retval |= setUint32Param(&static_transaction, "LengthOM3", sfp_param->len_OM3);
+    retval |= setUint32Param(&static_transaction, "LengthSMF", sfp_param->len_SMF_100m);
+    retval |= setUint32Param(&static_transaction, "LengthOM2", sfp_param->len_50um_10m);
+    retval |= setUint32Param(&static_transaction, "LengthOM1", sfp_param->len_62dot5um_10m);
+    retval |= setUint32Param(&static_transaction, "LengthOM3", sfp_param->len_OM3_10m);
     retval |= setUint32Param(&static_transaction, "Wavelength", sfp_param->wavelength);
     snprintf(buf, sizeof(buf), "%02x", sfp_param->sff_vercompliance);
     retval |= setStringParam(&static_transaction, "VerCompliance", buf);

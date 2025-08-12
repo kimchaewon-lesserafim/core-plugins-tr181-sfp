@@ -319,24 +319,33 @@
                         on action validate call check_maximum_length 8;
                     }
                     /**
-                      Integer representing the Maximum supported distance over single-mode
-                      fiber (SMF) in kilometers
+                      Link length supported for single-mode fiber, units of km.
+
+                      See [Section 6.1/SFF-8472].
                      */
                     %read-only uint8 LengthSMFkm;
                     /**
-                      Integer representing Maximum supported distances over fiber in single-mode.
+                      Link length supported for single-mode fiber, units of 100 m.
+
+                      See [Section 6.2/SFF-8472].
                      */
                     %read-only uint8 LengthSMF;
                     /**
-                      Integer representing Maximum supported distances over fiber in 50um multi-mode OM2
+                      Link length supported for 50 um OM2 fiber, units of 10 m.
+
+                      See [Section 6.3/SFF-8472].
                      */
                     %read-only uint8 LengthOM2;
                     /**
-                      Integer representing Maximum supported distances over fiber in 62.5um multi-mode OM1
+                      Link length supported for 62.5 um OM1 fiber, units of 10 m.
+
+                      See [Section 6.4/SFF-8472].
                      */
                     %read-only uint8 LengthOM1;
                     /**
-                      Integer representing Maximum supported distances over fiber in 50um multi-mode OM3
+                      Link length supported for 50 um OM3 fiber, units of 10 m.
+
+                      See [Section 6.6/SFF-8472].
                      */
                     %read-only uint8 LengthOM3;
                     /**
