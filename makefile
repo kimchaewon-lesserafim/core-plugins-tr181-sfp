@@ -42,8 +42,6 @@ install: all
 	$(INSTALL) -D -p -m 0755 scripts/get_rxlos.sh $(DEST)/lib/sfp/get_rxlos.sh
 	$(INSTALL) -D -p -m 0755 scripts/get_eeprom_info.sh $(DEST)/lib/sfp/get_eeprom_info.sh
 	$(INSTALL) -D -p -m 0755 scripts/populate_cage.sh $(DEST)/lib/sfp/populate_cage.sh
-	sed -i "s/START=START_ORDER/START=$(CONFIG_SAH_AMX_TR181_SFP_ORDER)/" $(DEST)$(INITDIR)/$(COMPONENT)
-	sed -i "s/STOP=STOP_ORDER/STOP=$(CONFIG_SAH_AMX_TR181_SFP_ORDER)/" $(DEST)$(INITDIR)/$(COMPONENT)
 
 package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
