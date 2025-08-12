@@ -471,6 +471,7 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
         retval = ethtool_trimWhitespaceAndBrackets(value);
         if(retval == false) {
             SAH_TRACEZ_ERROR(ME, "failed to trim whitespace and brackets from the value");
+            free(value);
             return SFPMGR_INVALID;
         }
         if(strstr(key, "Identifier") != NULL) {
