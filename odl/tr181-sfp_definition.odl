@@ -107,12 +107,6 @@
 
             /**
              * A unique key used to reference this instance.
-             *
-             * ATTENTION: This parameter is a read-only parameter while the
-             * BBF standard specifies it is a write-once parameter. Reason: the
-             * write-once character is applicable if the Controller can create
-             * an instance. But in the case of this object only the Agent (for
-             * now) can create instances.
              */
             %unique %key string Alias {
                 on action validate call check_maximum_length 64;
@@ -194,12 +188,6 @@
 
                 /**
                  * A unique key used to reference this instance.
-                 *
-                 * ATTENTION: This parameter is a read-only parameter while the
-                 * BBF standard specifies it is a write-once parameter. Reason:
-                 * the write-once character is applicable if the Controller can
-                 * create an instance. But in the case of this object only the
-                 * Agent (for now) can create instances.
                  */
                 %unique %key string Alias {
                     on action validate call check_maximum_length 64;
@@ -215,53 +203,90 @@
                  */
                 object Transceiver {
                     /**
-                      Integer representing the type of optical connector used
+                      The connector type per [Table 4-3/SFF-8024].
+
+                      NOTE: the BBF standard uses 'hexBinary(1)' as type. IMO an uint32
+                      with range [0, 255] would be better.
                      */
-                    %read-only string Connector;
-                    /**
-                      String representing the transceiver information codes typically
-                      indicate specific capabilities or features of the transceiver module.
-                     */
-                    %read-only string Transceiver {
-                        default "Unavailable";
+                    %read-only string Connector {
+                        default "00";
+                        on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                        on action validate call check_maximum_length 2;
                     }
                     /**
-                      Integer representing Nominal bitrate,
-                      indicating the nominal transmission rate in megabaud.
+                      String representing the transceiver information codes. They typically
+                      indicate specific capabilities or features of the transceiver module.
+
+                      The 1st 8 bytes correspond with the transceiver register at
+                      address A0h and starting at offset 3.
+                      The last byte corresponds with the transceiver register at
+                      address A0h and offset 36.
+                     */
+                    %read-only string Transceiver {
+                        on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                        on action validate call check_maximum_length 18;
+                    }
+                    /**
+                      Code for high speed serial encoding algorithm.
+
+                      See [Table 4-2/SFF-8024].
                      */
                     %read-only uint8 Encoding;
                     /**
-                      Integer representing the encoding method used for data transmission.
+                      The nominal signaling rate is specified in units of 100 MBd,
+                      rounded off to the nearest 100 MBd. The signaling rate includes
+                      those bits necessary to encode and delimit the signal as well as
+                      those bits carrying data information. A value of FFh indicates
+                      the signaling rate is greater than 25.4 GBd and BRMax and BRMin
+                      are used to determine the signaling rate. A value of 0 indicates
+                      that the signaling rate is not specified and must be determined
+                      from the transceiver technology. The actual information transfer
+                      rate will depend on the encoding of the data, as defined by the
+                      encoding value.
+
+                      NOTE: the BBF standard uses 'int' as type. IMO an uint32 with
+                      range [0, 255] would be better.
                      */
-                    %read-only int16 BRNominal;
+                    %read-only int16 BRNominal {
+                        on action validate call check_range [0, 255];
+                    }
                     /**
                       String specifies an identifier related to the data rate.
+
+                      See [Table 5-6/SFF-8472].
+
+                      NOTE: the BBF standard uses 'hexBinary(1)' as type. IMO an uint32
+                      with range [0, 255] would be better.
                      */
-                    %read-only string RateIdentifier;
+                    %read-only string RateIdentifier {
+                        on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                        on action validate call check_maximum_length 2;
+                    }
                     /**
-                      String representing name of the manufacturer of the optical module.
+                      String representing name of the manufacturer of the module.
                      */
                     %read-only string VendorName {
-                        default "Unavailable";
+                        on action validate call check_maximum_length 16;
                     }
                     /**
                       String representing the vendor's Organizationally Unique Identifier (OUI).
                      */
                     %read-only string VendorOUI {
-                        default "Unavailable";
+                        on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                        on action validate call check_maximum_length 6;
                     }
                     /**
                       String representing Part number assigned by the vendor to uniquely
-                      identify the optical module
+                      identify the module
                      */
                     %read-only string VendorPN {
-                        default "Unavailable";
+                        on action validate call check_maximum_length 16;
                     }
                     /**
-                      String representing the Revision or version of the optical module.
+                      String representing the Revision or version of the module.
                      */
                     %read-only string VendorRev {
-                        default "Unavailable";
+                        on action validate call check_maximum_length 4;
                     }
                     /**
                       Integer representing the maximum bitrate margins specified as percentages.
@@ -276,14 +301,22 @@
                       identify the specific module
                      */
                     %read-only string VendorSN {
-                        default "Unavailable";
+                        on action validate call check_maximum_length 16;
                     }
                     /**
                       String representing Date code indicating the manufacturing date or
-                      revision date of the module
+                      revision date of the module.
+
+                      The format is:
+                      - first 2 chars: two low order digits of year (00 = 2000).
+                      - next 2 chars: digits of month (01 = Jan through 12 = Dec)
+                      - next 2 chars: day of month (01-31)
+                      - last 2 chars: vendor specific lot code, may be blank
+
+                      An empty value indicates no value could be read.
                      */
                     %read-only string DateCode {
-                        default "Unavailable";
+                        on action validate call check_maximum_length 8;
                     }
                     /**
                       Integer representing the Maximum supported distance over single-mode
@@ -312,9 +345,18 @@
                      */
                     %read-only uint16 Wavelength;
                     /**
-                      The value indicates which revision of SFF requirements the transceiver complies with.
+                      SFF-8472 Compliance.
+
+                      Indicates which revision of SFF-8472 the transceiver complies
+                      with (see [Table 8-8/SFF-8472]).
+
+                      NOTE: the BBF standard uses 'hexBinary(1)' as type. IMO an uint32
+                      with range [0, 255] would be better.
                      */
-                    %read-only string VerCompliance;
+                    %read-only string VerCompliance {
+                        on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                        on action validate call check_maximum_length 2;
+                    }
                     /**
                       Indicates if the optical transmitter uses cooled laser implementation
                       as uncooled and cooled.
