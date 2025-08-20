@@ -54,21 +54,14 @@
 #ifndef __SFPMGR_COMMON_H__
 #define __SFPMGR_COMMON_H__
 
+#include <stdbool.h>
+#include <amxc/amxc_llist.h>
+
+#include "sfp_type_control_common.h"
+
 #define MAX_IFNAME_LEN  32
 
-
-typedef enum sfp_type_t {
-    SFP_UNKNOWN,
-    SFP_COPPER,
-    SFP_GPON,
-    SFP_XGSPON,
-    SFP_AE
-} sfp_types_e;
-
-enum sfp_error_codes {
-    SFPMGR_INVALID = -1,
-    SFPMGR_SUCCESS = 0
-};
+bool sfp_type_is_optical(sfp_types_e sfp_type);
 
 /*
  * State of the SFP in the cage
@@ -79,21 +72,12 @@ typedef enum sfp_discovery_state_t {
     SFP_STATE_RX_LOS_CLEARED,
 } sfp_discovery_state_e;
 
-/*
- * Cage attachment type
- */
-typedef enum sfp_attach_type_t {
-    SFP_ATTACH_TYPE_SFP = 0,
-    SFP_ATTACH_TYPE_SFF
-} sfp_attach_type_e;
-
 /* SFP Cage information */
 typedef struct sfp_cage_s {
     char ifName[MAX_IFNAME_LEN];                        /* ifname mapping to cage */
     int cage_id;                                        /* number of the cage */
-    sfp_attach_type_e attachType;                       /* SFP or SFF */
     sfp_discovery_state_e state;                        /* Remove, Insert, Rx Los */
-    sfp_types_e sfp_type;                               /* Eth,gpon,xgspon,AE */
+    sfp_types_e sfp_type;                               /* Eth,gpon,xgspon */
     amxc_llist_it_t it;
 } sfp_cage_t;
 

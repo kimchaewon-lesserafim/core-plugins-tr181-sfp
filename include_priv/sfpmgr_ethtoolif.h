@@ -135,38 +135,45 @@
 #define LASER_RX_POWER_HIGH_WARNING_THRESHOLD   "Laser rx power high warning threshold"
 #define LASER_RX_POWER_LOW_WARNING_THRESHOLD    "Laser rx power low warning threshold"
 
+#define TRANSCEIVER_LEN 18
+#define VENDOR_NAME_LEN 16
+#define VENDOR_OUI_LEN 6
+#define VENDOR_PN_LEN 16
+#define VENDOR_REV_LEN 4
+#define VENDOR_SN_LEN 16
+#define DATE_CODE_LEN 8
+
 typedef struct sfp_ethtool_st {
-    u_int8_t id[64];              /* addr 0 */
-    u_int8_t ext_id;              /* addr 1 */
-    u_int8_t connector;           /* addr 2 */
-    u_int8_t transceiver[32];     /* addr 3 - 10 */
-    u_int8_t transceiver_type[128];
-    u_int8_t encoding;            /* addr 11 */
-    u_int16_t br_nominal;         /* addr 12 */
-    u_int8_t rate_id;             /* addr 13 */
-    u_int8_t len_SMF_km;          /* addr 14 */
-    u_int16_t len_SMF;            /* addr 15 */
-    u_int16_t len_50um;           /* addr 16 */
-    u_int16_t len_62dot5um;       /* addr 17 */
-    u_int8_t len_OM4;             /* addr 18 */
-    u_int8_t len_OM3;             /* addr 19 */
-    u_int8_t vendor_name[16];     /* addr 20 - 35 */
-    u_int8_t reserved1;           /* addr 36 */
-    u_int8_t vendor_oui[18];      /* addr 37 - 39 */
-    u_int8_t vendor_rev[8];
-    u_int8_t vendor_pn[18];       /* addr 40 - 55 */
-    u_int16_t wave_length[2];     /* addr 60 - 61 */
-    u_int8_t reserved2;           /* addr 62 */
-    u_int8_t cc_base;             /* addr 63 */
-    u_int8_t options[2];          /* addr 64 - 65 */
-    u_int8_t br_max;              /* addr 66 */
-    u_int8_t br_min;              /* addr 67 */
-    u_int8_t vendor_sn[16];       /* addr 68 - 83 */
-    u_int8_t vendor_date_code[8]; /* addr 84 - 91 */
-    u_int8_t diag_type;           /* addr 92 */
-    u_int8_t en_options;          /* addr 93 */
-    u_int8_t sff_vercompliance;   /* addr 94 */
-    u_int8_t cc_ext;              /* addr 95 */
+    u_int8_t id;                           /* addr 0 */
+    u_int8_t ext_id;                       /* addr 1 */
+    u_int8_t connector;                    /* addr 2 */
+    char transceiver[TRANSCEIVER_LEN + 1]; /* addr 3 - 10 and addr 36 */
+    u_int8_t encoding;                     /* addr 11 */
+    u_int16_t br_nominal;                  /* addr 12 */
+    u_int8_t rate_id;                      /* addr 13 */
+    u_int8_t len_SMF_km;                   /* addr 14 */
+    u_int8_t len_SMF_100m;                 /* addr 15 */
+    u_int8_t len_50um_10m;                 /* addr 16 */
+    u_int8_t len_62dot5um_10m;             /* addr 17 */
+#if 0
+    u_int8_t len_OM4_10m;                  /* addr 18: does not occur in BBF DM */
+#endif
+    u_int8_t len_OM3_10m;                  /* addr 19 */
+    char vendor_name[VENDOR_NAME_LEN + 1]; /* addr 20 - 35 */
+    char vendor_oui[VENDOR_OUI_LEN + 1];   /* addr 37 - 39 */
+    char vendor_rev[VENDOR_REV_LEN + 1];
+    char vendor_pn[VENDOR_PN_LEN + 1];     /* addr 40 - 55 */
+    u_int16_t wavelength;                  /* addr 60 - 61 */
+    u_int8_t cc_base;                      /* addr 63 */
+    u_int8_t options[2];                   /* addr 64 - 65 */
+    u_int8_t br_max;                       /* addr 66 */
+    u_int8_t br_min;                       /* addr 67 */
+    char vendor_sn[VENDOR_SN_LEN + 1];     /* addr 68 - 83 */
+    char date_code[DATE_CODE_LEN + 1];     /* addr 84 - 91 */
+    u_int8_t diag_type;                    /* addr 92 */
+    u_int8_t en_options;                   /* addr 93 */
+    u_int8_t sff_vercompliance;            /* addr 94 */
+    u_int8_t cc_ext;                       /* addr 95 */
     int16_t temp_high_alarm;
     int16_t temp_low_alarm;
     int16_t temp_high_warning;
@@ -187,15 +194,12 @@ typedef struct sfp_ethtool_st {
     int16_t rx_power_low_alarm;
     int16_t rx_power_high_warning;
     int16_t rx_power_low_warning;
-    int16_t temperature;        /* alarm status begin; addr 96-97 */
+    int16_t temperature;        /* addr 96-97 */
     u_int16_t volt;             /* addr 98-99 */
     u_int16_t bias;             /* addr 100-101 */
     int16_t tx_power;           /* addr 102-103 */
     int16_t rx_power;           /* addr 104-105 */
-    u_int8_t reserved3[4];      /* addr 106-109 */
     u_int8_t option;            /* addr 110 */
-    u_int8_t reserved4;         /* addr 111 */
-    u_int8_t reserved5[2];      /* addr 114-115 */
     bool optcooltrans;
     bool optlinearrcvr;
     bool optpwrlvl;
@@ -243,7 +247,7 @@ typedef struct sfp_ethtool_st {
     bool datareadybarState;
     bool softtxdisableSelect;
     bool softrateselectSelect;
-} __attribute__((__packed__)) sfp_ethtool_t;
+} sfp_ethtool_t;
 
 
 #endif //_SFPMGR_ETHTOOLIF_H_

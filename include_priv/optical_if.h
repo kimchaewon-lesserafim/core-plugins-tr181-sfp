@@ -64,20 +64,13 @@ extern "C"
 
 /* private object holding information of index, last change for optical interfaces */
 typedef struct _optical_if_info {
-    amxd_object_t* object;     /* pointer to object this structure belongs to */
-    uint32_t sfp_index;        /* SFP index number */
     uint32_t last_change;      /* time definition for time of last status change */
-    uint32_t optical_if_index; /* Optical interface index number, used to uniquely identify the interface */
-    bool tx_enabled;           /* Flag indicating whether the transmitter (TX) is enabled (true if enabled, false otherwise) */
     sfp_cage_t* cage_info;     /* Pointer to a structure containing information about the SFP cage (hardware component housing the SFP) */
 } optical_info_t;
 
 int optical_if_update_interface_instance (sfp_cage_t* cage_info, int index);
-int optical_if_clear_interface_instance (int index);
 int optical_interface_link_status (sfp_cage_t* cage_info);
-int optical_interface_dm_init (sfp_cage_t* cage_info);
-int optical_interface_dm_set_status (sfp_cage_t* cage_info, const char* status);
-int optical_interface_update_signal_level_params(sfp_ethtool_t* sfp_ethtool);
+int optical_interface_update_signal_level_params(int cage_id, sfp_ethtool_t* sfp_ethtool);
 amxd_status_t _lastchange_on_read(amxd_object_t* const object,
                                   amxd_param_t* const param,
                                   amxd_action_t reason,
@@ -88,6 +81,8 @@ void _optical_interface_enable_changed(const char* const sig_name,
                                        const amxc_var_t* const data,
                                        void* const priv);
 int set_if_state(const char* if_name, int state);
+
+optical_info_t* get_sfp_cage_info_optical (int32_t cage_index);
 #ifdef __cplusplus
 }
 #endif

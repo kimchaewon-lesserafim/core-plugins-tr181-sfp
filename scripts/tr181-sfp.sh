@@ -7,11 +7,9 @@ datamodel_root="SFPs"
 
 case $1 in
     boot)
-        /bin/sh /lib/sfp/populate_cage.sh
         process_boot ${name} -D
         ;;
     start)
-        /bin/sh /lib/sfp/populate_cage.sh
         process_start ${name} -D
         ;;
     stop)

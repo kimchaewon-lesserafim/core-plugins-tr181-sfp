@@ -23,6 +23,10 @@ output=$(ethtool -m "$ifname" hex on)
 buffer_0=$(echo "$output" | grep "0x0000:" | awk '{print $2}')
 buffer_0=${buffer_0:-0}
 
+# Extract the value at offset 0x0003 for buffer[3]
+buffer_3=$(echo "$output" | grep "0x0000:" | awk '{print $5}')
+buffer_3=${buffer_3:-0}
+
 # Extract the value at offset 0x0006 for buffer[6]
 buffer_6=$(echo "$output" | grep "0x0000:" | awk '{print $8}')
 buffer_6=${buffer_6:-0}
@@ -36,4 +40,4 @@ buffer_36=$(echo "$output" | grep "0x0020:" | awk '{print $7}')
 buffer_36=${buffer_36:-0}
 
 # Print the extracted values
-echo "$buffer_0" "$buffer_6" "$buffer_12" "$buffer_36"
+echo "$buffer_0" "$buffer_3" "$buffer_6" "$buffer_12" "$buffer_36"

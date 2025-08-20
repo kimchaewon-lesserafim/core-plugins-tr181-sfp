@@ -86,10 +86,4 @@
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
 
-
-
-amxd_status_t _Transceiver_sfpmgr_get_ifname(amxd_object_t* device,
-                                             amxd_function_t* func,
-                                             amxc_var_t* args,
-                                             amxc_var_t* ret);
 #endif // __SFPMGR_METHOD_H__

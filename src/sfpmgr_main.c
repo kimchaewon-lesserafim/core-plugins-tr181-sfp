@@ -55,17 +55,9 @@
 #include "optical_if.h"
 #include <dlfcn.h>
 
-static amxp_timer_t* init_timer = NULL;
-static amxp_timer_t* discovery_timer = NULL;
+static amxp_timer_t* s_diagpoll_timer = NULL;
 static sfp_app_t app;
 amxm_shared_object_t* so_load_controllers_discovery = NULL;
-extern amxm_module_t* mod;
-
-static int sfpmgr_discovery_start_timer (void);
-static void sfpmgr_start_discovery (amxp_timer_t* timer, void* priv);
-static int sfpmgr_diagpoll_start_timer (void);
-static int sfpmgr_timer_init (int reason);
-
 
 /**
  * @brief Retrieves the `dm` (data manager) associated with the application.
@@ -88,66 +80,15 @@ amxo_parser_t* sfp_get_parser(void) {
     return app.parser;
 }
 
+bool sfp_mods_are_loaded(void) {
+    return app.mods_are_loaded;
+}
+
 void sfp_set_dm_parser(amxd_dm_t* dm, amxo_parser_t* parser) {
     app.dm = dm;
     app.parser = parser;
 }
 
-/**
- * @brief Initiates the SFP discovery process.
- *
- * Starts the SFP discovery process after module load, checking for instantiated
- * SFP cages. If none are found, it triggers the discovery process. Once complete,
- * it cleans up memory and stops the timer.
- *
- * @param[in] timer A pointer to the timer used to trigger the discovery process.
- * @param[in] priv A private data pointer (not used in this function).
- *
- * @return void This function does not return any value.
- */
-void sfpmgr_start_discovery (amxp_timer_t* timer, UNUSED void* priv) {
-    amxc_var_t data;
-    amxc_var_t ret;
-
-    amxc_var_init(&data);
-    amxc_var_init(&ret);
-
-    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
-    amxc_var_set_type(&ret, AMXC_VAR_ID_HTABLE);
-
-    discover_cage();
-
-    amxc_var_clean(&data);
-    amxc_var_clean(&ret);
-    amxp_timer_stop(timer);
-    return;
-}
-
-/**
- * @brief Starts a timer for the SFP discovery process.
- *
- * Initializes and starts a timer to trigger the SFP discovery process after
- * a specified delay. Logs an error if the timer creation or start fails.
- *
- * @return int 0 on success, non-zero on failure.
- */
-int sfpmgr_discovery_start_timer (void) {
-    int rv = -1;
-    /* Create a new timer for starting discovery  */
-    rv = amxp_timer_new(&discovery_timer, sfpmgr_start_discovery, NULL);
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to start discovery timer rv=%d\n", rv);
-        goto exit;                                  // Jump to exit label on failure
-    }
-    amxp_timer_set_interval(discovery_timer, 1000); /* 1000 ms */
-    rv = amxp_timer_start(discovery_timer, 100);    /* 100 ms */
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to start discovery timer: rv = %d\n", rv);
-        goto exit;  // Jump to exit label on failure
-    }
-exit:
-    return rv;
-}
 
 
 /**
@@ -158,17 +99,17 @@ exit:
  *
  * @return int 0 on success, non-zero error code on failure.
  */
-int sfpmgr_diagpoll_start_timer (void) {
+static int sfpmgr_diagpoll_start_timer (void) {
     int rv = -1;
 
     /* Diagnostics polling check */
-    rv = amxp_timer_new(&init_timer, sfpmgr_poll_sfp, NULL);
+    rv = amxp_timer_new(&s_diagpoll_timer, sfpmgr_poll_sfp, NULL);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to create diagpoll timer: rv = %d\n", rv);
         goto exit;  // Jump to exit label on failure
     }
-    amxp_timer_set_interval(init_timer, 2000);
-    rv = amxp_timer_start(init_timer, 100);
+    amxp_timer_set_interval(s_diagpoll_timer, 2000);
+    rv = amxp_timer_start(s_diagpoll_timer, 100);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to start diagpoll timer: rv = %d\n", rv);
         goto exit;  // Jump to exit label on failure
@@ -179,33 +120,55 @@ exit:
 }
 
 /**
- * @brief Initializes timers for diagpoll and discovery processes.
- *
- * Initializes the timers responsible for periodically checking the presence of SFP devices
- * and triggering the discovery process. Logs the reason for initialization.
- *
- * @param reason The reason for initializing the timers (for logging).
+ * @brief Loads SFPs controller.
  *
  * @return int 0 on success, non-zero on failure.
  */
-int sfpmgr_timer_init (UNUSED int reason) {
+static int sfpmgr_load_controllers(void) {
     int rv = -1;
+    amxd_object_t* sfps_obj = amxd_dm_findf(app.dm, SFPS_PATH);
+    const amxc_var_t* controllers = amxd_object_get_param_value(sfps_obj,
+                                                                "SupportedControllers");
+    amxc_var_t lcontrollers;
+    amxm_shared_object_t* so = NULL;
+    amxc_string_t mod_path;
 
-    SAH_TRACEZ_INFO(ME, "Link Timer Initialization started: reason = %d\n", reason);
+    amxc_var_init(&lcontrollers);
+    amxc_string_init(&mod_path, 0);
+    app.mods_are_loaded = false;
 
-    rv = sfpmgr_diagpoll_start_timer();
+    when_null_trace(controllers, exit, ERROR, "SupportedControllers not found");
+    when_null_trace(app.parser, exit, ERROR, "Parser not initialized");
 
-    if(rv != 0) {
-        goto exit;  // Jump to exit label on failure
+    const char* mod_dir = GETP_CHAR(&app.parser->config, "tr181-sfp.mod-dir");
+    const char* external_mod_dir = GETP_CHAR(&app.parser->config,
+                                             "tr181-sfp.external-mod-dir");
+
+    amxc_var_convert(&lcontrollers, controllers, AMXC_VAR_ID_LIST);
+    amxc_var_for_each(controller, &lcontrollers) {
+        const char* name = GET_CHAR(controller, NULL);
+        amxc_string_setf(&mod_path, "%s/%s.so", external_mod_dir, name);
+        SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)", name, amxc_string_get(&mod_path, 0));
+        rv = amxm_so_open(&so, name, amxc_string_get(&mod_path, 0));
+        SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", name, rv ? "failed" : "successful");
+        when_failed_trace(rv, load_default, ERROR, "Failed to load controller %s, default module will be used", name);
+        app.mods_are_loaded = true;
     }
 
-    rv = sfpmgr_discovery_start_timer();
+    when_true(app.mods_are_loaded, exit);
 
-    if(rv != 0) {
-        goto exit;  // Jump to exit label on failure
-    }
+load_default:
+    app.mods_are_loaded = false;
+    amxc_string_setf(&mod_path, "%s/%s.so", mod_dir, DEFAULT_MOD_SFP_TYPE_NAME);
+    SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)",
+                    DEFAULT_MOD_SFP_TYPE_NAME,
+                    amxc_string_get(&mod_path, 0));
+    rv = amxm_so_open(&so, DEFAULT_MOD_SFP_TYPE_NAME, amxc_string_get(&mod_path, 0));
+    when_failed_trace(rv, exit, ERROR, "Failed to load default module, tr181-sfp will not be started");
 
 exit:
+    amxc_string_clean(&mod_path);
+    amxc_var_clean(&lcontrollers);
     return rv;
 }
 
@@ -236,14 +199,21 @@ int _sfpmgr_main(int reason,
     case AMXO_START:
         SAH_TRACEZ_INFO(ME, "START event received\n");
         sfp_set_dm_parser(dm, parser);
-        retval = sfpmgr_timer_init(reason);
-        if(retval != 0) {
-            goto exit;     // Jump to exit label on failure
-        }
+        retval = sfpmgr_load_controllers();
+        when_failed(retval, exit);
+
+        retval = discover_cages();
+        when_failed(retval, exit);
+        when_true_trace(0 == get_max_cage(), exit, WARNING, "No cages found");
+
+        retval = sfpmgr_diagpoll_start_timer();
+        when_failed(retval, exit);
         SAH_TRACEZ_INFO(ME, "Initialization completed: retval = %d\n", retval);
         break;
     case AMXO_STOP:
+        discovery_stop();
         free_cage();
+        amxp_timer_delete(&s_diagpoll_timer);
         SAH_TRACEZ_INFO(ME, "STOP event received\n");
         app.dm = NULL;
         app.parser = NULL;

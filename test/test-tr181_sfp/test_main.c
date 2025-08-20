@@ -88,14 +88,8 @@
 
 #include "sfpmgr.h"
 #include "optical_if.h"
-#include "dummy_backend.h"
 #include "sfpmgr_main.h"
 #include "test_tr181_sfp.h"
-
-typedef struct {
-    bool was_called;
-    bool enable;
-} component_enable_set_t;
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
@@ -110,11 +104,13 @@ void test_handle_events(void) {
 static int test_tr181_sfp_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
     amxp_signal_t* signal = NULL;
-    amxb_bus_ctx_t* bus_ctx = NULL;
+
+    sahTraceOpen("sfptest", 0);
+    sahTraceSetLevel(500);
+    sahTraceAddZone(500, "sfpmgr");
 
     assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
     assert_int_equal(amxo_parser_init(&parser), 0);
-    assert_int_equal(test_register_dummy_be(), 0);
 
     assert_int_equal(amxp_signal_new(NULL, &signal, strsignal(SIGCHLD)), 0);
 
@@ -126,14 +122,12 @@ static int test_tr181_sfp_setup(UNUSED void** state) {
     assert_int_equal(amxo_resolver_ftab_add(&parser, "lastchange_on_read", AMXO_FUNC(_lastchange_on_read)), 0);
 
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
-    assert_int_equal(amxb_connect(&bus_ctx, "dummy:/tmp/dummy.sock"), 0);
-    assert_int_equal(amxo_connection_add(&parser, amxb_get_fd(bus_ctx), connection_read, "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx), 0);
-    assert_int_equal(amxb_register(bus_ctx, &dm), 0);
 
     sfp_set_dm_parser(&dm, &parser);
     set_max_cage(1);
 
     //_sfpmgr_main(0, &dm, &parser);
+    discover_cages();
     test_handle_events();
 
     return 0;
@@ -143,7 +137,6 @@ static int test_tr181_sfp_teardown(UNUSED void** state) {
 
     _sfpmgr_main(1, test_get_dm(), test_get_parser());
     amxo_resolver_import_close_all();
-    assert_int_equal(test_unregister_dummy_be(), 0);
 
     amxo_parser_clean(&parser);
     amxd_dm_clean(&dm);
@@ -205,7 +198,8 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_sfpmgr_sfp_cage_info_update),
         cmocka_unit_test(test_verify_gpon),
-        cmocka_unit_test(test_verify_AE),
+        cmocka_unit_test(test_verify_electrical_ethernet),
+        cmocka_unit_test(test_verify_optical_ethernet),
         cmocka_unit_test(test_verify_XGSPON)
 
     };

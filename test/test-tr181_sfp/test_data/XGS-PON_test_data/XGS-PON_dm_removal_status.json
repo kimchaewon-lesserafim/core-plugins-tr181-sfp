@@ -1,0 +1,16 @@
+{
+    "RS1State": false,
+    "TxDisableState": false,
+    "Temperature": 0,
+    "TxBias": 0,
+    "SoftRateSelectSelect": false,
+    "SoftTxDisableSelect": false,
+    "RxLOSState": false,
+    "TXFaultState": false,
+    "RateSelectState": false,
+    "TxPower": 0,
+    "Vcc": 0,
+    "DataReadyBarState": false,
+    "RxPower": 0
+}
+

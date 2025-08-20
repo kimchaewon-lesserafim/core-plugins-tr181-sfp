@@ -66,10 +66,10 @@ void sfpmgr_poll_sfp (amxp_timer_t* timer, UNUSED void* priv) {
     amxd_object_t* sfp_object = NULL;
 
     for(int count = 1; count <= get_max_cage(); count++) {
-        cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_PATH, count);
+        cage_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_PATH, count);
         when_null_trace(cage_object, exit, ERROR, "sfpmgr_poll_sfp: cage_object is null");
 
-        sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_CAGE_INDEX_XCVR_PATH, count);
+        sfp_object = amxd_dm_findf(sfp_get_dm(), SFP_XCVR_PATH, count);
         when_null_trace(sfp_object, exit, ERROR, "sfpmgr_poll_sfp: Transceiver is null");
 
         sfp_cage_t* cage_info = (sfp_cage_t*) cage_object->priv;

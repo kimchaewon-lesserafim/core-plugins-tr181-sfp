@@ -57,542 +57,666 @@
 */
 
 %define {
+    /**
+     * This object describes the Small Form-Factor Pluggable (SFP) cages and the
+     * transceivers hosted in them. The object definition is based on parts of
+     * [SFF-8024] and [SFF-8472]. This data model is extensible to support new
+     * SFP management protocol standards in the future.
+     */
+    %persistent %read-only object SFPs {
         /**
-        * Defines SFPs.
-        * PrplOs data model
+        * Only SFPs modules that are added to this comma separated list can be configured
+        * in the SFPsController parameter under SFPs.
+        * The name used should be the name of the so file without the extension.
+        *
+        * @version 1.0
         */
-        %read-only object SFPs {
-           /**
-            * Defines SFPs.Cage[].
-            * PrplOs data model
-            */
-            object Cage [] {
-                counted with CageNumberOfEntries;
+        %protected %read-only csv_string SupportedControllers = "";
+
+        /**
+        * Configures the module that should be used to apply this SFPs DataModel
+        * can only be one of the supported controllers configured in SFPs.SupportedControllers
+        *
+        * @version 1.0
+        */
+        %persistent %protected string SFPsController = "" {
+            on action validate call check_is_empty_or_in "SFPs.SupportedControllers";
+        }
+
+        /**
+         * SFP cage.
+         *
+         * This object describes a cage into which an SFP can be inserted.
+         *
+         * It can also model the (virtual) cage for a module soldered to the
+         * motherboard.
+         *
+         * At most one entry in this table can exist with a given value for
+         * Alias, or with a given value for Name.
+         */
+        %read-only object SFPCage [] {
+            counted with SFPCageNumberOfEntries;
+
+            /**
+             * The internal name used to identify this instance.
+             *
+             * This is a non-functional key and its value MUST NOT change
+             * once it's been set internally by the Agent.
+             */
+            %unique %key string Name;
+
+            /**
+             * A unique key used to reference this instance.
+             */
+            %unique %key string Alias {
+                on action validate call check_maximum_length 64;
+            }
+
+            /**
+             * If true, an SFP is present, else false.
+             *
+             * It is always true for a module soldered to the motherboard.
+             */
+            %read-only bool SFPPresent;
+
+            /**
+             * This identifier describes the type of SFP and the management
+             * interface as per "Identifier Value" listed in
+             * [Table 4-1/SFF-8024].
+             */
+            %read-only uint32 SFF8024Identifier {
+                on action validate call check_range [0, 255];
+            }
+
+            /**
+             * This parameter indicates the management interface used by the
+             * SFP. Refer [Table 4-1/SFF-8024] and [SFF-8472].
+             *
+             * The management interface can be derived from the parameter
+             * SFF8024Identifier. This MgmtInterface is provided for
+             * convenience.
+             */
+            %read-only string MgmtInterface {
+                default "Unknown";
+                on action validate call check_enum [ "Unknown", "SFF-8472" ];
+            }
+
+            /**
+             * SFP type.
+             *
+             * This parameter must be set to the value “Unsupported” if no SFP
+             * is present.
+             */
+            %read-only string SFPType {
+                default "Unsupported";
+                on action validate call check_enum
+                    [ "Unsupported", "G-PON", "XG-PON", "NG-PON2", "XGS-PON",
+                     "EPON", "MoCA", "Optical Ethernet", "Electrical Ethernet" ];
+            }
+
+            /**
+             * Reference to object with the management interface for the SFP.
+             *
+             * The value MUST be the Path Name of a row in the
+             * SFPs.Mgmt.SFF8472. table.
+             */
+            %read-only string SFPReference;
+        }
+
+        /**
+         * Models the management interfaces.
+         */
+        %read-only object Mgmt {
+
+            /**
+             * The SFF-8472 management interface of an SFP or module soldered to
+             * the motherboard.
+             *
+             * At most one entry in this table can exist with a given value for
+             * Alias, or with a given value for Name.
+             */
+            %read-only object SFF8472[] {
+                counted with SFF8472NumberOfEntries;
+
                 /**
-                 * Defines SFPs.Cage[].SFP.
-                 * PrplOs data model
+                 * The internal name used to identify this instance.
+                 *
+                 * This is a non-functional key and its value MUST NOT change
+                 * once it's been set internally by the Agent.
                  */
-                object SFP {
-                   /**
-                    * Defines SFPs.Cage[].SFP.Transceiver.
-                    * PrplOs data model
-                    */
-                    object Transceiver {
+                %unique %key string Name;
+
+                /**
+                 * A unique key used to reference this instance.
+                 */
+                %unique %key string Alias {
+                    on action validate call check_maximum_length 64;
+                }
+
+                /**
+                 * This object describes the Transceiver present in the SFP. The
+                 * Transceiver object here models the electrical interface to
+                 * the SFP from the host and the function that enables
+                 * transmission and reception of electrical or optical signals
+                 * over the link connected. The Transceiver object is agnostic
+                 * of the underlying protocol used in the transmission.
+                 */
+                object Transceiver {
+                    /**
+                      The connector type per [Table 4-3/SFF-8024].
+
+                      NOTE: the BBF standard uses 'hexBinary(1)' as type. IMO an uint32
+                      with range [0, 255] would be better.
+                     */
+                    %read-only string Connector {
+                        default "00";
+                        on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                        on action validate call check_maximum_length 2;
+                    }
+                    /**
+                      String representing the transceiver information codes. They typically
+                      indicate specific capabilities or features of the transceiver module.
+
+                      The 1st 8 bytes correspond with the transceiver register at
+                      address A0h and starting at offset 3.
+                      The last byte corresponds with the transceiver register at
+                      address A0h and offset 36.
+                     */
+                    %read-only string Transceiver {
+                        on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                        on action validate call check_maximum_length 18;
+                    }
+                    /**
+                      Code for high speed serial encoding algorithm.
+
+                      See [Table 4-2/SFF-8024].
+                     */
+                    %read-only uint8 Encoding;
+                    /**
+                      The nominal signaling rate is specified in units of 100 MBd,
+                      rounded off to the nearest 100 MBd. The signaling rate includes
+                      those bits necessary to encode and delimit the signal as well as
+                      those bits carrying data information. A value of FFh indicates
+                      the signaling rate is greater than 25.4 GBd and BRMax and BRMin
+                      are used to determine the signaling rate. A value of 0 indicates
+                      that the signaling rate is not specified and must be determined
+                      from the transceiver technology. The actual information transfer
+                      rate will depend on the encoding of the data, as defined by the
+                      encoding value.
+
+                      NOTE: the BBF standard uses 'int' as type. IMO an uint32 with
+                      range [0, 255] would be better.
+                     */
+                    %read-only int16 BRNominal {
+                        on action validate call check_range [0, 255];
+                    }
+                    /**
+                      String specifies an identifier related to the data rate.
+
+                      See [Table 5-6/SFF-8472].
+
+                      NOTE: the BBF standard uses 'hexBinary(1)' as type. IMO an uint32
+                      with range [0, 255] would be better.
+                     */
+                    %read-only string RateIdentifier {
+                        on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                        on action validate call check_maximum_length 2;
+                    }
+                    /**
+                      String representing name of the manufacturer of the module.
+                     */
+                    %read-only string VendorName {
+                        on action validate call check_maximum_length 16;
+                    }
+                    /**
+                      String representing the vendor's Organizationally Unique Identifier (OUI).
+                     */
+                    %read-only string VendorOUI {
+                        on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                        on action validate call check_maximum_length 6;
+                    }
+                    /**
+                      String representing Part number assigned by the vendor to uniquely
+                      identify the module
+                     */
+                    %read-only string VendorPN {
+                        on action validate call check_maximum_length 16;
+                    }
+                    /**
+                      String representing the Revision or version of the module.
+                     */
+                    %read-only string VendorRev {
+                        on action validate call check_maximum_length 4;
+                    }
+                    /**
+                      Integer representing the maximum bitrate margins specified as percentages.
+                     */
+                    %read-only uint8 BRMax;
+                    /**
+                      Integer representing the minimum bitrate margins specified as percentages.
+                     */
+                    %read-only uint8 BRMin;
+                    /**
+                      String representing the Serial number assigned by the vendor to uniquely
+                      identify the specific module
+                     */
+                    %read-only string VendorSN {
+                        on action validate call check_maximum_length 16;
+                    }
+                    /**
+                      String representing Date code indicating the manufacturing date or
+                      revision date of the module.
+
+                      The format is:
+                      - first 2 chars: two low order digits of year (00 = 2000).
+                      - next 2 chars: digits of month (01 = Jan through 12 = Dec)
+                      - next 2 chars: day of month (01-31)
+                      - last 2 chars: vendor specific lot code, may be blank
+
+                      An empty value indicates no value could be read.
+                     */
+                    %read-only string DateCode {
+                        on action validate call check_maximum_length 8;
+                    }
+                    /**
+                      Link length supported for single-mode fiber, units of km.
+
+                      See [Section 6.1/SFF-8472].
+                     */
+                    %read-only uint8 LengthSMFkm;
+                    /**
+                      Link length supported for single-mode fiber, units of 100 m.
+
+                      See [Section 6.2/SFF-8472].
+                     */
+                    %read-only uint8 LengthSMF;
+                    /**
+                      Link length supported for 50 um OM2 fiber, units of 10 m.
+
+                      See [Section 6.3/SFF-8472].
+                     */
+                    %read-only uint8 LengthOM2;
+                    /**
+                      Link length supported for 62.5 um OM1 fiber, units of 10 m.
+
+                      See [Section 6.4/SFF-8472].
+                     */
+                    %read-only uint8 LengthOM1;
+                    /**
+                      Link length supported for 50 um OM3 fiber, units of 10 m.
+
+                      See [Section 6.6/SFF-8472].
+                     */
+                    %read-only uint8 LengthOM3;
+                    /**
+                      Integer representing the Wavelength of the laser used for optical transmission,
+                      specified in nanometers.
+                     */
+                    %read-only uint16 Wavelength;
+                    /**
+                      SFF-8472 Compliance.
+
+                      Indicates which revision of SFF-8472 the transceiver complies
+                      with (see [Table 8-8/SFF-8472]).
+
+                      NOTE: the BBF standard uses 'hexBinary(1)' as type. IMO an uint32
+                      with range [0, 255] would be better.
+                     */
+                    %read-only string VerCompliance {
+                        on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                        on action validate call check_maximum_length 2;
+                    }
+                    /**
+                      Indicates if the optical transmitter uses cooled laser implementation
+                      as uncooled and cooled.
+                     */
+                    %read-only  bool   OptCooledTrans;
+                    /**
+                      Boolean representing the power level requirement as 0 for Power Level 1
+                      and 1 for Power Level 2 requirement.
+                     */
+                    %read-only  bool   OptPowerlvl;
+                    /**
+                      Boolean representing as 0 for Conventional limiting or unspecified receiver output
+                      and 1 for Linear receiver output.
+                     */
+                    %read-only  bool   OptLinearRcvr;
+                    /**
+                      Boolean representing the RATE_SELECT functionality is implemented
+                     */
+                    %read-only  bool   OptRateSelect;
+                    /**
+                      Boolean representing disabling the high speed serial output
+                     */
+                    %read-only  bool   OptTxDisable;
+                    /**
+                      Boolean representing TX_FAULT signal implemented
+                     */
+                    %read-only  bool   OptTxFault;
+                    /**
+                      Boolean representing Loss of Signal (LOS) implementation often called "Signal Detect"
+                     */
+                    %read-only  bool   OptInvertedLOS;
+                    /**
+                      Boolean representing Loss of Signal (LOS) implementation often called "Rx_LOS"
+                     */
+                    %read-only  bool   OptLOS;
+                    /**
+                      Boolean indicates implementation of Digital Diagnostic Monitoring (DDM).
+                      Must be '1' for compliance with SFF-8472. If set:
+                      - Received power monitoring
+                      - Transmitted power monitoring
+                      - Bias current monitoring
+                      - Supply voltage monitoring
+                      - Temperature monitoring are all implemented.
+                     */
+                    %read-only  bool   DMCtypeImplemented;
+                    /**
+                      Boolean indicates if the transceiver internally calibrates.
+                     */
+                    %read-only  bool   DMCtypeInternalCal;
+                    /**
+                      Boolean indicates if the transceiver is externally calibrated using calibration
+                      values stored in SFP memory.
+                     */
+                    %read-only  bool   DMCtypeExternalCal;
+                    /**
+                      Boolean indicates if received power measurement type.
+                     */
+                    %read-only  bool   DMCtypeRxAvgPwr;
+                    /**
+                      Boolean indicates if alarm and warning flags are implemented.
+                     */
+                    %read-only  bool   EOCalarmsImplemented;
+                    /**
+                      Boolean indicated if soft TX_DISABLE control and monitoring implementated.
+                     */
+                    %read-only  bool   EOCSoftTxDisable;
+                    /**
+                      Boolean indicates if soft TX_FAULT monitoring implementated.
+                     */
+                    %read-only  bool   EOCSoftTxFault;
+                    /**
+                      Boolean indicates if soft RX_LOS monitoring implementated.
+                     */
+                    %read-only  bool   EOCSoftRxLOS;
+                    /**
+                      Boolean indicates if soft RATE_SELECT control and monitoring implementated.
+                     */
+                    %read-only  bool   EOCSoftRateSelect;
+                    /**
+                      Boolean indicates if Application Select control is implemented.
+                     */
+                    %read-only  bool   SFF8079AppSelect;
+                    /**
+                      Boolean indicates if Soft Rate Select control is implemented.
+                     */
+                    %read-only  bool   SFF8431SoftRateSelect;
+                    /**
+                      Boolean indicated if Optional extended module control and status field
+                      indicating Power Level Operation State implemented.
+                     */
+                    %read-only  bool   EMCSPowerLvlOp;
+                    /**
+                      Boolean representing the Power Level Select Option.
+                     */
+                    %read-only  bool   EMCSPowerLvlSelect;
+                    /**
+                     * Each alarm and warning quantity has a corresponding high
+                     * alarm, low alarm, high warning and low warning threshold.
+                     */
+                    %read-only object Thresholds {
                         /**
-                          Gets the Linux Interface name for the SFP
+                          Integer represents the Temperature High Alarm. A reading at or above this
+                          temperature will trigger a high temperature alarm.
                          */
-                        uint32 sfpmgr_get_ifname (%in %mandatory uint32 index, %out %mandatory string ifname);
+                        %read-only  int32  HighTempAlarm;
                         /**
-                          String indicating the type of SFP Category
+                          Interger represents the Temperature Low Alarm. A reading at or above this
+                          temperature will trigger a high temperature warning.
                          */
-                        %protected string SFPCategory;
+                        %read-only  int32  HighTempWarning;
                         /**
-                          String indicating the type of SFP module present
+                          Integer represents the Temperature Low Warning. A reading at or below this
+                          temperature will trigger a low temperature warning.
                          */
-                        %read-only string SFPType;
+                        %read-only  int32  LowTempWarning;
                         /**
-                          Integer representing the type of optical connector used
+                          Integer represents the Temperature Low Warning. A reading at or below this
+                          temperature will trigger a low temperature alarm.
                          */
-                        %read-only uint32 Connector;
+                        %read-only  int32  LowTempAlarm;
                         /**
-                          String representing the transceiver information codes typically
-                          indicate specific capabilities or features of the transceiver module.
+                          Integer represents the Voltage High Alarm. A reading at or above this value
+                          will trigger a high Vcc alarm.
                          */
-                        %read-only string Transceiver {
-                            default "Unavailable";
-                        }
+                        %read-only  uint16 HighVccAlarm;
                         /**
-                          string indicating the type of transceiver
+                          Integer represents the Voltage Low Alarm. A reading at or above this value
+                          will trigger a high Vcc warning.
                          */
-                        %read-only string TransceiverType{
-                            default "Unavailable";
-                        }
+                        %read-only  uint16 HighVccWarning;
                         /**
-                          Integer representing Nominal bitrate,
-                          indicating the nominal transmission rate in megabaud.
+                          Integer represents the Voltage High Warning. A reading at or below this value
+                          will trigger a low Vcc warning.
                          */
-                        %read-only uint32 Encoding;
+                        %read-only  uint16 LowVccWarning;
                         /**
-                          Integer representing the encoding method used for data transmission.
+                          Integer represents the Voltage Low Warning. A reading at or below this value
+                          will trigger a low Vcc alarm.
                          */
-                        %read-only int16 BRNominal;
+                        %read-only  uint16 LowVccAlarm;
                         /**
-                          Integer specifies an identifier related to the data rate.
+                          Integer represents the Bias High Alarm. A reading at or above this value
+                          will trigger a high Tx bias alarm.
                          */
-                        %read-only int32 RateIdentifier;
+                        %read-only  uint16 HighTxBiasAlarm;
                         /**
-                          String representing name of the manufacturer of the optical module.
+                          Integer represents the Bias Low Alarm. A reading at or above this value
+                          will trigger a high Tx bias warning.
                          */
-                        %read-only string VendorName {
-                            default "Unavailable";
-                        }
+                        %read-only  uint16 HighTxBiasWarning;
                         /**
-                          String representing the vendor's Organizationally Unique Identifier (OUI).
+                          Integer represents the Bias High Warning. A reading at or below this value
+                          will trigger a low Tx bias warning.
                          */
-                        %read-only string VendorOUI {
-                            default "Unavailable";
-                        }
+                        %read-only  uint16 LowTxBiasWarning;
                         /**
-                          String representing Part number assigned by the vendor to uniquely
-                          identify the optical module
+                          Integer represents the Bias Low Warning. A reading at or below this value
+                          will trigger a low Tx bias alarm.
                          */
-                        %read-only string VendorPN {
-                            default "Unavailable";
-                        }
+                        %read-only  uint16 LowTxBiasAlarm;
                         /**
-                          String representing the Revision or version of the optical module.
+                          Integer represents the TX Power High Alarm. A reading at or above this value
+                          will trigger a high Tx power alarm.
                          */
-                        %read-only string VendorRev {
-                            default "Unavailable";
-                        }
+                        %read-only  int16 HighTxPowerAlarm;
                         /**
-                          Integer representing the maximum bitrate margins specified as percentages.
+                          Integer represents the TX Power Low Alarm. A reading at or above this value
+                          will trigger a high Tx power warning.
                          */
-                        %read-only int32  BRMax;
+                        %read-only  int16 HighTxPowerWarning;
                         /**
-                          Integer representing the minimum bitrate margins specified as percentages.
+                          Integer represents the TX Power High Warning. A reading at or below this value
+                          will trigger a low Tx power warning.
                          */
-                        %read-only int32  BRMin;
+                        %read-only  int16 LowTxPowerWarning;
                         /**
-                          String representing the Serial number assigned by the vendor to uniquely
-                          identify the specific module
+                          Integer represents the TX Power Low Warning. A reading at or below this value
+                          will trigger a low Tx power alarm.
                          */
-                        %read-only string VendorSN {
-                            default "Unavailable";
-                        }
+                        %read-only  int16 LowTxPowerAlarm;
                         /**
-                          String representing Date code indicating the manufacturing date or
-                          revision date of the module
+                          Integer represents the RX Power High Alarm. A reading at or above this value
+                          will trigger a high Rx power alarm.
                          */
-                        %read-only string DateCode {
-                            default "Unavailable";
-                        }
+                        %read-only  int16 HighRxPowerAlarm;
                         /**
-                          Integer representing the Maximum supported distance over single-mode
-                          fiber (SMF) in kilometers
+                          Integer represents the RX Power Low Alarm. A reading at or above this value
+                          will trigger a high Rx power warning.
                          */
-                        %read-only int32 LengthSMFkm;
+                        %read-only  int16 HighRxPowerWarning;
                         /**
-                          Integer representing Maximum supported distances over fiber in single-mode.
+                          Integer represents the RX Power High Warning. A reading at or below this value
+                          will trigger a low Rx power alarm.
                          */
-                        %read-only int32 LengthSMF;
+                        %read-only  int16 LowRxPowerWarning;
                         /**
-                          Integer representing Maximum supported distances over fiber in single-mode 50um.
+                          Integer represents the RX Power Low Warning. A power reading at or below this
+                          value will trigger a low Rx power alarm.
                          */
-                        %read-only int32 Length50uM;
+                        %read-only  int16 LowRxPowerAlarm;
+                    }
+                    /**
+                     * This object contains real time diagnostic and control values and status fields.
+                     */
+                    %read-only object Status {
                         /**
-                          Integer representing Maximum supported distances over fiber in single-mode 62.5um
+                          Integer represents the Temperature Internally measured module temperature.
                          */
-                        %read-only int32 Length62dot5uM;
+                        %read-only int32  Temperature;
                         /**
-                          Integer representing the Wavelength of the laser used for optical transmission,
-                          specified in nanometers.
+                          Integer represents the Vcc Internally measured supply voltage in transceiver.
                          */
-                        %read-only  uint16   Wavelength;
+                        %read-only uint16  Vcc;
                         /**
-                          Indicates if the optical transmitter uses cooled laser implementation
-                          as uncooled and cooled.
+                          Integer represents the TX Bias Internally measured TX Bias Current.
                          */
-                        %read-only  bool   OptlCooledTrans;
+                        %read-only uint16  TxBias;
                         /**
-                          Boolean representing the power level requirement as 0 for Power Level 1
-                          and 1 for Power Level 2 requirement.
+                          Integer represents the TX Power Measured TX output power.
                          */
-                        %read-only  bool   OptlPowerlvl;
+                        %volatile %read-only int16  TxPower;
                         /**
-                          Boolean representing as 0 for Conventional limiting or unspecified receiver output
-                          and 1 for Linear receiver output.
+                          Integer represents the RX Power Measured RX input power.
                          */
-                        %read-only  bool   OptlLinearRcvr;
+                         %volatile %read-only int16  RxPower;
                         /**
-                          Boolean representing the RATE_SELECT functionality is implemented
+                          The digital state of the TX Disable Input Pin.
                          */
-                        %read-only  bool   OptRateSelect;
+                        %read-only bool TxDisableState;
                         /**
-                          Boolean representing disabling the high speed serial output
+                          This flag allows software disable of laser.
                          */
-                        %read-only  bool   OptTxDisable;
+                        %read-only bool SoftTxDisableSelect;
                         /**
-                          Boolean representing TX_FAULT signal implemented
+                          The digital state of SFP input pin AS(1) per SFF-8079 or RS(1) per SFF-8431.
                          */
-                        %read-only  bool   OptTxFault;
+                        %read-only bool RS1State;
                         /**
-                          Boolean representing Loss of Signal (LOS) implementation often called "Signal Detect"
+                          The digital state of the SFP Rate_Select Input Pin.
                          */
-                        %read-only  bool   OptInvertedLOS;
+                        %read-only bool RateSelectState;
                         /**
-                          Boolean representing Loss of Signal (LOS) implementation often called "Rx_LOS"
+                          This flag allows software rate select control.
+                           Setting this flag true selects full bandwidth operation.
                          */
-                        %read-only  bool   OptLOS;
+                        %read-only bool SoftRateSelectSelect;
                         /**
-                          Integer representing Maximum supported distances over fiber in optimized
-                          multimode fiber.
+                          The digital state of the TX Fault Output Pin.
                          */
-                        %read-only int32   LengthOM3;
+                        %read-only bool TXFaultState;
                         /**
-                          Boolean indicates implementation of Digital Diagnostic Monitoring (DDM).
-                          Must be '1' for compliance with SFF-8472. If set:
-                          - Received power monitoring
-                          - Transmitted power monitoring
-                          - Bias current monitoring
-                          - Supply voltage monitoring
-                          - Temperature monitoring are all implemented.
+                          The digital state of the RX_LOS Output Pin.
                          */
-                        %read-only  bool   DMCtypeImplemented;
+                        %read-only bool RxLOSState;
                         /**
-                          Boolean indicates if the transceiver internally calibrates.
+                          This flag indicates the transceiver has achieved power up and data is ready.
                          */
-                        %read-only  bool   DMCtypeInternalCal;
+                        %read-only bool DataReadyBarState;
+                    }
+                    /**
+                     * This object contains the state of the SFP internal Diagnostic Alarms Flags.
+                     */
+                    %read-only object Alarms {
                         /**
-                          Boolean indicates if the transceiver is externally calibrated using calibration
-                          values stored in SFP memory.
+                          Set when the internal temperature exceeds the high alarm level.
                          */
-                        %read-only  bool   DMCtypeExternalCal;
+                        %read-only bool TemperatureHigh;
                         /**
-                          Boolean indicates if received power measurement type.
+                         Set when the internal temperature is below the low alarm level.
                          */
-                        %read-only  bool   DMCtypeRxAvgPwr;
+                        %read-only bool TemperatureLow;
                         /**
-                          Boolean indicates if alarm and warning flags are implemented.
+                          Set when the internal supply voltage exceeds the high alarm level.
                          */
-                        %read-only  bool   EOCalarmsImplemented;
+                        %read-only bool VccHigh;
                         /**
-                          Boolean indicated if soft TX_DISABLE control and monitoring implementated.
+                          Set when the internal supply voltage is below the low alarm level.
                          */
-                        %read-only  bool   EOCSoftTxDisable;
+                        %read-only bool VccLow;
                         /**
-                          Boolean indicates if soft TX_FAULT monitoring implementated.
+                          Alarm Set when the TX Bias current exceeds the high alarm level.
                          */
-                        %read-only  bool   EOCSoftTxFault;
+                        %read-only bool TxBiasHigh;
                         /**
-                          Boolean indicates if soft RX_LOS monitoring implementated.
+                          Set when the TX Bias current is below the low alarm level.
                          */
-                        %read-only  bool   EOCSoftRxLOS;
+                        %read-only bool TxBiasLow;
                         /**
-                          Boolean indicates if soft RATE_SELECT control and monitoring implementated.
+                          Set when the TX output power exceeds the high alarm level.
                          */
-                        %read-only  bool   EOCSoftRateSelect;
+                        %read-only bool TxPowerHigh;
                         /**
-                          Boolean indicates if Application Select control is implemented.
+                          Set when the TX output power is below the low alarm level.
                          */
-                        %read-only  bool   SFF8079AppSelect;
+                        %read-only bool TxPowerLow;
                         /**
-                          Boolean indicates if Soft Rate Select control is implemented.
+                          Set when the Received Power exceeds the high alarm level.
                          */
-                        %read-only  bool   SFF8431SoftRateSelect;
+                        %read-only bool RxPowerHigh;
                         /**
-                          Interger represents which revision of SFF requirements the transceiver complies.
+                          Set when the Received Power is below the low alarm level.
                          */
-                        %read-only  uint32 VerCompliance;
+                        %read-only bool RxPowerLow;
+                    }
+                    /**
+                     * This object contains the state of the SFP internal Diagnostic Warning Flags.
+                     */
+                    %read-only object Warnings {
                         /**
-                          Boolean indicates if soft RS1 Select read/write flag is set for software TX rate control.
+                          Set when the internal temperature exceeds the high warning level.
                          */
-                        %read-only bool   EMCSSoftRS1Select;
+                        %read-only bool TemperatureHigh;
                         /**
-                          Boolean indicated if Optional extended module control and status field
-                          indicating Power Level Operation State implemented.
+                          Set when the internal temperature is below the low warning level.
                          */
-                        %read-only  bool   EMCSPowerLvlOp;
+                        %read-only bool TemperatureLow;
                         /**
-                          Boolean representing the Power Level Select Option.
+                          Set when the internal supply voltage exceeds the high warning level.
                          */
-                        %read-only  bool   EMCSPowerLvlSelect;
+                        %read-only bool VccHigh;
                         /**
+                          Set when the internal supply voltage is below the low warning level.
                          */
-                        %read-only object Thresholds {
-                            /**
-                              Integer represents the Temperature High Alarm. A reading at or above this
-                              temperature will trigger a high temperature alarm.
-                             */
-                            %read-only  int32  HighTempAlarm;
-                            /**
-                              Interger represents the Temperature Low Alarm. A reading at or above this
-                              temperature will trigger a high temperature warning.
-                             */
-                            %read-only  int32  HighTempWarning;
-                            /**
-                              Integer represents the Temperature Low Warning. A reading at or below this
-                              temperature will trigger a low temperature warning.
-                             */
-                            %read-only  int32  LowTempWarning;
-                            /**
-                              Integer represents the Temperature Low Warning. A reading at or below this
-                              temperature will trigger a low temperature alarm.
-                             */
-                            %read-only  int32  LowTempAlarm;
-                            /**
-                              Integer represents the Voltage High Alarm. A reading at or above this value
-                              will trigger a high Vcc alarm.
-                             */
-                            %read-only  uint16 HighVccAlarm;
-                            /**
-                              Integer represents the Voltage Low Alarm. A reading at or above this value
-                              will trigger a high Vcc warning.
-                             */
-                            %read-only  uint16 HighVccWarning;
-                            /**
-                              Integer represents the Voltage High Warning. A reading at or below this value
-                              will trigger a low Vcc warning.
-                             */
-                            %read-only  uint16 LowVccWarning;
-                            /**
-                              Integer represents the Voltage Low Warning. A reading at or below this value
-                              will trigger a low Vcc alarm.
-                             */
-                            %read-only  uint16 LowVccAlarm;
-                            /**
-                              Integer represents the Bias High Alarm. A reading at or above this value
-                              will trigger a high Tx bias alarm.
-                             */
-                            %read-only  uint16 HighTxBiasAlarm;
-                            /**
-                              Integer represents the Bias Low Alarm. A reading at or above this value
-                              will trigger a high Tx bias warning.
-                             */
-                            %read-only  uint16 HighTxBiasWarning;
-                            /**
-                              Integer represents the Bias High Warning. A reading at or below this value
-                              will trigger a low Tx bias warning.
-                             */
-                            %read-only  uint16 LowTxBiasWarning;
-                            /**
-                              Integer represents the Bias Low Warning. A reading at or below this value
-                              will trigger a low Tx bias alarm.
-                             */
-                            %read-only  uint16 LowTxBiasAlarm;
-                            /**
-                              Integer represents the TX Power High Alarm. A reading at or above this value
-                              will trigger a high Tx power alarm.
-                             */
-                            %read-only  int16 HighTxPowerAlarm;
-                            /**
-                              Integer represents the TX Power Low Alarm. A reading at or above this value
-                              will trigger a high Tx power warning.
-                             */
-                            %read-only  int16 HighTxPowerWarning;
-                            /**
-                              Integer represents the TX Power High Warning. A reading at or below this value
-                              will trigger a low Tx power warning.
-                             */
-                            %read-only  int16 LowTxPowerWarning;
-                            /**
-                              Integer represents the TX Power Low Warning. A reading at or below this value
-                              will trigger a low Tx power alarm.
-                             */
-                            %read-only  int16 LowTxPowerAlarm;
-                            /**
-                              Integer represents the RX Power High Alarm. A reading at or above this value
-                              will trigger a high Rx power alarm.
-                             */
-                            %read-only  int16 HighRxPowerAlarm;
-                            /**
-                              Integer represents the RX Power Low Alarm. A reading at or above this value
-                              will trigger a high Rx power warning.
-                             */
-                            %read-only  int16 HighRxPowerWarning;
-                            /**
-                              Integer represents the RX Power High Warning. A reading at or below this value
-                              will trigger a low Rx power alarm.
-                             */
-                            %read-only  int16 LowRxPowerWarning;
-                            /**
-                              Integer represents the RX Power Low Warning. A power reading at or below this
-                              value will trigger a low Rx power alarm.
-                             */
-                            %read-only  int16 LowRxPowerAlarm;
-                        }
+                        %read-only bool VccLow;
                         /**
+                          Set when the TX Bias current exceeds the high warning level.
                          */
-                        %read-only object Status {
-                            /**
-                              Integer represents the Temperature Internally measured module temperature.
-                             */
-                            %read-only int32  Temperature;
-                            /**
-                              Integer represents the Vcc Internally measured supply voltage in transceiver.
-                             */
-                            %read-only uint16  Vcc;
-                            /**
-                              Integer represents the TX Bias Internally measured TX Bias Current.
-                             */
-                            %read-only uint16  TxBias;
-                            /**
-                              Integer represents the TX Power Measured TX output power.
-                             */
-                            %volatile %read-only int16  TxPower;
-                            /**
-                              Integer represents the RX Power Measured RX input power.
-                             */
-                             %volatile %read-only int16  RxPower;
-                            /**
-                              The digital state of the TX Disable Input Pin.
-                             */
-                            %read-only bool TxDisableState;
-                            /**
-                              This flag allows software disable of laser.
-                             */
-                            %read-only bool SoftTxDisableSelect;
-                            /**
-                              The digital state of SFP input pin AS(1) per SFF-8079 or RS(1) per SFF-8431.
-                             */
-                            %read-only bool RS1State;
-                            /**
-                              The digital state of the SFP Rate_Select Input Pin.
-                             */
-                            %read-only bool RateSelectState;
-                            /**
-                              This flag allows software rate select control.
-                               Setting this flag true selects full bandwidth operation.
-                             */
-                            %read-only bool SoftRateSelectSelect ;
-                            /**
-                              The digital state of the TX Fault Output Pin.
-                             */
-                            %read-only bool TXFaultState  {
-                                default "False";
-                            }
-                            /**
-                              The digital state of the RX_LOS Output Pin.
-                             */
-                            %read-only bool RxLOSState ;
-                            /**
-                              This flag indicates the transceiver has achieved power up and data is ready.
-                             */
-                            %read-only bool DataReadyBarState {
-                                default "False";
-                            }
-                        }
+                        %read-only bool TxBiasHigh;
                         /**
+                          Set when the TX Bias current is below the low warning level.
                          */
-                        %read-only object Alarms {
-                            /**
-                              Set when the internal temperature exceeds the high alarm level.
-                             */
-                            %read-only bool TemperatureHigh {
-                                default "False";
-                            }
-                            /**
-                             Set when the internal temperature is below the low alarm level.
-                             */
-                            %read-only bool TemperatureLow {
-                                default "False";
-                            }
-                            /**
-                              Set when the internal supply voltage exceeds the high alarm level.
-                             */
-                            %read-only bool VccHigh {
-                                default "False";
-                            }
-                            /**
-                              Set when the internal supply voltage is below the low alarm level.
-                             */
-                            %read-only bool VccLow {
-                                default "False";
-                            }
-                            /**
-                              Alarm Set when the TX Bias current exceeds the high alarm level.
-                             */
-                            %read-only bool TxBiasHigh {
-                                default "False";
-                            }
-                            /**
-                              Set when the TX Bias current is below the low alarm level.
-                             */
-                            %read-only bool TxBiasLow {
-                                default "False";
-                            }
-                            /**
-                              Set when the TX output power exceeds the high alarm level.
-                             */
-                            %read-only bool TxPowerHigh {
-                                default "False";
-                            }
-                            /**
-                              Set when the TX output power is below the low alarm level.
-                             */
-                            %read-only bool TxPowerLow {
-                                default "False";
-                            }
-                            /**
-                              Set when the Received Power exceeds the high alarm level.
-                             */
-                            %read-only bool RxPowerHigh {
-                                default "False";
-                            }
-                            /**
-                              Set when the Received Power is below the low alarm level.
-                             */
-                            %read-only bool RxPowerLow {
-                                default "False";
-                            }
-                        }
+                        %read-only bool TxBiasLow;
                         /**
+                          Set when the TX output power exceeds the high warning level.
                          */
-                        %read-only object Warnings {
-                            /**
-                              Set when the internal temperature exceeds the high warning level.
-                             */
-                            %read-only bool TemperatureHigh {
-                                default "False";
-                            }
-                            /**
-                              Set when the internal temperature is below the low warning level.
-                             */
-                            %read-only bool TemperatureLow {
-                                default "False";
-                            }
-                            /**
-                              Set when the internal supply voltage exceeds the high warning level.
-                             */
-                            %read-only bool VccHigh {
-                                default "False";
-                            }
-                            /**
-                              Set when the internal supply voltage is below the low warning level.
-                             */
-                            %read-only bool VccLow {
-                                default "False";
-                            }
-                            /**
-                              Set when the TX Bias current exceeds the high warning level.
-                             */
-                            %read-only bool TxBiasHigh {
-                                default "False";
-                            }
-                            /**
-                              Set when the TX Bias current is below the low warning level.
-                             */
-                            %read-only bool TxBiasLow {
-                                default "False";
-                            }
-                            /**
-                              Set when the TX output power exceeds the high warning level.
-                             */
-                            %read-only bool TxPowerHigh {
-                                default "False";
-                            }
-                            /**
-                              Set when the TX output power is below the low warning level.
-                             */
-                            %read-only bool TxPowerLow {
-                                default "False";
-                            }
-                            /**
-                              Set when the Received Power exceeds the high warning level.
-                             */
-                            %read-only bool RxPowerHigh {
-                                default "False";
-                            }
-                            /**
-                              Set when the Received Power is below the low warning level.
-                             */
-                            %read-only bool RxPowerLow {
-                                default "False";
-                            }
-                        }
+                        %read-only bool TxPowerHigh;
+                        /**
+                          Set when the TX output power is below the low warning level.
+                         */
+                        %read-only bool TxPowerLow;
+                        /**
+                          Set when the Received Power exceeds the high warning level.
+                         */
+                        %read-only bool RxPowerHigh;
+                        /**
+                          Set when the Received Power is below the low warning level.
+                         */
+                        %read-only bool RxPowerLow;
                     }
                 }
             }
         }
     }
-
+}

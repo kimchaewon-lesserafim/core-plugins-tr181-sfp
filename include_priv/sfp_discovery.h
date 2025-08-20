@@ -65,12 +65,6 @@ extern "C"
 #define TICKS_PER_SECOND        1000
 #define DISCOVERY_TIMEOUT_SEC  (5 * TICKS_PER_SECOND) /*5  seconds*/
 
-/* Timer data */
-typedef struct sfp_discovery_timer_data {
-    int active_cage_count;
-} sfp_discovery_timer_data_t;
-
-
 void discover_insert_action (sfp_cage_t* cage_info, bool inserted);
 void discover_rxlos_clear (sfp_cage_t* cage_info, bool cleared);
 int discover_state_functions (sfp_cage_t* cage_info, int prev_state);

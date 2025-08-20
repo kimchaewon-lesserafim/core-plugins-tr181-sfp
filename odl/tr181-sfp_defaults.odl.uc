@@ -52,11 +52,23 @@
 **
 ****************************************************************************/
 %populate {
-    object SFPs.Cage {
-        instance add(0, "");
+{% let sfp_cage_count = 0; let sfp_cage_alias = []; let sfp_cage_name = []; %}
+{% for (let Interface in BD.Interfaces): if (Interface.SFPCage): sfp_cage_count++; sfp_cage_alias[Interface.SFPCage] = Interface.Alias; sfp_cage_name[Interface.SFPCage] = Interface.Name; endif; endfor; %}
+    object SFPs.SFPCage {
+{% let i = 0; while (i++ < sfp_cage_count): %}
+        instance add (Alias = "{{sfp_cage_alias[i]}}", Name = "{{sfp_cage_name[i]}}", SFPReference = "Device.SFPs.Mgmt.SFF8472.{{i}}.", MgmtInterface = "SFF-8472");
+{% endwhile; %}
+    }
+
+    object SFPs.Mgmt.SFF8472 {
+{% let i = 0; while (i++ < sfp_cage_count): %}
+        instance add (Alias = "{{sfp_cage_alias[i]}}", Name = "{{sfp_cage_name[i]}}");
+{% endwhile; %}
     }
 
     object Optical.Interface {
-        instance add (0, Alias = "cpe-optical-if-1");
+{% let i = 0; while (i++ < sfp_cage_count): %}
+        instance add (Alias = "{{sfp_cage_alias[i]}}", Name = "{{sfp_cage_name[i]}}", SFPReferenceList = "Device.SFPs.SFPCage.{{i}}.");
+{% endwhile; %}
     }
 }

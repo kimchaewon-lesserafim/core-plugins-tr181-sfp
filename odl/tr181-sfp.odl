@@ -61,12 +61,14 @@
     };
 
     trace-zones = {
-        "sfpmgr" = "${default_trace_zone_level}"
+        "sfpmgr" = "${default_trace_zone_level}",
+        "nm_populate" = "${default_trace_zone_level}"
     };
 
     /* Application specific settings */
     rw_data_path = "/etc/config"; 
     storage-path = "${rw_data_path}/${name}";
+    storage-type = "odl";
     save_file = "${storage-path}/${name}.odl";
     odl = {
         load-dm-events = false,
@@ -79,10 +81,23 @@
 
     populate-behavior.duplicate-instance = update;
     defaults_file = "tr181-sfp_defaults.odl";
+
+   tr181-sfp = {
+        mod-dir = "/usr/lib/amx/${name}/modules",
+        external-mod-dir = "/usr/lib/amx/modules"
+    };
+
+    NetModel = "nm_optical";
+    nm_optical = {
+        InstancePath = "Optical.Interface.",
+        Tags = "optical netdev",
+        Prefix = "opticalIntf-"
+    };
 }
 
 import "mod-dmstats.so";
-import "mod-dmext.so";
+import "mod-dmext.so" as dmext;
+import "mod-netmodel.so" as mod_nm;
 import "${name}.so" as "${name}";
 
 include "tr181-sfp_definition.odl";
@@ -90,5 +105,7 @@ include "tr181-sfp_optical_definition.odl";
 ?include "${save_file}":"${defaults_file}";
 
 %define {
+    entry-point dmext.dmext_main;
+    entry-point mod_nm.mod_netmodel_main;
     entry-point tr181-sfp.sfpmgr_main;
 }

@@ -446,14 +446,11 @@ void update_dmc_sff8472_params (sfp_ethtool_t* sfp_ethtool_param) {
  */
 int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* sfp_ethtool_param) {
     int retval = 0;
-    u_int16_t laserWavelength = 0;
     sfp_info_t* sfp_info = (sfp_info_t*) sfp_object->priv;
+    uint32_t val_u32 = 0;
+    int rc;
 
     when_null(sfp_info, exit);
-
-    /* setting default value for Transceiver type */
-    strncpy((char*) sfp_ethtool_param->transceiver_type, "Unavailable", sizeof(sfp_ethtool_param->transceiver_type) - 1);
-    sfp_ethtool_param->transceiver_type[sizeof(sfp_ethtool_param->transceiver_type) - 1] = '\0';
 
     when_false_trace(amxc_var_type_of(&(sfp_info->key_value_pair)) == AMXC_VAR_ID_HTABLE, exit, ERROR, "Wrong variant type");
 
@@ -474,21 +471,11 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
         retval = ethtool_trimWhitespaceAndBrackets(value);
         if(retval == false) {
             SAH_TRACEZ_ERROR(ME, "failed to trim whitespace and brackets from the value");
+            free(value);
             return SFPMGR_INVALID;
         }
         if(strstr(key, "Identifier") != NULL) {
-            /* This logic is for SFPType implementation */
-            const char* start = strchr(value, '(');
-            const char* end = strchr(value, ')');
-
-            if((start != NULL) && (end != NULL) && (end > start)) {
-                /* Copy the content inside the brackets */
-                size_t length = end - start - 1;
-                if(length < sizeof(sfp_ethtool_param->id)) {
-                    strncpy((char*) sfp_ethtool_param->id, start + 1, length);
-                    sfp_ethtool_param->id[length] = '\0';  /* Null-terminate the string */
-                }
-            }
+            sscanf(value, "%hhx", &sfp_ethtool_param->id);
         } else if(strstr(key, "Extended identifier") != NULL) {
             sscanf(value, "%hhx", &sfp_ethtool_param->ext_id);
         } else if(strstr(key, "Connector") != NULL) {
@@ -498,22 +485,10 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
             sscanf(value, "%hhx %hhx %hhx %hhx %hhx %hhx %hhx %hhx %hhx",
                    &codes[0], &codes[1], &codes[2], &codes[3],
                    &codes[4], &codes[5], &codes[6], &codes[7], &codes[8]);
-            snprintf((char*) sfp_ethtool_param->transceiver, sizeof(sfp_ethtool_param->transceiver),
+            snprintf(sfp_ethtool_param->transceiver, sizeof(sfp_ethtool_param->transceiver),
                      "%02x%02x%02x%02x%02x%02x%02x%02x%02x",
                      codes[0], codes[1], codes[2], codes[3],
                      codes[4], codes[5], codes[6], codes[7], codes[8]);
-        } else if(strstr(key, "Transceiver type") != NULL) {
-            if(value != NULL) {
-                const char* transceiver_type_pos = strstr(value, "Ethernet:");
-                if(transceiver_type_pos != NULL) {
-                    /* Ethtool has ethernet word so  added logic to remove */
-                    transceiver_type_pos += strlen("Ethernet: ");
-                    strncpy((char*) sfp_ethtool_param->transceiver_type, transceiver_type_pos, sizeof(sfp_ethtool_param->transceiver_type) - 1);
-                }
-            } else {
-                strncpy((char*) sfp_ethtool_param->transceiver_type, "Unavailable", sizeof(sfp_ethtool_param->transceiver_type) - 1);
-            }
-            sfp_ethtool_param->transceiver_type[sizeof(sfp_ethtool_param->transceiver_type) - 1] = '\0';
         } else if(strstr(key, "Encoding") != NULL) {
             sscanf(value, "%hhx", &sfp_ethtool_param->encoding);
         } else if(strstr(key, "BR, Nominal") != NULL) {
@@ -524,52 +499,67 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
         } else if(strstr(key, "Length (SMF,km)") != NULL) {
             sscanf(value, "%hhu", &sfp_ethtool_param->len_SMF_km);
         } else if(strstr(key, "Length (SMF)") != NULL) {
-            int intValue = atoi(value);
-            sfp_ethtool_param->len_SMF = (u_int16_t) (intValue / 100); /* Length supported for single mode fiber is in units of 100 m. */
+            if(strstr(value, "km")) {
+                SAH_TRACEZ_WARNING(ME, "Length (SMF) is in km while m is expected");
+            } else {
+                rc = sscanf(value, "%u", &val_u32);
+                if(rc == 1) {
+                    /* len_SMF_100m is in units of 100 m (SFF-8472 6.2) */
+                    val_u32 = val_u32 / 100;
+                    if(val_u32 < 256) {
+                        sfp_ethtool_param->len_SMF_100m = val_u32;
+                    }
+                }
+            }
         } else if(strstr(key, "Length (50um)") != NULL) {
-            if(value != 0) {
-                snprintf(value, MAX_BUFFER_SIZE, "%u", (int) strtol(value, NULL, 10) / 10);
+            rc = sscanf(value, "%u", &val_u32);
+            if(rc == 1) {
+                /* len_50um_10m is in units of 10 m (SFF-8472 6.3) */
+                val_u32 = val_u32 / 10;
+                if(val_u32 < 256) {
+                    sfp_ethtool_param->len_50um_10m = val_u32;
+                }
             }
-            sscanf(value, "%hu", &sfp_ethtool_param->len_50um);
         } else if(strstr(key, "Length (62.5um)") != NULL) {
-            if(value != 0) {
-                snprintf(value, MAX_BUFFER_SIZE, "%u", (int) strtol(value, NULL, 10) / 10);
+            rc = sscanf(value, "%u", &val_u32);
+            if(rc == 1) {
+                /* len_62dot5um_10m is in units of 10 m (SFF-8472 6.4) */
+                val_u32 = val_u32 / 10;
+                if(val_u32 < 256) {
+                    sfp_ethtool_param->len_62dot5um_10m = val_u32;
+                }
             }
-            sscanf(value, "%hu", &sfp_ethtool_param->len_62dot5um);
         } else if(strstr(key, "Length (OM3)") != NULL) {
-            sscanf(value, "%hhu", &sfp_ethtool_param->len_OM3);
+            rc = sscanf(value, "%u", &val_u32);
+            if(rc == 1) {
+                /* len_OM3_10m is in units of 10 m (SFF-8472 6.6) */
+                val_u32 = val_u32 / 10;
+                if(val_u32 < 256) {
+                    sfp_ethtool_param->len_OM3_10m = val_u32;
+                }
+            }
         } else if(strstr(key, "Vendor name") != NULL) {
-            strncpy((char*) sfp_ethtool_param->vendor_name, value, sizeof(sfp_ethtool_param->vendor_name) - 1);
-            sfp_ethtool_param->vendor_name[sizeof(sfp_ethtool_param->vendor_name) - 1] = '\0';
+            snprintf(sfp_ethtool_param->vendor_name, sizeof(sfp_ethtool_param->vendor_name), "%s", value);
         } else if(strstr(key, "Vendor OUI") != NULL) {
-            char temp_vendor_oui[sizeof(sfp_ethtool_param->vendor_oui)];
+            char temp_vendor_oui[sizeof(sfp_ethtool_param->vendor_oui)] = { 0 };
             CONVERT_TOUPPER(temp_vendor_oui, value, sizeof(temp_vendor_oui));
-            strncpy((char*) sfp_ethtool_param->vendor_oui, temp_vendor_oui, sizeof(sfp_ethtool_param->vendor_oui));
+            strncpy(sfp_ethtool_param->vendor_oui, temp_vendor_oui, sizeof(sfp_ethtool_param->vendor_oui));
         } else if(strstr(key, "Vendor PN") != NULL) {
-            strncpy((char*) sfp_ethtool_param->vendor_pn, value, sizeof(sfp_ethtool_param->vendor_pn) - 1);
-            sfp_ethtool_param->vendor_pn[sizeof(sfp_ethtool_param->vendor_pn) - 1] = '\0';
+            snprintf(sfp_ethtool_param->vendor_pn, sizeof(sfp_ethtool_param->vendor_pn), "%s", value);
         } else if(strstr(key, "Vendor rev") != NULL) {
-            strncpy((char*) sfp_ethtool_param->vendor_rev, value, sizeof(sfp_ethtool_param->vendor_rev) - 1);
-            sfp_ethtool_param->vendor_rev[sizeof(sfp_ethtool_param->vendor_rev) - 1] = '\0';
+            snprintf(sfp_ethtool_param->vendor_rev, sizeof(sfp_ethtool_param->vendor_rev), "%s", value);
         } else if(strstr(key, "BR margin, max") != NULL) {
             sscanf(value, "%hhu", &sfp_ethtool_param->br_max);
         } else if(strstr(key, "BR margin, min") != NULL) {
             sscanf(value, "%hhu", &sfp_ethtool_param->br_min);
         } else if(strstr(key, "Vendor SN") != NULL) {
-            strncpy((char*) sfp_ethtool_param->vendor_sn, value, sizeof(sfp_ethtool_param->vendor_sn) - 1);
-            sfp_ethtool_param->vendor_sn[sizeof(sfp_ethtool_param->vendor_sn) - 1] = '\0';
+            snprintf(sfp_ethtool_param->vendor_sn, sizeof(sfp_ethtool_param->vendor_sn), "%s", value);
         } else if(strstr(key, "Date code") != NULL) {
-            strncpy((char*) sfp_ethtool_param->vendor_date_code, value, sizeof(sfp_ethtool_param->vendor_date_code) - 1);
-            sfp_ethtool_param->vendor_date_code[sizeof(sfp_ethtool_param->vendor_date_code) - 1] = '\0';
+            snprintf(sfp_ethtool_param->date_code, sizeof(sfp_ethtool_param->date_code), "%s", value);
         } else if(strstr(key, "Option values") != NULL) {
             sscanf(value, "%hhx %hhx", &sfp_ethtool_param->options[0], &sfp_ethtool_param->options[1]);
         } else if(strstr(key, "Laser wavelength") != NULL) {
-            sscanf(value, "%hu", &laserWavelength);
-            /* Split the laser wavelength into 8-bit MSB (wavelength) */
-            u_int8_t msb = (laserWavelength >> 8) & 0xFF;
-            /* The wavelength read  is in the units of 10nm.
-               Converting it to nm by multiplying with 10. */
-            sfp_ethtool_param->wave_length[0] = msb * 10;
+            sscanf(value, "%hu", &sfp_ethtool_param->wavelength);
         } else if(strstr(key, "Diagnostic Monitoring Type") != NULL) {
             sscanf(value, "%hhx", &sfp_ethtool_param->diag_type);
         } else if(strstr(key, "Enhanced Options") != NULL) {
@@ -580,10 +570,6 @@ int sfpmgr_update_base_ext_structure (amxd_object_t* sfp_object, sfp_ethtool_t* 
             sscanf(value, "%hhx", &sfp_ethtool_param->option);
         }
         free(value);
-    }
-    /* This ensures that valid transceiver codes are identified as AE WAN types to update Wavelength and RX Wavelength */
-    if(sfp_ethtool_param->transceiver[TRANSCEIVER_INDEX] != '0') {
-        sfp_ethtool_param->wave_length[0] = laserWavelength;
     }
 exit:
     return true;

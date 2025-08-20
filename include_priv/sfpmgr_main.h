@@ -75,24 +75,23 @@
 #include <amxb/amxb.h>
 #include <amxm/amxm.h>
 #include <amxb/amxb_register.h>
-#include <debug/sahtrace.h>
-#include <debug/sahtrace_macros.h>
 
-#define ME "sfpmgr"
+#include "sfpmgr_trace.h"
+
 #define MAX_COMMAND_LENGTH 1024
 #define ETHTOOL_COMMAND    50
-#define TRANSCEIVER_INDEX  7
 
 #define STATE_MAX_LENGTH     16
 
 typedef struct _sfp_app {
-    amxb_bus_ctx_t* bus_ctx;
     amxd_dm_t* dm;
     amxo_parser_t* parser;
+    bool mods_are_loaded;
 } sfp_app_t;
 
 amxd_dm_t* sfp_get_dm(void);
 amxo_parser_t* sfp_get_parser(void);
+bool sfp_mods_are_loaded(void);
 void sfp_set_dm_parser(amxd_dm_t* dm, amxo_parser_t* parser);
 int _sfpmgr_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
 

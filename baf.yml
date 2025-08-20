@@ -29,10 +29,12 @@ makefiles:
   compile:
     - directory: "src"
     - directory: "odl"
+    - directory: "mod-sfp-type/src"
   clean:
     - directory: "src"
     - directory: "odl"
     - directory: "test"
+    - directory: "mod-sfp-type/src"
   test:
     - directory: "test"
       target: "run"
@@ -52,14 +54,18 @@ artifacts:
   - source: "odl/$(COMPONENT)_optical_definition.odl"
     destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_optical_definition.odl"
     permissions: "0644"
-  - source: "odl/$(COMPONENT)_defaults.odl"
-    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl"
+  - source: "odl/$(COMPONENT)_defaults.odl.uc"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl.uc"
     permissions: "0644"
   - source: "odl/$(COMPONENT)_mapping.odl"
     destination: "/etc/amx/tr181-device/extensions/01_device-x_prpl-com_sfp_mapping.odl"
     permissions: "0644"
   - source: "output/$(MACHINE)/$(COMPONENT).so"
     destination: "/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so"
+    permissions: "0755"
+    version: False
+  - source: "output/$(MACHINE)/mod-sfp-type.so"
+    destination: "/usr/lib/amx/$(COMPONENT)/modules/mod-sfp-type.so"
     permissions: "0755"
     version: False
   - source: "$(BINDIR)/amxrt"
@@ -79,9 +85,6 @@ artifacts:
   - source: "scripts/get_eeprom_info.sh"
     destination: "/lib/sfp/get_eeprom_info.sh"
     permissions: "0755"
-  - source: "scripts/populate_cage.sh"
-    destination: "/lib/sfp/populate_cage.sh"
-    permissions: "0755" 
 
 dependencies:
   compile:
@@ -97,19 +100,23 @@ dependencies:
       min: "*"
     - name: "libsahtrace"
       min: "*"
-    - name: "jansson"
+    - name: "libnetmodel"
       min: "*"
     - name: "ethtool"
       min: "*"
       
   runtime:
+    - name: "amxrt"
     - name: "libamxc"
     - name: "libamxd"
     - name: "libamxb"
     - name: "libamxm"
     - name: "libamxo"
     - name: "libsahtrace"
-    - name: "jansson"
+    - name: "libnetmodel"
+    - name: "mod-dmext"
+    - name: "mod-dmstats"
+    - name: "mod-netmodel"
     - name: "ethtool"
 
 doc:
